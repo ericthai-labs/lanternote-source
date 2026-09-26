@@ -17,7 +17,7 @@ for (const [from, to] of [
 // The editor (CodeMirror 6) ships as ES modules: bundle it into one file.
 require('esbuild').buildSync({
   entryPoints: [path.join(root, 'editor', 'entry.js')],
-  bundle: true, minify: true, format: 'iife', globalName: 'MQAEditor',
+  bundle: true, minify: true, format: 'iife', globalName: 'LumenEditor',
   target: 'chrome120', outfile: path.join(out, 'editor.js'), logLevel: 'warning',
 });
 console.log('vendor: editor.js');

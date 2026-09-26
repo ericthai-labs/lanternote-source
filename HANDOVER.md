@@ -1,4 +1,4 @@
-# HANDOVER — MQA Notes
+# HANDOVER — Lumen Notes
 
 Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 

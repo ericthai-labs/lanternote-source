@@ -1,5 +1,5 @@
-// MQA Notes — Markdown editor (bundled by scripts/vendor.js into
-// src/vendor/editor.js, exposed as window.MQAEditor).
+// Lumen Notes — Markdown editor (bundled by scripts/vendor.js into
+// src/vendor/editor.js, exposed as window.LumenEditor).
 // CodeMirror 6, the editor Obsidian is built on, with:
 //   • Markdown + GFM highlighting, headings drawn larger;
 //   • [[ completion of note names and #headings, # completion of tags;
@@ -8,7 +8,7 @@
 //   • pasted images handed to the app to store as attachments.
 import { EditorState, Compartment } from '@codemirror/state';
 import { EditorView, keymap, drawSelection, highlightActiveLine, placeholder, dropCursor } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
 import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching } from '@codemirror/language';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
@@ -137,7 +137,7 @@ export function create(parent, opts) {
         ]),
         theme,
         dark.of(EditorView.theme({}, { dark: isDark })),
-        EditorView.updateListener.of((u) => { if (u.docChanged && opts.onChange) opts.onChange(); }),
+        EditorView.updateListener.of((u) => { if (u.docChanged && opts.onChange) opts.onChange(); if (u.docChanged && opts.onHistory) opts.onHistory(); }),
         EditorView.domEventHandlers({
           paste(e) {
             const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
@@ -175,6 +175,10 @@ export function create(parent, opts) {
       view.setState(old && old.doc.toString() === text ? old : fresh(text));
     },
     forget(k) { states.delete(k); if (key === k) key = null; },
+    undo: () => { undo(view); view.focus(); },
+    redo: () => { redo(view); view.focus(); },
+    canUndo: () => undoDepth(view.state) > 0,
+    canRedo: () => redoDepth(view.state) > 0,
     // replace the whole text, keeping the cursor near where it was
     setValue(text) {
       const head = Math.min(view.state.selection.main.head, text.length);

@@ -1,4 +1,4 @@
-// MQA Notes — "Live (GPU)" graph engine. The default engine is the map
+// Lumen Notes — "Live (GPU)" graph engine. The default engine is the map
 // (atlas.js); this one runs a live force layout and needs a real GPU.
 // Drawn with cosmos.gl: the force layout and the drawing both run on the GPU
 // (WebGL 2 shaders), which is what lets a 200,000-note / 2,500,000-link vault

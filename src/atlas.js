@@ -1,4 +1,4 @@
-// MQA Notes — "Map" graph engine.
+// Lumen Notes — "Map" graph engine.
 // A graph of any size drawn like a web map, on plain Canvas 2D (no WebGL,
 // no GPU needed):
 //   • positions are computed once in a worker (layout-worker.js: Pivot MDS +

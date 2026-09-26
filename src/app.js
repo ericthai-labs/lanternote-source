@@ -1,4 +1,4 @@
-// MQA Notes — renderer. Everything the reader shows is built here from the
+// Lumen Notes — renderer. Everything the reader shows is built here from the
 // vault snapshot the main process hands over (file list + note texts).
 'use strict';
 
@@ -269,7 +269,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   postProcess(art);
   g('main').scrollTop = 0;
   if (sub) scrollToSub(sub);
-  document.title = stem(p) + ' — MQA Notes';
+  document.title = stem(p) + ' — Lumen Notes';
   markTree();
   renderSide();
   updateNav();

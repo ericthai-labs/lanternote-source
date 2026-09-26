@@ -1,4 +1,4 @@
-// MQA Notes — indexer (worker thread).
+// Lumen Notes — indexer (worker thread).
 // Owns everything that scales with the vault size so neither the main
 // process nor the window has to hold 200,000 notes:
 //   • walks the folder, reads and parses notes (links, tags);

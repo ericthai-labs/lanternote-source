@@ -1,4 +1,4 @@
-// MQA Notes — main process.
+// Lumen Notes — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
 const { app, BrowserWindow, dialog, ipcMain, shell, protocol, net, Menu } = require('electron');
@@ -10,6 +10,23 @@ const crypto = require('crypto');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
+
+// The app was called "MQA Notes" before 1.5. Its settings, caches and
+// recovery copies are carried over once, so a renamed build starts where the
+// old one left off.
+(function migrateUserData() {
+  try {
+    const now = app.getPath('userData');
+    const old = path.join(path.dirname(now), 'MQA Notes');
+    if (fs.existsSync(old) && !fs.existsSync(path.join(now, 'settings.json'))) {
+      fs.mkdirSync(now, { recursive: true });
+      for (const name of ['settings.json', 'index-cache', 'layout-cache', 'recovery']) {
+        const from = path.join(old, name);
+        if (fs.existsSync(from)) fs.cpSync(from, path.join(now, name), { recursive: true });
+      }
+    }
+  } catch (e) { console.warn('Could not carry over the old settings:', e.message); }
+})();
 
 let win = null;
 let vaultRoot = null;
@@ -146,7 +163,7 @@ async function openVault(dir, openFile) {
   s.lastVault = root;
   s.recent = [root, ...(s.recent || []).filter((r) => r !== root)].slice(0, 8);
   writeSettings(s);
-  if (win) win.setTitle('MQA Notes — ' + data.name);
+  if (win) win.setTitle('Lumen Notes — ' + data.name);
   if (openFile) data.open = toPosix(path.relative(root, openFile));
   return data;
 }
@@ -341,7 +358,7 @@ function buildMenu() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 420, minHeight: 360,
-    title: 'MQA Notes',
+    title: 'Lumen Notes',
     backgroundColor: '#1e1e1e',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

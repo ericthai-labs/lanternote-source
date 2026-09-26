@@ -9,15 +9,17 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
-const [vault, scriptFile, outDir = path.join(os.tmpdir(), 'mqa-drive')] = process.argv.slice(2);
-const profile = path.join(os.tmpdir(), 'mqa-drive-profile');
+const [vault, scriptFile, outDir = path.join(os.tmpdir(), 'lumen-drive')] = process.argv.slice(2);
+const profile = path.join(os.tmpdir(), 'lumen-drive-profile');
 fs.mkdirSync(profile, { recursive: true });
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ lastVault: path.resolve(vault), theme: process.env.THEME || 'light' }));
+// FRESH_PROFILE=1 starts with an empty profile (to test first-run behaviour)
+if (process.env.FRESH_PROFILE) fs.rmSync(path.join(profile, 'settings.json'), { force: true });
+else fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ lastVault: path.resolve(vault), theme: process.env.THEME || 'light' }));
 
 const electron = require('electron'); // path to the binary when required from node
 const port = 9333;
-// APP_EXE=dist/win-unpacked/"MQA Notes.exe" tests the packaged build instead of the sources
+// APP_EXE=dist/win-unpacked/"Lumen Notes.exe" tests the packaged build instead of the sources
 const exe = process.env.APP_EXE ? path.resolve(process.env.APP_EXE) : electron;
 // WEAK=1 imitates a low-end PC: no GPU (WebGL falls back to software) and a 4x slower CPU
 const args = [...(process.env.APP_EXE ? [] : ['.']), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, ...(process.env.WEAK ? ['--disable-gpu'] : [])];

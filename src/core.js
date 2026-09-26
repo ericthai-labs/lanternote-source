@@ -1,4 +1,4 @@
-// MQA Notes — shared parsing core.
+// Lumen Notes — shared parsing core.
 // Loaded twice: by the indexer worker (require) and by the window (<script>),
 // so link resolution and tag/link extraction agree on both sides.
 (function (root) {

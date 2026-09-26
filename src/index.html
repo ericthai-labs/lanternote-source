@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' vault: data: https: http:; media-src vault:; font-src 'self' data:">
-<title>MQA Notes</title>
+<title>Lumen Notes</title>
 <link rel="stylesheet" href="style.css">
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
@@ -53,7 +53,7 @@
 
   <main class="main" id="main">
     <div id="welcome" class="welcome">
-      <h1>MQA Notes</h1>
+      <h1>Lumen Notes</h1>
       <p>Reads a folder of Markdown notes the way Obsidian does: wiki links, backlinks, tags, callouts, embedded notes and images. Nothing is uploaded — files stay on this computer.</p>
       <p><button class="primary" id="btnOpen2">Open a folder</button></p>
       <div id="loading" class="muted small"></div>
@@ -62,11 +62,17 @@
     <article id="note" class="note" hidden></article>
     <section id="editPane" class="edit-pane" hidden>
       <div class="edit-head">
-        <div class="crumbs"><span id="editCrumbs"></span><span id="editState" class="muted"></span></div>
+        <div class="crumbs edit-bar">
+          <span id="editCrumbs"></span><span id="editState" class="muted"></span>
+          <span class="grow"></span>
+          <button class="tool" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+          <button class="tool" id="btnRedo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+          <button class="tool" id="btnVersions" title="Earlier versions of this note">🕘 Versions</button>
+        </div>
         <input id="editTitle" class="inline-title title-input" spellcheck="false" title="Rename the note">
       </div>
       <div id="conflict" class="conflict" hidden>
-        This note was changed outside MQA Notes while you were editing it.
+        This note was changed outside Lumen Notes while you were editing it.
         <button id="keepMine" class="small-btn">Keep my version</button>
         <button id="loadTheirs" class="small-btn">Load the other version</button>
       </div>

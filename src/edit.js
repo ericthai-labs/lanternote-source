@@ -1,4 +1,4 @@
-// MQA Notes — editing, like Obsidian.
+// Lumen Notes — editing, like Obsidian.
 //   • Ctrl+E switches the open note between reading and editing (CodeMirror 6);
 //     edits are saved on their own ~0.8 s after typing stops, and before
 //     leaving the note or closing the window.
@@ -25,16 +25,22 @@ const Ed = (() => {
   // ---------------- editor pane ----------------
   function ensureEditor() {
     if (cm) return;
-    cm = MQAEditor.create(g('editorHost'), {
+    cm = LumenEditor.create(g('editorHost'), {
       dark: document.documentElement.dataset.theme === 'dark',
       onChange: () => { dirty = true; setState('Editing…'); clearTimeout(timer); timer = setTimeout(save, Prefs.get('autosaveDelay') * 1000); },
       spellcheck: () => Prefs.get('spellcheck'),
+      onHistory: syncUndo,
       linkOptions,
       tagOptions,
       onPasteFiles: pasteFiles,
     });
   }
   function setState(s) { g('editState').textContent = s; }
+  // the Undo / Redo buttons follow what the editor can undo for this note
+  function syncUndo() {
+    g('btnUndo').disabled = !cm || !cm.canUndo();
+    g('btnRedo').disabled = !cm || !cm.canRedo();
+  }
 
   async function show(p) {
     await flush();
@@ -42,6 +48,7 @@ const Ed = (() => {
     const res = await window.api.loadNote(p);
     path = p; base = { mtime: res.mtime, text: res.text }; dirty = false; hideConflict();
     cm.open(p, res.text);
+    syncUndo();
     g('note').hidden = true;
     g('editPane').hidden = false;
     g('main').classList.add('editing');
@@ -417,6 +424,8 @@ const Ed = (() => {
     ['Toggle dark mode', 'Ctrl+Shift+D', () => setTheme(isDark() ? 'light' : 'dark')],
     ['Show current note in Explorer', '', () => current && window.api.reveal(current)],
     ['Reload folder', 'Ctrl+R', () => reloadVault(false)],
+    ['Undo', 'Ctrl+Z', () => { if (cm && active()) { cm.undo(); syncUndo(); } }],
+    ['Redo', 'Ctrl+Y', () => { if (cm && active()) { cm.redo(); syncUndo(); } }],
     ['Restore a previous version of this note…', '', () => current && restorePrompt(current)],
     ['Print / save as PDF', '', () => { toggleTo('read').then(() => window.print()); }],
     ['Close window', '', () => window.api.closeWindow()],
@@ -465,6 +474,9 @@ const Ed = (() => {
 
   // wiring
   g('btnEdit').onclick = toggle;
+  g('btnUndo').onclick = () => { if (cm) { cm.undo(); syncUndo(); } };
+  g('btnRedo').onclick = () => { if (cm) { cm.redo(); syncUndo(); } };
+  g('btnVersions').onclick = () => { if (path) restorePrompt(path); };
   g('keepMine').onclick = () => { hideConflict(); save(true); };
   g('loadTheirs').onclick = () => { if (!conflict) return; const c = conflict; hideConflict(); dirty = false; base = { mtime: c.mtime, text: c.theirs }; cm.setValue(c.theirs); dirty = false; setState('Loaded the version on disk'); };
   g('editTitle').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); g('editTitle').blur(); } if (e.key === 'Escape') { g('editTitle').value = stem(path); g('editTitle').blur(); } };

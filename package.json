@@ -1,7 +1,7 @@
 {
-  "name": "mqa-notes",
-  "productName": "MQA Notes",
-  "version": "1.4.0",
+  "name": "lumen-notes",
+  "productName": "Lumen Notes",
+  "version": "1.5.0",
   "description": "Obsidian-style Markdown reader for a folder of notes",
   "main": "main.js",
   "author": "Eric Thai",
@@ -35,8 +35,8 @@
     "mermaid": "10.9.1"
   },
   "build": {
-    "appId": "com.mqa.notes",
-    "productName": "MQA Notes",
+    "appId": "com.lumen.notes",
+    "productName": "Lumen Notes",
     "files": [
       "main.js",
       "preload.js",
@@ -50,7 +50,7 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "MQA-Notes-${version}-portable.exe"
+      "artifactName": "Lumen-Notes-${version}-portable.exe"
     },
     "fileAssociations": [
       {

@@ -1,4 +1,4 @@
-// MQA Notes — settings (Ctrl+, or the ⚙ button).
+// Lumen Notes — settings (Ctrl+, or the ⚙ button).
 // One schema drives the settings page, the defaults and where each value is
 // applied. Values live in userData/settings.json under "prefs"; the main
 // process reads the same object for file recovery and excluded folders.
@@ -107,7 +107,7 @@ const Prefs = (() => {
     g('setNav').innerHTML = [...SCHEMA.map(([s]) => s), 'About'].map((s) => `<div class="set-nav${s === section ? ' on' : ''}" data-sec="${esc(s)}">${esc(s)}</div>`).join('');
     if (section === 'About') {
       const info = await window.api.appInfo();
-      g('setBody').innerHTML = `<h3>MQA Notes ${esc(info.version)}</h3>
+      g('setBody').innerHTML = `<h3>Lumen Notes ${esc(info.version)}</h3>
         <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.</p>
         <div class="set-row"><div class="set-label">Settings and caches</div><div class="set-input"><code>${esc(info.userData)}</code> <button class="small-btn" data-open="userData">Open</button></div></div>
         <div class="set-row"><div class="set-label">Open folder</div><div class="set-input"><code>${esc(V.root || '—')}</code></div></div>
