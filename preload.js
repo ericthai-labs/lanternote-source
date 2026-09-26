@@ -1,0 +1,15 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  pickVault: () => ipcRenderer.invoke('vault:pick'),
+  openVault: (dir) => ipcRenderer.invoke('vault:open', dir),
+  reload: () => ipcRenderer.invoke('vault:reload'),
+  lastVault: () => ipcRenderer.invoke('vault:last'),
+  recent: () => ipcRenderer.invoke('vault:recent'),
+  reveal: (rel) => ipcRenderer.invoke('file:reveal', rel),
+  openExternal: (url) => ipcRenderer.invoke('shell:external', url),
+  getSetting: (k) => ipcRenderer.invoke('settings:get', k),
+  setSetting: (k, v) => ipcRenderer.invoke('settings:set', k, v),
+  onChanged: (fn) => ipcRenderer.on('vault:changed', (_e, info) => fn(info)),
+  onMenu: (fn) => ipcRenderer.on('menu', (_e, cmd) => fn(cmd)),
+});

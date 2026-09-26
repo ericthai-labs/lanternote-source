@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' vault: data: https: http:; media-src vault:; font-src 'self' data:">
+<title>MQA Notes</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="icon" id="btnLeft" title="Files (Ctrl+\)">☰</button>
+  <button class="icon" id="btnBack" title="Back (Alt+←)">‹</button>
+  <button class="icon" id="btnFwd" title="Forward (Alt+→)">›</button>
+  <button class="switch" id="btnSwitch" title="Quick open (Ctrl+O)"><span>Quick open…</span><kbd>Ctrl O</kbd></button>
+  <span class="grow"></span>
+  <button class="icon" id="btnReload" title="Reload folder (Ctrl+R)">⟳</button>
+  <button class="icon" id="btnTheme" title="Light / dark (Ctrl+Shift+D)">◐</button>
+  <button class="icon" id="btnRight" title="Outline &amp; backlinks (Ctrl+Shift+\)">⋮</button>
+</header>
+
+<div class="layout" id="layout">
+  <aside class="left" id="left">
+    <div class="vault-head">
+      <div class="vault-name" id="vaultName">No folder open</div>
+      <button class="link" id="btnOpen">Open folder…</button>
+    </div>
+    <nav class="tabs">
+      <button data-tab="files" class="on">Files</button>
+      <button data-tab="search">Search</button>
+      <button data-tab="tags">Tags</button>
+    </nav>
+    <section class="pane on" id="pane-files">
+      <input id="fileFilter" class="field" placeholder="Filter file names">
+      <div id="tree" class="tree"></div>
+    </section>
+    <section class="pane" id="pane-search">
+      <input id="searchInput" class="field" placeholder="Search text — tag:#audit also works">
+      <div id="searchInfo" class="muted small"></div>
+      <div id="searchResults"></div>
+    </section>
+    <section class="pane" id="pane-tags">
+      <div id="tagList"></div>
+    </section>
+  </aside>
+
+  <main class="main" id="main">
+    <div id="welcome" class="welcome">
+      <h1>MQA Notes</h1>
+      <p>Reads a folder of Markdown notes the way Obsidian does: wiki links, backlinks, tags, callouts, embedded notes and images. Nothing is uploaded — files stay on this computer.</p>
+      <p><button class="primary" id="btnOpen2">Open a folder</button></p>
+      <div id="recent"></div>
+    </div>
+    <article id="note" class="note" hidden></article>
+  </main>
+
+  <aside class="right" id="right">
+    <details open><summary>Outline</summary><div id="outline" class="outline"></div></details>
+    <details open><summary>Backlinks <span id="blCount" class="count"></span></summary><div id="backlinks"></div></details>
+    <details><summary>Outgoing links <span id="olCount" class="count"></span></summary><div id="outlinks"></div></details>
+  </aside>
+</div>
+
+<div class="modal" id="switcher" hidden>
+  <div class="box">
+    <input id="swInput" class="field" placeholder="Type a note name…" autocomplete="off">
+    <div id="swList" class="swlist"></div>
+    <div class="muted small hint">↑↓ to move · Enter to open · Esc to close</div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
