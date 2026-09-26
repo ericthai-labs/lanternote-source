@@ -13,3 +13,11 @@ for (const [from, to] of [
   fs.copyFileSync(path.join(root, from), path.join(out, to));
   console.log('vendor:', to);
 }
+
+// The editor (CodeMirror 6) ships as ES modules: bundle it into one file.
+require('esbuild').buildSync({
+  entryPoints: [path.join(root, 'editor', 'entry.js')],
+  bundle: true, minify: true, format: 'iife', globalName: 'MQAEditor',
+  target: 'chrome120', outfile: path.join(out, 'editor.js'), logLevel: 'warning',
+});
+console.log('vendor: editor.js');

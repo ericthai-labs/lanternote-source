@@ -17,6 +17,7 @@
   <button class="icon" id="btnFwd" title="Forward (Alt+→)">›</button>
   <button class="switch" id="btnSwitch" title="Quick open (Ctrl+O)"><span>Quick open…</span><kbd>Ctrl O</kbd></button>
   <span class="grow"></span>
+  <button class="icon" id="btnEdit" title="Reading / editing (Ctrl+E)">✎</button>
   <button class="icon" id="btnGraph" title="Graph view (Ctrl+G · Ctrl+Shift+G for local)">⚹</button>
   <button class="icon" id="btnReload" title="Reload folder (Ctrl+R)">⟳</button>
   <button class="icon" id="btnTheme" title="Light / dark (Ctrl+Shift+D)">◐</button>
@@ -58,6 +59,18 @@
       <div id="recent"></div>
     </div>
     <article id="note" class="note" hidden></article>
+    <section id="editPane" class="edit-pane" hidden>
+      <div class="edit-head">
+        <div class="crumbs"><span id="editCrumbs"></span><span id="editState" class="muted"></span></div>
+        <input id="editTitle" class="inline-title title-input" spellcheck="false" title="Rename the note">
+      </div>
+      <div id="conflict" class="conflict" hidden>
+        This note was changed outside MQA Notes while you were editing it.
+        <button id="keepMine" class="small-btn">Keep my version</button>
+        <button id="loadTheirs" class="small-btn">Load the other version</button>
+      </div>
+      <div id="editorHost" class="editor-host"></div>
+    </section>
   </main>
 
   <section class="graph-view" id="graphView" hidden>
@@ -93,11 +106,27 @@
     <div class="muted small hint">↑↓ to move · Enter to open · Esc to close</div>
   </div>
 </div>
+<div class="modal" id="palette" hidden>
+  <div class="box">
+    <input id="palInput" class="field" placeholder="Type a command…" autocomplete="off">
+    <div id="palList" class="swlist"></div>
+  </div>
+</div>
+<div class="modal" id="dialog" hidden>
+  <div class="box dialog-box">
+    <div id="dlgMsg"></div>
+    <input id="dlgInput" class="field" autocomplete="off">
+    <div class="dlg-buttons"><button id="dlgCancel" class="small-btn">Cancel</button><button id="dlgOk" class="primary">OK</button></div>
+  </div>
+</div>
+<div id="ctxMenu" class="ctx-menu" hidden></div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="graph.js"></script>
 <script src="atlas.js"></script>
 <script src="graph-view.js"></script>
+<script src="vendor/editor.js"></script>
+<script src="edit.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

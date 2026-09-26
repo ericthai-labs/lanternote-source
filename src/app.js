@@ -14,7 +14,7 @@ const vaultUrl = (p) => 'vault://v/' + p.split('/').map(encodeURIComponent).join
 // 200,000-note vault costs tens of MB here instead of gigabytes.
 const { baseOf, dirOf, stem, safeDecode, splitFm, linkTarget } = Core;
 const V = {
-  name: '', root: '', files: [], idx: new Map(), notes: [], mtimes: new Float64Array(0),
+  name: '', root: '', files: [], idx: new Map(), notes: [], mtimes: new Float64Array(0), edges: new Uint32Array(0),
   byBase: new Map(), resolve: () => null,
   outOff: new Uint32Array(1), outTo: new Uint32Array(0),  // CSR: note i links to outTo[outOff[i]..outOff[i+1])
   backOff: new Uint32Array(1), backTo: new Uint32Array(0),
@@ -249,6 +249,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   showView('note');
   if (p === current && push) { if (sub) scrollToSub(sub); else g('main').scrollTop = 0; return; }
   const my = ++openSeq;
+  await Ed.flush();
   try { await ensureLoaded(p); } catch (e) { toast('Could not read the note: ' + e.message); return; }
   if (my !== openSeq) return; // a newer click won
   if (!V.text.has(p)) { toast('Could not read the note: ' + p); return; }
@@ -273,6 +274,8 @@ async function openNote(p, sub = '', { push = true } = {}) {
   renderSide();
   updateNav();
   window.api.setSetting('lastNote:' + V.name, p);
+  if (Ed.mode === 'edit') { try { await Ed.show(p); } catch (e) { toast('Could not open for editing: ' + e.message); } }
+  else Ed.hide();
   if (matchMedia('(max-width: 900px)').matches) g('layout').classList.remove('show-left', 'show-right');
 }
 
@@ -288,8 +291,10 @@ function postProcess(root) {
   // attachments
   root.querySelectorAll('[data-vault-src]').forEach((el) => { el.src = vaultUrl(el.getAttribute('data-vault-src')); });
   // task lists
+  let task = 0;
   root.querySelectorAll('li > input[type=checkbox]').forEach((cb) => {
     const li = cb.parentElement; li.classList.add('task'); if (cb.checked) li.classList.add('done');
+    if (!cb.closest('.embed')) { cb.disabled = false; cb.dataset.task = task++; }
   });
   // callouts:  > [!type]± Title
   root.querySelectorAll('blockquote').forEach((bq) => {
@@ -357,7 +362,7 @@ const SIDE_MAX = 500; // a hub note can have tens of thousands of backlinks
 function renderSide() {
   const art = g('note');
   const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')];
-  g('outline').innerHTML = hs.length
+  if (!Ed.active()) g('outline').innerHTML = hs.length
     ? hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('')
     : '<div class="muted small">No headings</div>';
   const more = (n) => (n > SIDE_MAX ? `<div class="muted small">… and ${(n - SIDE_MAX).toLocaleString()} more</div>` : '');
@@ -620,6 +625,7 @@ function applyChange({ snapshot, changed }) {
   afterIndex();
   if (!keep) return;
   if (!isNote(keep)) { toast('The open note was removed or renamed'); return; }
+  if (Ed.active() && changed.includes(Ed.path)) { Ed.externalChange(); renderSide(); return; }
   if (changed.includes(keep)) {
     const y = g('main').scrollTop;
     current = null;
@@ -671,7 +677,7 @@ function toggleSide(side) {
 }
 function showLeft() { const L = g('layout'); if (narrow()) L.classList.add('show-left'); else L.classList.remove('no-left'); }
 const isDark = () => document.documentElement.dataset.theme === 'dark';
-function setTheme(t) { document.documentElement.dataset.theme = t; window.api.setSetting('theme', t); Graph.themeChanged(); }
+function setTheme(t) { document.documentElement.dataset.theme = t; window.api.setSetting('theme', t); Graph.themeChanged(); Ed.themeChanged(); }
 function updateNav() { g('btnBack').disabled = hIdx <= 0; g('btnFwd').disabled = hIdx >= hist.length - 1; }
 function go(step) {
   const i = hIdx + step;
@@ -682,6 +688,9 @@ function go(step) {
 
 // one click handler for every link-like element in the app
 document.addEventListener('click', (e) => {
+  // task checkboxes in reading view write back to the file
+  const cb = e.target.closest('#note input[type=checkbox][data-task]');
+  if (cb) { e.preventDefault(); Ed.toggleTaskAt(+cb.dataset.task); return; }
   const a = e.target.closest('a, [data-path], [data-tag], [data-h], [data-reveal], .callout.foldable > .callout-title, .row, [data-i]');
   if (!a) return;
   if (a.matches('.callout-title')) { a.parentElement.classList.toggle('folded'); return; }
@@ -689,7 +698,7 @@ document.addEventListener('click', (e) => {
   if (a.matches('[data-i]')) { const it = swItems[+a.dataset.i]; closeSwitcher(); if (it) openNote(it.p); return; }
   if (a.dataset.h) { e.preventDefault(); const h = g(a.dataset.h); if (h) h.scrollIntoView({ block: 'start' }); return; }
   if (a.dataset.tag) { e.preventDefault(); searchTag(a.dataset.tag); return; }
-  if (a.dataset.missing != null) { e.preventDefault(); toast('This note does not exist yet: ' + a.dataset.missing); return; }
+  if (a.dataset.missing != null) { e.preventDefault(); Ed.createFromLink(a.dataset.missing); return; }
   if (a.dataset.path) { e.preventDefault(); openNote(a.dataset.path, a.dataset.sub || ''); return; }
   if (a.matches('.row.more')) { showMore(a); return; }
   if (a.closest('li.dir') && a.matches('.row')) { toggleDir(a.parentElement); return; }
@@ -718,7 +727,8 @@ g('swInput').onkeydown = (e) => {
 };
 g('switcher').onclick = (e) => { if (e.target === g('switcher')) closeSwitcher(); };
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeSwitcher(); g('layout').classList.remove('show-left', 'show-right'); }
+  if (e.key === 'Escape') { closeSwitcher(); g('palette').hidden = true; g('ctxMenu').hidden = true; g('layout').classList.remove('show-left', 'show-right'); }
+  if (e.defaultPrevented || e.target.closest('.cm-editor')) return; // the editor handled it
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openSwitcher(); }
 });
 window.addEventListener('mouseup', (e) => { if (e.button === 3) go(-1); if (e.button === 4) go(1); });
@@ -731,6 +741,8 @@ window.api.onMenu((cmd) => {
     theme: () => setTheme(isDark() ? 'light' : 'dark'),
     'pending-open': async () => loadVault(await window.api.lastVault()),
     graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
+    'new-note': () => Ed.newNote(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(),
+    flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();
 });
 // files changed on disk (edited in Obsidian, VS Code, synced by OneDrive…)

@@ -207,3 +207,24 @@ kbd { font: 11px/1 ui-monospace, Consolas, monospace; padding: 2px 5px; border: 
 
 canvas.atlas { display: block; cursor: grab; touch-action: none; }
 canvas.atlas:active { cursor: grabbing; }
+
+/* editing */
+.main.editing { overflow: hidden; display: flex; flex-direction: column; }
+.edit-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.edit-head { max-width: 760px; width: 100%; margin: 0 auto; padding: 18px 32px 0; box-sizing: border-box; }
+.edit-head .crumbs { display: flex; gap: 14px; }
+.title-input { width: 100%; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 2em; font-weight: 700; padding: 0; outline: none; }
+.title-input:focus { border-bottom: 1px solid var(--accent); }
+.editor-host { flex: 1; min-height: 0; }
+.editor-host .cm-editor { height: 100%; }
+.conflict { margin: 8px auto; max-width: 760px; padding: 8px 12px; border: 1px solid var(--c-orange); border-radius: 6px; background: color-mix(in srgb, var(--c-orange) 12%, transparent); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.note li.task > input[data-task] { cursor: pointer; }
+.ctx-menu { position: fixed; z-index: 50; min-width: 190px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); font-size: 13px; }
+.ctx-menu .mi { padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.ctx-menu .mi:hover { background: var(--accent-bg); }
+.ctx-menu .mi.danger { color: var(--c-red); }
+.ctx-menu .sep { height: 1px; margin: 4px 2px; background: var(--line); }
+.switem kbd { margin-left: auto; }
+#palList .switem { display: flex; align-items: center; }
+.dialog-box { padding: 14px; display: flex; flex-direction: column; gap: 10px; white-space: pre-line; }
+.dlg-buttons { display: flex; justify-content: flex-end; gap: 8px; }

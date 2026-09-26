@@ -171,6 +171,103 @@ ipcMain.handle('note:read', async (_e, rel) => {
   if (!abs) throw new Error('outside the folder');
   return fs.promises.readFile(abs, 'utf8');
 });
+
+// ---------- editing ----------
+// Every path is checked to stay inside the vault; the vault root itself can
+// never be renamed or removed.
+function target(rel) {
+  const abs = insideVault(rel);
+  if (!abs || path.resolve(abs) === path.resolve(vaultRoot)) throw new Error('not allowed: ' + rel);
+  return abs;
+}
+// write through a temporary file, so a crash never leaves half a note
+async function writeAtomic(abs, data) {
+  const tmp = path.join(path.dirname(abs), '.' + path.basename(abs) + '.' + process.pid + '.tmp');
+  await fs.promises.writeFile(tmp, data);
+  try { await fs.promises.rename(tmp, abs); }
+  catch (e) { await fs.promises.rm(tmp, { force: true }); throw e; }
+}
+// open a note for editing: its text plus the modification time it was read at
+ipcMain.handle('note:load', async (_e, rel) => {
+  const abs = target(rel);
+  const [text, st] = await Promise.all([fs.promises.readFile(abs, 'utf8'), fs.promises.stat(abs)]);
+  return { text, mtime: st.mtimeMs };
+});
+// File recovery (like Obsidian's core plugin): before a note is overwritten,
+// its previous text is kept in userData/recovery — at most one copy per note
+// every 5 minutes, for 14 days. Never inside the vault, never synced.
+const SNAP_EVERY = 5 * 60e3, SNAP_KEEP = 14 * 24 * 3600e3;
+const snapDir = (rel) => path.join(app.getPath('userData'), 'recovery',
+  crypto.createHash('sha1').update(vaultRoot.toLowerCase()).digest('hex').slice(0, 12),
+  crypto.createHash('sha1').update(rel).digest('hex').slice(0, 16));
+async function snapshot(rel, oldText) {
+  const dir = snapDir(rel);
+  await fs.promises.mkdir(dir, { recursive: true });
+  const list = (await fs.promises.readdir(dir)).filter((f) => f.endsWith('.md')).sort();
+  const now = Date.now();
+  for (const f of list) if (now - +f.slice(0, 13) > SNAP_KEEP) await fs.promises.rm(path.join(dir, f), { force: true });
+  const last = list.length ? +list[list.length - 1].slice(0, 13) : 0;
+  if (now - last < SNAP_EVERY) return;
+  await fs.promises.writeFile(path.join(dir, `${now}.md`), oldText);
+  await fs.promises.writeFile(path.join(dir, 'path.txt'), rel);
+}
+ipcMain.handle('note:versions', async (_e, rel) => {
+  try {
+    const dir = snapDir(rel);
+    const list = (await fs.promises.readdir(dir)).filter((f) => f.endsWith('.md')).sort().reverse();
+    return Promise.all(list.map(async (f) => ({ time: +f.slice(0, 13), text: await fs.promises.readFile(path.join(dir, f), 'utf8') })));
+  } catch { return []; }
+});
+
+// Save. If the file changed on disk since `baseMtime` (OneDrive, Obsidian,
+// another program), nothing is written and the other version is returned.
+ipcMain.handle('note:save', async (_e, rel, text, baseMtime, force) => {
+  const abs = target(rel);
+  let st = null;
+  try { st = await fs.promises.stat(abs); } catch { /* deleted meanwhile: write it back */ }
+  if (st && !force && baseMtime && Math.abs(st.mtimeMs - baseMtime) > 1) {
+    const theirs = await fs.promises.readFile(abs, 'utf8');
+    if (theirs !== text) return { conflict: true, theirs, mtime: st.mtimeMs };
+  }
+  if (st) {
+    try { const old = await fs.promises.readFile(abs, 'utf8'); if (old !== text) await snapshot(rel, old); }
+    catch (e) { console.warn('No recovery copy for', rel, e.message); }
+  }
+  await fs.promises.mkdir(path.dirname(abs), { recursive: true });
+  await writeAtomic(abs, text);
+  return { mtime: (await fs.promises.stat(abs)).mtimeMs };
+});
+// create a new file; fails rather than overwrite
+ipcMain.handle('note:create', async (_e, rel, text) => {
+  const abs = target(rel);
+  await fs.promises.mkdir(path.dirname(abs), { recursive: true });
+  await fs.promises.writeFile(abs, text || '', { flag: 'wx' });
+  return { mtime: (await fs.promises.stat(abs)).mtimeMs };
+});
+ipcMain.on('window:close', () => { if (win && !win.isDestroyed()) win.close(); });
+ipcMain.handle('file:exists', async (_e, rel) => { try { await fs.promises.access(target(rel)); return true; } catch { return false; } });
+ipcMain.handle('file:rename', async (_e, from, to) => {
+  const a = target(from), b = target(to);
+  if (a.toLowerCase() !== b.toLowerCase()) {
+    try { await fs.promises.access(b); throw new Error('A file with that name already exists'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  }
+  await fs.promises.mkdir(path.dirname(b), { recursive: true });
+  await fs.promises.rename(a, b);
+});
+// deleting only ever moves to the recycle bin
+ipcMain.handle('file:trash', async (_e, rel) => { await shell.trashItem(target(rel)); });
+ipcMain.handle('file:mkdir', async (_e, rel) => { await fs.promises.mkdir(target(rel), { recursive: true }); });
+// pasted or dropped attachment: store next to the note under a free name
+ipcMain.handle('file:attach', async (_e, dirRel, name, bytes) => {
+  const safe = String(name).replace(/[\\/:*?"<>|]/g, '-');
+  const ext = path.extname(safe), stem = path.basename(safe, ext);
+  for (let i = 0; i < 1000; i++) {
+    const rel = (dirRel ? dirRel + '/' : '') + stem + (i ? ' ' + i : '') + ext;
+    try { await fs.promises.writeFile(target(rel), Buffer.from(bytes), { flag: 'wx' }); return rel; }
+    catch (e) { if (e.code !== 'EEXIST') throw e; }
+  }
+  throw new Error('no free name for ' + safe);
+});
 ipcMain.handle('index:search', async (_e, q, limit) => ask('search', { q, limit }));
 ipcMain.handle('index:snippets', async (_e, target, sources) => ask('snippets', { target, sources }));
 ipcMain.handle('vault:last', async () => {
@@ -204,7 +301,11 @@ function buildMenu() {
       { label: 'Open folder…', accelerator: 'CmdOrCtrl+Shift+O', click: send('open') },
       { label: 'Reload folder', accelerator: 'CmdOrCtrl+R', click: send('reload') },
       { type: 'separator' },
-      { label: 'Print / Save as PDF…', accelerator: 'CmdOrCtrl+P', click: send('print') },
+      { label: 'New note', accelerator: 'CmdOrCtrl+N', click: send('new-note') },
+      { label: 'Toggle reading / editing', accelerator: 'CmdOrCtrl+E', click: send('toggle-edit') },
+      { label: 'Command palette…', accelerator: 'CmdOrCtrl+P', click: send('palette') },
+      { type: 'separator' },
+      { label: 'Print / Save as PDF…', click: send('print') },
       { type: 'separator' },
       isMac ? { role: 'close' } : { role: 'quit' },
     ] },
@@ -244,6 +345,16 @@ function createWindow() {
     if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https?|mailto):/i.test(url)) shell.openExternal(url); }
   });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
+  // unsaved edits are written before the window goes away
+  let flushedWin = false;
+  win.on('close', (e) => {
+    if (flushedWin) return;
+    e.preventDefault();
+    const done = () => { flushedWin = true; if (win && !win.isDestroyed()) win.close(); };
+    ipcMain.once('window:flushed', done);
+    win.webContents.send('menu', 'flush');
+    setTimeout(done, 3000);
+  });
 }
 
 function argFile(argv) {
