@@ -1,12 +1,12 @@
 Lumen Notes
-Copyright © 2026 Eric Thai. All rights reserved.
-Bản quyền © 2026 Eric Thai. Mọi quyền được bảo lưu.
+Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved.
+Bản quyền © 2026 Eric Thai - Thai Ba Hoa. Mọi quyền được bảo lưu.
 
 ----------------------------------------------------------------------------
 TIẾNG VIỆT
 
 Lumen Notes (gồm mã nguồn, bản chạy, giao diện và tài liệu) là tác phẩm của
-tác giả Eric Thai và thuộc quyền sở hữu của tác giả.
+tác giả Eric Thai - Thai Ba Hoa và thuộc quyền sở hữu của tác giả.
 
 1. Người nhận được bản sao trực tiếp từ tác giả, hoặc từ người được tác giả
    cho phép, được cài đặt và sử dụng phần mềm cho công việc của mình.
@@ -22,13 +22,13 @@ Các thư viện mã nguồn mở đi kèm được dùng theo giấy phép riê
 liệt kê trong THIRD-PARTY-NOTICES.txt; thông báo này không thay đổi các giấy
 phép đó.
 
-Liên hệ xin phép: Eric Thai.
+Liên hệ xin phép: Eric Thai - Thai Ba Hoa.
 
 ----------------------------------------------------------------------------
 ENGLISH
 
 Lumen Notes (source code, binaries, user interface and documentation) is the
-work and property of its author, Eric Thai.
+work and property of its author, Eric Thai - Thai Ba Hoa.
 
 1. A person who received a copy directly from the author, or from someone the
    author has authorised, may install and use the software for their own work.

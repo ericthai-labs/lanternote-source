@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Runs the map layout on a real folder and writes a PNG preview:
 //   node scripts/bench-layout.js "<vault folder>" [out.png] [hubCap]
 const { Worker } = require('worker_threads');

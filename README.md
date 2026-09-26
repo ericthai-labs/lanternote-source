@@ -1,6 +1,6 @@
 # Lumen Notes — ghi chú Markdown kiểu Obsidian (desktop)
 
-© 2026 Eric Thai. Mọi quyền được bảo lưu — xem `LICENSE.txt`. Không sao chép / phân phối khi chưa có
+© 2026 Eric Thai - Thai Ba Hoa. Mọi quyền được bảo lưu — xem `LICENSE.txt`. Không sao chép / phân phối khi chưa có
 sự đồng ý bằng văn bản của tác giả. Thư viện mã nguồn mở đi kèm: `THIRD-PARTY-NOTICES.txt`
 (tự sinh bởi `scripts/notices.js`, phải đi kèm mọi bản phân phối).
 

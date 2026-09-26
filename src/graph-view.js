@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — graph view: toolbar + choice of engine.
 //   Map (atlas.js, default) — fixed layout computed once and cached, drawn
 //     with Canvas 2D by level of detail; runs on any PC, idle costs nothing.

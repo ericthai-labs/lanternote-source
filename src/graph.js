@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — "Live (GPU)" graph engine. The default engine is the map
 // (atlas.js); this one runs a live force layout and needs a real GPU.
 // Drawn with cosmos.gl: the force layout and the drawing both run on the GPU

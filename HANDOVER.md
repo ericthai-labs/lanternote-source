@@ -1,6 +1,6 @@
 # HANDOVER — Lumen Notes (trước là MQA Notes)
 
-© 2026 Eric Thai — xem LICENSE.txt.
+© 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
 Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 

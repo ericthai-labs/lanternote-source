@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — map layout (worker thread).
 // Computes a fixed position for every note once, so the graph can be drawn
 // as a static map on any PC (no GPU simulation running every frame).

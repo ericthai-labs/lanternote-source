@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — shared parsing core.
 // Loaded twice: by the indexer worker (require) and by the window (<script>),
 // so link resolution and tag/link extraction agree on both sides.

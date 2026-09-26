@@ -4,7 +4,7 @@
   "version": "1.6.0",
   "description": "Lumen Notes — Markdown notes with links, graph and editing, for very large vaults",
   "main": "main.js",
-  "author": "Eric Thai",
+  "author": "Eric Thai - Thai Ba Hoa",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -62,7 +62,7 @@
         "role": "Viewer"
       }
     ],
-    "copyright": "Copyright © 2026 Eric Thai. All rights reserved.",
+    "copyright": "Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved.",
     "extraResources": [
       {
         "from": "LICENSE.txt",
@@ -74,5 +74,5 @@
       }
     ]
   },
-  "copyright": "Copyright © 2026 Eric Thai. All rights reserved."
+  "copyright": "Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved."
 }

@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
@@ -266,7 +266,7 @@ ipcMain.handle('note:create', async (_e, rel, text) => {
   await fs.promises.writeFile(abs, text || '', { flag: 'wx' });
   return { mtime: (await fs.promises.stat(abs)).mtimeMs };
 });
-ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData'), copyright: COPYRIGHT, author: 'Eric Thai' }));
+ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData'), copyright: COPYRIGHT, author: 'Eric Thai - Thai Ba Hoa' }));
 ipcMain.handle('app:openUserData', async () => shell.openPath(app.getPath('userData')));
 // folders the user chose to ignore (settings → Files & links)
 const excluded = () => String(prefs().exclude || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase()).filter(Boolean);
@@ -319,14 +319,14 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 // ---------- authorship ----------
-const COPYRIGHT = 'Copyright © 2026 Eric Thai. All rights reserved.';
+const COPYRIGHT = 'Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved.';
 const licenceFile = (name) => path.join(app.isPackaged ? process.resourcesPath : __dirname, name);
 function openLicence(name) { shell.openPath(licenceFile(name)); }
 async function about() {
   const r = await dialog.showMessageBox(win, {
     type: 'info', title: 'About Lumen Notes', message: `Lumen Notes ${app.getVersion()}`,
     detail: `${COPYRIGHT}
-Author: Eric Thai
+Author: Eric Thai - Thai Ba Hoa
 
 Do not copy or redistribute without the author's written permission. See the licence.`,
     buttons: ['OK', 'Licence', 'Third-party licences'], defaultId: 0, cancelId: 0,

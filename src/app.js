@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — renderer. Everything the reader shows is built here from the
 // vault snapshot the main process hands over (file list + note texts).
 'use strict';

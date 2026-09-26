@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — Markdown editor (bundled by scripts/vendor.js into
 // src/vendor/editor.js, exposed as window.LumenEditor).
 // CodeMirror 6, the editor Obsidian is built on, with:
