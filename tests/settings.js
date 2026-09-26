@@ -30,6 +30,6 @@ await ev("Prefs.set('exclude', 'Archive')");
 await ev("reloadVault(true)"); await until("!V.notes.includes('Archive/Old.md')", 15000);
 ok('excluded folder is not indexed', !(await ev("V.notes.includes('Archive/Old.md')")));
 // settings survive a restart: stored in settings.json
-const st = JSON.parse(fs.readFileSync(path.join(require('os').tmpdir(), 'mqa-drive-profile', 'settings.json'), 'utf8'));
+const st = JSON.parse(fs.readFileSync(path.join(require('os').tmpdir(), 'lumen-drive-profile', 'settings.json'), 'utf8'));
 ok('settings stored', st.prefs && st.prefs.fontSize === 20 && st.prefs.exclude === 'Archive', JSON.stringify(st.prefs).slice(0, 120));
 await ev("Prefs.open('Editor')"); await sleep(300); await shot('s2-settings-editor');
