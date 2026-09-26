@@ -177,3 +177,30 @@ kbd { font: 11px/1 ui-monospace, Consolas, monospace; padding: 2px 5px; border: 
   .main { overflow: visible; }
   .note { max-width: none; padding: 0; }
 }
+
+/* large folders */
+[hidden] { display: none !important; }
+.status { padding: 6px 12px; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree .row.more { color: var(--muted); font-style: italic; }
+#loading { margin-top: 10px; }
+
+/* graph view */
+.graph-view { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.graph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.graph-bar .field { width: 220px; height: 26px; }
+.graph-bar select { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--bg); padding: 3px 10px; color: var(--muted); }
+.seg button.on { background: var(--accent-bg); color: var(--text); }
+.small-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 10px; }
+.small-btn:hover { background: var(--bg3); }
+.icon.on { background: var(--accent-bg); color: var(--text); }
+.graph-stage { position: relative; flex: 1; min-height: 0; }
+.graph-canvas { position: absolute; inset: 0; }
+.graph-canvas canvas { display: block; }
+.graph-labels { position: absolute; inset: 0; pointer-events: none; }
+.graph-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.graph-legend .lg { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.graph-legend .lg:hover { color: var(--text); }
+.graph-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+@media print { .graph-view { display: none !important; } }

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/purify.min.js"></script>
+<script src="core.js"></script>
 </head>
 <body>
 <header class="top">
@@ -16,6 +17,7 @@
   <button class="icon" id="btnFwd" title="Forward (Alt+→)">›</button>
   <button class="switch" id="btnSwitch" title="Quick open (Ctrl+O)"><span>Quick open…</span><kbd>Ctrl O</kbd></button>
   <span class="grow"></span>
+  <button class="icon" id="btnGraph" title="Graph view (Ctrl+G · Ctrl+Shift+G for local)">⚹</button>
   <button class="icon" id="btnReload" title="Reload folder (Ctrl+R)">⟳</button>
   <button class="icon" id="btnTheme" title="Light / dark (Ctrl+Shift+D)">◐</button>
   <button class="icon" id="btnRight" title="Outline &amp; backlinks (Ctrl+Shift+\)">⋮</button>
@@ -44,6 +46,7 @@
     <section class="pane" id="pane-tags">
       <div id="tagList"></div>
     </section>
+    <div id="status" class="status muted small"></div>
   </aside>
 
   <main class="main" id="main">
@@ -51,10 +54,28 @@
       <h1>MQA Notes</h1>
       <p>Reads a folder of Markdown notes the way Obsidian does: wiki links, backlinks, tags, callouts, embedded notes and images. Nothing is uploaded — files stay on this computer.</p>
       <p><button class="primary" id="btnOpen2">Open a folder</button></p>
+      <div id="loading" class="muted small"></div>
       <div id="recent"></div>
     </div>
     <article id="note" class="note" hidden></article>
   </main>
+
+  <section class="graph-view" id="graphView" hidden>
+    <div class="graph-bar">
+      <span class="seg"><button data-gmode="global" class="on">All notes</button><button data-gmode="local">This note</button></span>
+      <label class="muted small">Depth <select id="graphDepth" disabled><option>1</option><option>2</option><option>3</option></select></label>
+      <label class="muted small"><input type="checkbox" id="graphOrphans" checked> Unlinked notes</label>
+      <input id="graphFind" class="field" placeholder="Highlight notes by name…">
+      <button id="graphRun" class="small-btn">Pause</button>
+      <button id="graphFit" class="small-btn">Fit</button>
+      <span id="graphInfo" class="muted small"></span>
+    </div>
+    <div class="graph-stage">
+      <div id="graphCanvas" class="graph-canvas"></div>
+      <canvas id="graphLabels" class="graph-labels"></canvas>
+    </div>
+    <div id="graphLegend" class="graph-legend"></div>
+  </section>
 
   <aside class="right" id="right">
     <details open><summary>Outline</summary><div id="outline" class="outline"></div></details>
@@ -72,6 +93,7 @@
 </div>
 <div id="toast" class="toast" hidden></div>
 
+<script src="graph.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

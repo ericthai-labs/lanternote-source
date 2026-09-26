@@ -9,134 +9,85 @@ const MD_EXT = /\.(md|markdown)$/i;
 const vaultUrl = (p) => 'vault://v/' + p.split('/').map(encodeURIComponent).join('/');
 
 // ---------------- state ----------------
+// The window holds only the compact index the worker sends (paths, link
+// arrays, tags) plus a small cache of note texts fetched on demand, so a
+// 200,000-note vault costs tens of MB here instead of gigabytes.
+const { baseOf, dirOf, stem, safeDecode, splitFm, linkTarget } = Core;
 const V = {
-  name: '', files: [], fileSet: new Set(), notes: {}, mtimes: {},
-  byBase: new Map(),   // lower-case basename (with and without .md) → [paths]
-  out: new Map(),      // note → Set of notes it links to
-  back: new Map(),     // note → Set of notes linking to it
-  tags: new Map(),     // tag → Set of notes
-  noteTags: new Map(), // note → Set of tags
+  name: '', root: '', files: [], idx: new Map(), notes: [], mtimes: new Float64Array(0),
+  byBase: new Map(), resolve: () => null,
+  outOff: new Uint32Array(1), outTo: new Uint32Array(0),  // CSR: note i links to outTo[outOff[i]..outOff[i+1])
+  backOff: new Uint32Array(1), backTo: new Uint32Array(0),
+  tags: new Map(),    // lower-case tag → Uint32Array of file indices
+  text: new Map(),    // LRU cache: path → note text
 };
+const TEXT_CACHE = 400;
 let current = null;        // path of the note on screen
 const hist = []; let hIdx = -1;
 const stack = [];          // render context stack (for embeds)
 const ctx = () => stack[stack.length - 1] || { from: current, depth: 0 };
+const isNote = (p) => p != null && V.idx.has(p) && MD_EXT.test(p);
+const resolve = (raw, from) => V.resolve(raw, from);
+const outLinks = (p) => { const i = V.idx.get(p); return i === undefined ? [] : [...V.outTo.subarray(V.outOff[i], V.outOff[i + 1])].map((j) => V.files[j]); };
+const backLinks = (p) => { const i = V.idx.get(p); return i === undefined ? [] : [...V.backTo.subarray(V.backOff[i], V.backOff[i + 1])].map((j) => V.files[j]); };
 
-// ---------------- path helpers ----------------
-const baseOf = (p) => p.split('/').pop();
-const dirOf = (p) => { const i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); };
-const stem = (p) => baseOf(p).replace(MD_EXT, '');
-function norm(p) {
-  const out = [];
-  for (const seg of p.split('/')) {
-    if (!seg || seg === '.') continue;
-    if (seg === '..') out.pop(); else out.push(seg);
-  }
-  return out.join('/');
+// ---------------- note texts (fetched on demand) ----------------
+function cacheText(p, t) {
+  V.text.delete(p); V.text.set(p, t);
+  if (V.text.size > TEXT_CACHE) V.text.delete(V.text.keys().next().value);
 }
-function safeDecode(s) { try { return decodeURIComponent(s); } catch { return s; } }
-
-// Obsidian-style link resolution: exact path, then relative to the note,
-// then any file with that name (shortest path wins).
-function resolve(raw, from) {
-  if (!raw) return null;
-  const t = safeDecode(raw).replace(/\\/g, '/').trim();
-  if (!t) return null;
-  const tries = [];
-  if (from) { const d = dirOf(from); tries.push(norm(d ? d + '/' + t : t)); }
-  tries.push(norm(t));
-  for (const c of tries) {
-    if (V.fileSet.has(c)) return c;
-    if (V.fileSet.has(c + '.md')) return c + '.md';
+async function fetchText(p) {
+  const t = V.text.get(p);
+  if (t != null) { cacheText(p, t); return t; }
+  const txt = await window.api.readNote(p);
+  cacheText(p, txt);
+  return txt;
+}
+// Load a note plus every note it embeds (3 levels deep) so rendering can stay synchronous.
+async function ensureLoaded(p) {
+  let level = [p];
+  const seen = new Set();
+  for (let depth = 0; depth <= 3 && level.length; depth++) {
+    const texts = await Promise.all(level.map((q) => { seen.add(q); return fetchText(q).catch(() => null); }));
+    const next = [];
+    texts.forEach((t, k) => {
+      if (t == null) return;
+      for (const m of t.matchAll(/!\[\[([^[\]\n]+?)\]\]/g)) {
+        const { file } = linkTarget(m[1]);
+        const r = file ? resolve(file, level[k]) : null;
+        if (r && isNote(r) && !seen.has(r)) { seen.add(r); next.push(r); }
+      }
+    });
+    level = next.slice(0, 50);
   }
-  const lc = norm(t).toLowerCase();
-  const b = baseOf(lc);
-  const cands = [...(V.byBase.get(b) || []), ...(V.byBase.get(b + '.md') || [])];
-  let best = null;
-  for (const p of cands) {
-    const pl = p.toLowerCase();
-    if (pl === lc || pl === lc + '.md' || pl.endsWith('/' + lc) || pl.endsWith('/' + lc + '.md')) {
-      if (!best || p.length < best.length) best = p;
-    }
-  }
-  return best;
 }
 
-// ---------------- front matter ----------------
-function splitFm(text) {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
-  if (!m) return { fm: null, body: text };
-  return { fm: parseYaml(m[1]), body: text.slice(m[0].length) };
-}
-const unq = (s) => s.replace(/^(["'])(.*)\1$/, '$2');
-function parseYaml(y) {
-  const o = {}; let key = null;
-  for (const line of y.split(/\r?\n/)) {
-    if (!line.trim() || /^\s*#/.test(line)) continue;
-    const li = /^\s*-\s+(.*)$/.exec(line);
-    if (li && key) { if (!Array.isArray(o[key])) o[key] = []; o[key].push(unq(li[1].trim())); continue; }
-    const kv = /^([^:\s][^:]*):\s*(.*)$/.exec(line);
-    if (kv) {
-      key = kv[1].trim();
-      let v = kv[2].trim();
-      if (/^\[.*\]$/.test(v)) v = v.slice(1, -1).split(',').map((s) => unq(s.trim())).filter(Boolean);
-      else v = unq(v);
-      o[key] = v;
-    }
-  }
-  return o;
-}
-
-// ---------------- indexing ----------------
-const TAG_RE = /(^|[\s(,;])#([\p{L}\p{N}_\-/]*[\p{L}_\-/][\p{L}\p{N}_\-/]*)/gu;
-const stripCode = (s) => s.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');
-
-function linkTarget(inner) {
-  const raw = inner.replace(/\\\|/g, '|').split('|')[0];
-  const hash = raw.indexOf('#');
-  return { file: hash < 0 ? raw : raw.slice(0, hash), sub: hash < 0 ? '' : raw.slice(hash + 1) };
-}
-
-function buildIndex() {
-  V.fileSet = new Set(V.files);
-  V.byBase = new Map();
-  for (const p of V.files) {
-    const b = baseOf(p).toLowerCase();
-    if (!V.byBase.has(b)) V.byBase.set(b, []);
-    V.byBase.get(b).push(p);
-  }
-  V.out = new Map(); V.back = new Map(); V.tags = new Map(); V.noteTags = new Map();
-  for (const [p, text] of Object.entries(V.notes)) {
-    const { fm, body } = splitFm(text);
-    const clean = stripCode(body);
-    const outs = new Set();
-    for (const m of clean.matchAll(/!?\[\[([^[\]\n]+?)\]\]/g)) {
-      const { file } = linkTarget(m[1]);
-      const r = file ? resolve(file, p) : null;
-      if (r && r !== p && MD_EXT.test(r)) outs.add(r);
-    }
-    for (const m of clean.matchAll(/\[[^\]\n]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
-      if (/^[a-z][a-z0-9+.-]*:/i.test(m[1]) || m[1].startsWith('#')) continue;
-      const r = resolve(m[1].split('#')[0], p);
-      if (r && r !== p && MD_EXT.test(r)) outs.add(r);
-    }
-    V.out.set(p, outs);
-    for (const o of outs) { if (!V.back.has(o)) V.back.set(o, new Set()); V.back.get(o).add(p); }
-
-    const tags = new Set();
-    if (fm) {
-      let ft = fm.tags ?? fm.tag;
-      if (typeof ft === 'string') ft = ft.split(/[,\s]+/);
-      if (Array.isArray(ft)) ft.forEach((t) => { t = String(t).replace(/^#/, '').trim(); if (t) tags.add(t); });
-    }
-    for (const m of clean.matchAll(TAG_RE)) tags.add(m[2]);
-    V.noteTags.set(p, tags);
-    for (const t of tags) {
-      const k = t.toLowerCase();
-      if (!V.tags.has(k)) V.tags.set(k, new Set());
-      V.tags.get(k).add(p);
-    }
-  }
+// ---------------- index ----------------
+function buildIndex(d) {
+  V.name = d.name; V.root = d.root || '';
+  V.files = d.files; V.mtimes = d.mtimes;
+  const n = V.files.length;
+  V.idx = new Map();
+  for (let i = 0; i < n; i++) V.idx.set(V.files[i], i);
+  V.notes = V.files.filter((p) => MD_EXT.test(p));
+  V.stemLc = V.notes.map((p) => stem(p).toLowerCase());
+  V.byBase = Core.buildByBase(V.files);
+  V.resolve = Core.makeResolver((p) => V.idx.has(p), V.byBase);
+  // compressed adjacency, both directions
+  const e = d.edges, m = e.length / 2;
+  const csr = (from, to) => {
+    const off = new Uint32Array(n + 1);
+    for (let k = 0; k < m; k++) off[e[2 * k + from] + 1]++;
+    for (let i = 0; i < n; i++) off[i + 1] += off[i];
+    const pos = off.slice(0, n), arr = new Uint32Array(m);
+    for (let k = 0; k < m; k++) arr[pos[e[2 * k + from]]++] = e[2 * k + to];
+    return [off, arr];
+  };
+  [V.outOff, V.outTo] = csr(0, 1);
+  [V.backOff, V.backTo] = csr(1, 0);
+  V.edges = e;
+  V.tags = new Map();
+  d.tagNames.forEach((t, k) => V.tags.set(t, d.tagFiles.subarray(d.tagOff[k], d.tagOff[k + 1])));
 }
 
 // ---------------- markdown ----------------
@@ -167,7 +118,7 @@ function renderWiki(tok) {
     }
     if (/\.(mp3|wav|ogg|m4a)$/i.test(p)) return `<audio controls data-vault-src="${esc(p)}"></audio>`;
     if (/\.(mp4|webm|mov)$/i.test(p)) return `<video controls data-vault-src="${esc(p)}"></video>`;
-    if (MD_EXT.test(p) && V.notes[p] != null && c.depth < 3 && !stack.some((s) => s.from === p)) {
+    if (MD_EXT.test(p) && V.text.has(p) && c.depth < 3 && !stack.some((s) => s.from === p)) {
       return `<div class="embed"><div class="embed-title"><a class="internal" data-path="${esc(p)}" data-sub="${esc(sub)}">${esc(stem(p))}${sub ? ' › ' + esc(sub) : ''}</a></div>${renderMarkdown(p, c.depth + 1, sub)}</div>`;
     }
     return `<a class="internal" data-path="${esc(p)}">${esc(label || baseOf(p))}</a>`;
@@ -260,7 +211,7 @@ function sectionOf(body, heading) {
 }
 
 function renderMarkdown(p, depth = 0, sub = '') {
-  const { fm, body } = splitFm(V.notes[p] || '');
+  const { fm, body } = splitFm(V.text.get(p) || '');
   stack.push({ from: p, depth });
   try {
     const src = sub ? sectionOf(body, sub) : body;
@@ -288,19 +239,26 @@ function sanitize(html) {
   return DOMPurify.sanitize(html, { ADD_ATTR: ['data-path', 'data-sub', 'data-tag', 'data-missing', 'data-vault-src'] });
 }
 
-function openNote(p, sub = '', { push = true } = {}) {
-  if (!p || V.notes[p] == null) {
-    if (p && V.fileSet.has(p)) { window.api.reveal(p); return; } // non-note file → show in Explorer
+let openSeq = 0;
+async function openNote(p, sub = '', { push = true } = {}) {
+  if (!isNote(p)) {
+    if (p && V.idx.has(p)) { window.api.reveal(p); return; } // non-note file → show in Explorer
     toast('Note not found: ' + (p || ''));
     return;
   }
+  showView('note');
   if (p === current && push) { if (sub) scrollToSub(sub); else g('main').scrollTop = 0; return; }
+  const my = ++openSeq;
+  try { await ensureLoaded(p); } catch (e) { toast('Could not read the note: ' + e.message); return; }
+  if (my !== openSeq) return; // a newer click won
+  if (!V.text.has(p)) { toast('Could not read the note: ' + p); return; }
   current = p;
   if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
   const art = g('note');
   const dir = dirOf(p);
-  const words = (V.notes[p].match(/\S+/g) || []).length;
-  const mod = V.mtimes[p] ? new Date(V.mtimes[p]).toLocaleString() : '';
+  const words = (V.text.get(p).match(/\S+/g) || []).length;
+  const mt = V.mtimes[V.idx.get(p)];
+  const mod = mt ? new Date(mt).toLocaleString() : '';
   art.innerHTML = sanitize(
     `<div class="crumbs"><span>${esc(dir ? dir.split('/').join(' / ') : V.name)}</span><span>${words.toLocaleString()} words</span>${mod ? `<span>Modified ${esc(mod)}</span>` : ''}<button class="link" data-reveal>Show in folder</button></div>` +
     `<div class="inline-title">${esc(stem(p))}</div>` + renderMarkdown(p)
@@ -381,7 +339,7 @@ function loadMermaid() {
 function scrollToSub(sub) {
   if (sub.startsWith('^')) {
     const id = sub.slice(1);
-    const raw = V.notes[current] || '';
+    const raw = V.text.get(current) || '';
     const line = raw.split('\n').find((l) => l.trimEnd().endsWith('^' + id));
     if (line) {
       const text = line.replace(/\s\^[\w-]+\s*$/, '').replace(/[#>*_`[\]-]/g, '').trim().slice(0, 40);
@@ -395,103 +353,165 @@ function scrollToSub(sub) {
 function flash(el) { el.animate([{ background: 'var(--accent-bg)' }, { background: 'transparent' }], { duration: 1400 }); }
 
 // ---------------- side panels ----------------
-function snippetFor(src, target) {
-  const names = [stem(target).toLowerCase(), target.toLowerCase()];
-  const line = (V.notes[src] || '').split('\n').find((l) => { const ll = l.toLowerCase(); return names.some((n) => ll.includes(n)); });
-  return line ? line.trim().slice(0, 160) : '';
-}
-
+const SIDE_MAX = 500; // a hub note can have tens of thousands of backlinks
 function renderSide() {
   const art = g('note');
   const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')];
   g('outline').innerHTML = hs.length
     ? hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('')
     : '<div class="muted small">No headings</div>';
-  const bl = [...(V.back.get(current) || [])].sort((a, b) => stem(a).localeCompare(stem(b)));
-  g('blCount').textContent = bl.length || '';
+  const more = (n) => (n > SIDE_MAX ? `<div class="muted small">… and ${(n - SIDE_MAX).toLocaleString()} more</div>` : '');
+  const bl = backLinks(current).sort((a, b) => stem(a).localeCompare(stem(b)));
+  g('blCount').textContent = bl.length ? bl.length.toLocaleString() : '';
   g('backlinks').innerHTML = bl.length
-    ? bl.map((s) => `<div class="bl" data-path="${esc(s)}"><div>${esc(stem(s))}</div><div class="s">${esc(snippetFor(s, current))}</div></div>`).join('')
+    ? bl.slice(0, SIDE_MAX).map((s) => `<div class="bl" data-path="${esc(s)}"><div>${esc(stem(s))}</div><div class="s" data-snip="${esc(s)}"></div></div>`).join('') + more(bl.length)
     : '<div class="muted small">No notes link here</div>';
-  const ol = [...(V.out.get(current) || [])].sort((a, b) => stem(a).localeCompare(stem(b)));
-  g('olCount').textContent = ol.length || '';
+  const ol = outLinks(current).sort((a, b) => stem(a).localeCompare(stem(b)));
+  g('olCount').textContent = ol.length ? ol.length.toLocaleString() : '';
   g('outlinks').innerHTML = ol.length
-    ? ol.map((s) => `<div class="bl" data-path="${esc(s)}">${esc(stem(s))}</div>`).join('')
+    ? ol.slice(0, SIDE_MAX).map((s) => `<div class="bl" data-path="${esc(s)}">${esc(stem(s))}</div>`).join('') + more(ol.length)
     : '<div class="muted small">No links</div>';
+  // snippets are read from disk by the indexer, only for the first rows
+  const target = current, first = bl.slice(0, 60);
+  if (first.length) window.api.snippets(target, first).then((snips) => {
+    if (current !== target) return;
+    g('backlinks').querySelectorAll('[data-snip]').forEach((el) => { const v = snips[el.dataset.snip]; if (v) el.textContent = v; });
+  }).catch(() => {});
+  if (view === 'graph' && Graph.mode === 'local') Graph.show('local', current);
 }
 
 // ---------------- file tree ----------------
+// Folders are drawn only when opened, and long folders in pages, so the
+// DOM never holds more than a few thousand rows.
 const openDirs = new Set();
-function renderTree() {
-  const filter = g('fileFilter').value.trim().toLowerCase();
-  const notes = Object.keys(V.notes).filter((p) => !filter || p.toLowerCase().includes(filter));
-  const root = { dirs: new Map(), files: [] };
-  for (const p of notes) {
+const TREE_PAGE = 1000;
+const treeMore = new Map(); // folder → rows shown
+let T = null;              // folder tree built from the note list
+const cmpName = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+function buildTree() {
+  const root = { dirs: new Map(), files: [], path: '' };
+  for (const p of V.notes) {
     const parts = p.split('/');
     let node = root;
     for (let i = 0; i < parts.length - 1; i++) {
-      if (!node.dirs.has(parts[i])) node.dirs.set(parts[i], { dirs: new Map(), files: [], path: parts.slice(0, i + 1).join('/') });
-      node = node.dirs.get(parts[i]);
+      let d = node.dirs.get(parts[i]);
+      if (!d) { d = { dirs: new Map(), files: [], path: parts.slice(0, i + 1).join('/') }; node.dirs.set(parts[i], d); }
+      node = d;
     }
     node.files.push(p);
   }
-  const cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-  const draw = (node) => {
-    let h = '<ul>';
-    for (const name of [...node.dirs.keys()].sort(cmp)) {
-      const d = node.dirs.get(name);
-      const open = filter || openDirs.has(d.path);
-      h += `<li class="dir${open ? '' : ' closed'}" data-dir="${esc(d.path)}"><div class="row"><span class="caret">▾</span><span class="nm">${esc(name)}</span></div>${draw(d)}</li>`;
-    }
-    for (const p of node.files.sort((a, b) => cmp(stem(a), stem(b)))) {
-      h += `<li><div class="row file" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(stem(p))}</span></div></li>`;
-    }
-    return h + '</ul>';
-  };
-  g('tree').innerHTML = notes.length ? draw(root) : '<div class="muted small">No notes</div>';
+  T = { root, byPath: new Map() };
+  const index = (node) => { T.byPath.set(node.path, node); node.sorted = false; for (const d of node.dirs.values()) index(d); };
+  index(root);
+}
+function sortedFiles(node) {
+  if (!node.sorted) { node.files.sort((a, b) => cmpName(stem(a), stem(b))); node.sorted = true; }
+  return node.files;
+}
+function drawDir(node) {
+  let h = '<ul>';
+  for (const name of [...node.dirs.keys()].sort(cmpName)) {
+    const d = node.dirs.get(name);
+    const open = openDirs.has(d.path);
+    h += `<li class="dir${open ? '' : ' closed'}" data-dir="${esc(d.path)}"><div class="row"><span class="caret">▾</span><span class="nm">${esc(name)}</span></div>${open ? drawDir(d) : ''}</li>`;
+  }
+  const files = sortedFiles(node);
+  const shown = treeMore.get(node.path) || TREE_PAGE;
+  for (const p of files.slice(0, shown)) {
+    h += `<li><div class="row file" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(stem(p))}</span></div></li>`;
+  }
+  if (files.length > shown) h += `<li><div class="row more" data-more="${esc(node.path)}"><span class="caret"></span><span class="nm muted">Show ${Math.min(TREE_PAGE, files.length - shown).toLocaleString()} more (of ${(files.length - shown).toLocaleString()} left)…</span></div></li>`;
+  return h + '</ul>';
+}
+function renderTree() {
+  const filter = g('fileFilter').value.trim().toLowerCase();
+  if (filter) {
+    // a flat list of matches instead of an expanded tree
+    const hits = [];
+    for (const p of V.notes) { if (p.toLowerCase().includes(filter)) { hits.push(p); if (hits.length > TREE_PAGE) break; } }
+    g('tree').innerHTML = hits.length
+      ? '<ul>' + hits.slice(0, TREE_PAGE).map((p) => `<li><div class="row file" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(stem(p))} <span class="muted small">${esc(dirOf(p))}</span></span></div></li>`).join('') + '</ul>'
+        + (hits.length > TREE_PAGE ? `<div class="muted small">First ${TREE_PAGE.toLocaleString()} matches — type more to narrow</div>` : '')
+      : '<div class="muted small">No notes</div>';
+  } else {
+    if (!T) buildTree();
+    g('tree').innerHTML = V.notes.length ? drawDir(T.root) : '<div class="muted small">No notes</div>';
+  }
+  markTree();
+}
+function toggleDir(li) {
+  const d = li.dataset.dir;
+  if (openDirs.has(d)) { openDirs.delete(d); li.classList.add('closed'); return; }
+  openDirs.add(d);
+  li.classList.remove('closed');
+  if (!li.querySelector(':scope > ul')) li.insertAdjacentHTML('beforeend', drawDir(T.byPath.get(d)));
+}
+function showMore(row) {
+  const d = row.dataset.more;
+  treeMore.set(d, (treeMore.get(d) || TREE_PAGE) + TREE_PAGE);
+  const ul = row.closest('ul');
+  ul.outerHTML = drawDir(T.byPath.get(d));
   markTree();
 }
 function markTree() {
-  if (current) dirOf(current).split('/').reduce((acc, seg) => { if (!seg) return acc; const d = acc ? acc + '/' + seg : seg; openDirs.add(d); return d; }, '');
-  g('tree').querySelectorAll('li.dir').forEach((li) => li.classList.toggle('closed', !g('fileFilter').value && !openDirs.has(li.dataset.dir)));
-  g('tree').querySelectorAll('.row.file').forEach((r) => r.classList.toggle('active', r.dataset.path === current));
-  const a = g('tree').querySelector('.row.active');
-  if (a) a.scrollIntoView({ block: 'nearest' });
+  const mark = () => {
+    g('tree').querySelectorAll('.row.file').forEach((r) => r.classList.toggle('active', r.dataset.path === current));
+    const a = g('tree').querySelector('.row.active');
+    if (a) a.scrollIntoView({ block: 'nearest' });
+  };
+  if (!current || g('fileFilter').value.trim() || !T) { mark(); return; }
+  // open every folder above the current note, drawing those not yet in the DOM
+  let acc = '', redraw = false;
+  for (const seg of dirOf(current).split('/')) {
+    if (!seg) continue;
+    acc = acc ? acc + '/' + seg : seg;
+    if (!openDirs.has(acc)) { openDirs.add(acc); redraw = true; }
+  }
+  const node = T.byPath.get(dirOf(current));
+  if (node) {
+    const at = sortedFiles(node).indexOf(current);
+    if (at >= (treeMore.get(node.path) || TREE_PAGE)) { treeMore.set(node.path, at + 1); redraw = true; }
+  }
+  if (redraw) g('tree').innerHTML = drawDir(T.root);
+  mark();
 }
 
 // ---------------- search ----------------
-function runSearch() {
+// Full-text search runs in the indexer (it holds every note's text);
+// tag search is answered here from the tag index.
+let searchSeq = 0;
+async function runSearch() {
   const q = g('searchInput').value.trim();
   const box = g('searchResults');
+  const my = ++searchSeq;
   if (!q) { box.innerHTML = ''; g('searchInfo').textContent = ''; return; }
   const tagM = /^tag:#?(\S+)$/i.exec(q);
-  let hits = [];
+  let hits = [], total = 0, note = '';
   if (tagM) {
     const want = tagM[1].toLowerCase();
     const set = new Set();
-    for (const [t, ps] of V.tags) if (t === want || t.startsWith(want + '/')) ps.forEach((p) => set.add(p));
-    hits = [...set].map((p) => ({ p, s: '' }));
+    for (const [t, ps] of V.tags) if (t === want || t.startsWith(want + '/')) ps.forEach((i) => set.add(V.files[i]));
+    total = set.size;
+    hits = [...set].sort((a, b) => stem(a).localeCompare(stem(b))).slice(0, 300).map((p) => ({ p, s: '' }));
   } else {
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    for (const [p, text] of Object.entries(V.notes)) {
-      const lt = text.toLowerCase(), lp = p.toLowerCase();
-      if (!terms.every((t) => lt.includes(t) || lp.includes(t))) continue;
-      const i = lt.indexOf(terms[0]);
-      const s = i < 0 ? '' : text.slice(Math.max(0, i - 50), i + 110).replace(/\s+/g, ' ');
-      hits.push({ p, s, score: terms.some((t) => stem(p).toLowerCase().includes(t)) ? 0 : 1 });
-    }
-    hits.sort((a, b) => a.score - b.score || stem(a.p).localeCompare(stem(b.p)));
+    g('searchInfo').textContent = 'Searching…';
+    let r;
+    try { r = await window.api.search(q, 300); } catch (e) { if (my === searchSeq) g('searchInfo').textContent = 'Search failed: ' + e.message; return; }
+    if (my !== searchSeq) return;
+    hits = r.hits; total = r.total;
+    if (r.partial) note = ` — index not complete (${r.indexed.toLocaleString()} of ${r.notes.toLocaleString()} notes searched)`;
   }
-  g('searchInfo').textContent = hits.length + (hits.length === 1 ? ' note' : ' notes') + (hits.length > 300 ? ' (first 300 shown)' : '');
+  g('searchInfo').textContent = total.toLocaleString() + (total === 1 ? ' note' : ' notes') + (total > 300 ? ' (first 300 shown)' : '') + note;
   const terms = tagM ? [] : q.toLowerCase().split(/\s+/).filter(Boolean);
   const hl = (s) => { let h = esc(s); for (const t of terms) h = h.replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`); return h; };
-  box.innerHTML = hits.slice(0, 300).map(({ p, s }) =>
+  box.innerHTML = hits.map(({ p, s }) =>
     `<div class="result" data-path="${esc(p)}"><div class="t">${hl(stem(p))}</div><div class="p">${esc(dirOf(p))}</div>${s ? `<div class="s">…${hl(s)}…</div>` : ''}</div>`).join('');
 }
 
 function renderTags() {
-  const list = [...V.tags.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  const list = [...V.tags.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   g('tagList').innerHTML = list.length
-    ? list.map(([t, ps]) => `<div class="tagrow" data-tag="${esc(t)}"><span>#${esc(t)}</span><span class="count">${ps.size}</span></div>`).join('')
+    ? list.slice(0, 3000).map(([t, ps]) => `<div class="tagrow" data-tag="${esc(t)}"><span>#${esc(t)}</span><span class="count">${ps.length.toLocaleString()}</span></div>`).join('')
     : '<div class="muted small">No tags</div>';
 }
 
@@ -521,13 +541,34 @@ function openSwitcher() {
 }
 function swFilter() {
   const q = g('swInput').value.trim().toLowerCase();
-  const all = Object.keys(V.notes);
+  const all = V.notes;
   if (!q) {
     const recentHist = [...new Set(hist.slice().reverse())];
-    swItems = [...recentHist, ...all.filter((p) => !recentHist.includes(p)).sort((a, b) => (V.mtimes[b] || 0) - (V.mtimes[a] || 0))].slice(0, 60).map((p) => ({ p, pos: [] }));
+    const inHist = new Set(recentHist);
+    // 60 most recently modified notes, without sorting the whole vault
+    const top = [];
+    for (const p of all) {
+      if (inHist.has(p)) continue;
+      const t = V.mtimes[V.idx.get(p)] || 0;
+      if (top.length < 60 || t > top[top.length - 1].t) {
+        top.push({ p, t }); top.sort((a, b) => b.t - a.t); if (top.length > 60) top.pop();
+      }
+    }
+    swItems = [...recentHist, ...top.map((x) => x.p)].slice(0, 60).map((p) => ({ p, pos: [] }));
   } else {
-    swItems = all.map((p) => { const n = stem(p).toLowerCase(); const r = fuzzy(q, n); const r2 = r ? null : fuzzy(q, p.toLowerCase()); return r ? { p, score: r.score + 10, pos: r.pos } : r2 ? { p, score: r2.score, pos: [] } : null; })
-      .filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 60);
+    // cheap pre-check (every query letter present) before the fuzzy scorer on the full path
+    const letters = [...new Set(q)].filter((c) => c !== ' ');
+    const found = [];
+    for (let i = 0; i < all.length; i++) {
+      const p = all[i];
+      const r = fuzzy(q, V.stemLc[i]);
+      if (r) { found.push({ p, score: r.score + 10, pos: r.pos }); continue; }
+      const pl = p.toLowerCase();
+      if (!letters.every((c) => pl.includes(c))) continue;
+      const r2 = fuzzy(q, pl);
+      if (r2) found.push({ p, score: r2.score, pos: [] });
+    }
+    swItems = found.sort((a, b) => b.score - a.score).slice(0, 60);
   }
   swSel = 0;
   drawSw();
@@ -544,23 +585,46 @@ function drawSw() {
 function closeSwitcher() { g('switcher').hidden = true; }
 
 // ---------------- vault loading ----------------
-function loadVault(data, keepNote) {
-  if (!data) return;
-  V.name = data.name; V.files = data.files; V.notes = data.notes; V.mtimes = data.mtimes || {};
-  buildIndex();
-  g('vaultName').textContent = data.name;
-  g('vaultName').title = data.root || '';
+function afterIndex() {
+  T = null; treeMore.clear();
+  g('vaultName').textContent = V.name;
+  g('vaultName').title = V.root;
   renderTree(); renderTags();
   if (g('searchInput').value) runSearch();
-  if (data.truncated) toast('Very large folder — only the first 50,000 files were read.');
-  const target = data.open || (keepNote && V.notes[keepNote] != null ? keepNote : null);
+  setStatus(`${V.notes.length.toLocaleString()} notes · ${(V.edges.length / 2).toLocaleString()} links`);
+  Graph.invalidate();
+}
+function loadVault(data, keepNote) {
+  if (!data) return;
+  const t0 = performance.now();
+  buildIndex(data);
+  V.text.clear();
+  afterIndex();
+  console.log('window index built in', Math.round(performance.now() - t0), 'ms; indexer timing', data.timing);
+  if (data.truncated) toast('Very large folder — only the first 1,000,000 files were read.');
+  const target = data.open || (keepNote && isNote(keepNote) ? keepNote : null);
   if (target) { current = null; openNote(target, '', { push: !keepNote }); return; }
   window.api.getSetting('lastNote:' + V.name).then((last) => {
-    const first = [last, 'README.md', 'Home.md', 'index.md'].find((p) => p && V.notes[p] != null)
-      || Object.keys(V.notes).sort()[0];
+    const first = [last, 'README.md', 'Home.md', 'index.md'].find((p) => p && isNote(p))
+      || V.notes.reduce((a, b) => (a == null || b < a ? b : a), null);
     hist.length = 0; hIdx = -1; current = null;
     if (first) openNote(first); else { g('note').hidden = true; g('welcome').hidden = false; toast('No Markdown files in this folder.'); }
   });
+}
+// The indexer noticed edits on disk: swap in the new index and re-show
+// the open note if it was one of the changed files.
+function applyChange({ snapshot, changed }) {
+  for (const p of changed) V.text.delete(p);
+  const keep = current;
+  buildIndex(snapshot);
+  afterIndex();
+  if (!keep) return;
+  if (!isNote(keep)) { toast('The open note was removed or renamed'); return; }
+  if (changed.includes(keep)) {
+    const y = g('main').scrollTop;
+    current = null;
+    openNote(keep, '', { push: false }).then(() => { g('main').scrollTop = y; });
+  } else renderSide();
 }
 
 async function pickVault() {
@@ -573,6 +637,22 @@ async function reloadVault(quiet) {
 }
 
 // ---------------- chrome ----------------
+let view = 'note';           // 'note' or 'graph' in the main area
+function showView(v) {
+  if (v === view) return;
+  view = v;
+  g('graphView').hidden = v !== 'graph';
+  g('main').hidden = v === 'graph';
+  g('btnGraph').classList.toggle('on', v === 'graph');
+  if (v === 'graph') Graph.show(Graph.mode, current); else Graph.hide();
+}
+function toggleGraph(mode) {
+  if (view === 'graph' && (!mode || mode === Graph.mode)) { showView('note'); return; }
+  if (!V.name) return;
+  if (mode && mode !== Graph.mode) { if (view !== 'graph') { view = 'graph'; g('graphView').hidden = false; g('main').hidden = true; g('btnGraph').classList.add('on'); } Graph.show(mode, current); return; }
+  showView('graph');
+}
+function setStatus(msg) { g('status').textContent = msg; }
 function toast(msg) {
   const t = g('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200);
@@ -611,7 +691,8 @@ document.addEventListener('click', (e) => {
   if (a.dataset.tag) { e.preventDefault(); searchTag(a.dataset.tag); return; }
   if (a.dataset.missing != null) { e.preventDefault(); toast('This note does not exist yet: ' + a.dataset.missing); return; }
   if (a.dataset.path) { e.preventDefault(); openNote(a.dataset.path, a.dataset.sub || ''); return; }
-  if (a.closest('li.dir') && a.matches('.row')) { const li = a.parentElement; const d = li.dataset.dir; if (openDirs.has(d)) openDirs.delete(d); else openDirs.add(d); li.classList.toggle('closed'); return; }
+  if (a.matches('.row.more')) { showMore(a); return; }
+  if (a.closest('li.dir') && a.matches('.row')) { toggleDir(a.parentElement); return; }
   if (a.tagName === 'A' && a.getAttribute('href')) { e.preventDefault(); window.api.openExternal(a.href); }
 });
 document.addEventListener('auxclick', (e) => { if (e.target.closest('a')) e.preventDefault(); });
@@ -625,9 +706,11 @@ g('btnRight').onclick = () => toggleSide('right');
 g('btnBack').onclick = () => go(-1);
 g('btnFwd').onclick = () => go(1);
 g('btnSwitch').onclick = openSwitcher;
-g('fileFilter').oninput = renderTree;
+g('btnGraph').onclick = () => toggleGraph();
+Graph.wire();
+let fT; g('fileFilter').oninput = () => { clearTimeout(fT); fT = setTimeout(renderTree, 120); };
 let sT; g('searchInput').oninput = () => { clearTimeout(sT); sT = setTimeout(runSearch, 150); };
-g('swInput').oninput = swFilter;
+let wT; g('swInput').oninput = () => { clearTimeout(wT); wT = setTimeout(swFilter, V.notes.length > 20000 ? 80 : 0); };
 g('swInput').onkeydown = (e) => {
   if (e.key === 'ArrowDown') { swSel = Math.min(swSel + 1, swItems.length - 1); drawSw(); e.preventDefault(); }
   else if (e.key === 'ArrowUp') { swSel = Math.max(swSel - 1, 0); drawSw(); e.preventDefault(); }
@@ -647,11 +730,27 @@ window.api.onMenu((cmd) => {
     'toggle-left': () => toggleSide('left'), 'toggle-right': () => toggleSide('right'),
     theme: () => setTheme(isDark() ? 'light' : 'dark'),
     'pending-open': async () => loadVault(await window.api.lastVault()),
+    graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
   }[cmd] || (() => {}))();
 });
 // files changed on disk (edited in Obsidian, VS Code, synced by OneDrive…)
-let rT;
-window.api.onChanged(() => { clearTimeout(rT); rT = setTimeout(() => reloadVault(true), 300); });
+// the indexer already re-read only the changed files; this just swaps the index in
+window.api.onChanged((res) => applyChange(res));
+// progress of a long open / background indexing
+const PHASES = { scan: 'Scanning folders', check: 'Checking for changes', read: 'Reading notes', 'search-index': 'Indexing text for search' };
+window.api.onIndexEvent((m) => {
+  if (m.type === 'progress') {
+    const label = PHASES[m.phase] || m.phase;
+    const txt = m.total ? `${label} ${m.done.toLocaleString()} / ${m.total.toLocaleString()}` : label + '…';
+    if (m.phase === 'search-index') { if (m.done < m.total) setStatus(txt); else setStatus(`${V.notes.length.toLocaleString()} notes · ${(V.edges.length / 2).toLocaleString()} links`); }
+    else { setStatus(txt); if (!V.name) g('loading').textContent = txt; }
+  } else if (m.type === 'changed') {
+    applyChange(m.result); // edits made while the app was closed
+  } else if (m.type === 'search-ready') {
+    if (g('searchInput').value) runSearch();
+    if (!m.full) toast('Search covers only part of this very large folder (memory limit).');
+  }
+});
 
 // ---------------- start ----------------
 (async function boot() {

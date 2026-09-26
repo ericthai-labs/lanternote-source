@@ -5,10 +5,10 @@ const { app, BrowserWindow, dialog, ipcMain, shell, protocol, net, Menu } = requ
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const { Worker } = require('worker_threads');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
-const MAX_FILES = 50000;
 
 let win = null;
 let vaultRoot = null;
@@ -27,39 +27,30 @@ function writeSettings(s) {
 function setSetting(k, v) { const s = readSettings(); s[k] = v; writeSettings(s); }
 
 // ---------- vault reading ----------
+// All the heavy lifting (walk, parse, cache, search) happens in indexer.js on
+// a worker thread; this process only relays requests and watches the folder.
 const toPosix = (p) => p.split(path.sep).join('/');
-
-async function walk(dir, rel, out) {
-  let entries;
-  try { entries = await fs.promises.readdir(dir, { withFileTypes: true }); }
-  catch (e) { console.warn('Skip unreadable folder', dir, e.message); return; }
-  for (const ent of entries) {
-    if (out.length >= MAX_FILES) return;
-    if (ent.name.startsWith('.') || SKIP_DIRS.has(ent.name)) continue;
-    const r = rel ? rel + '/' + ent.name : ent.name;
-    if (ent.isDirectory()) await walk(path.join(dir, ent.name), r, out);
-    else if (ent.isFile()) out.push(r);
-  }
+let indexer = null;
+let seq = 0;
+const waits = new Map();
+function startIndexer() {
+  indexer = new Worker(path.join(__dirname, 'indexer.js'), { workerData: { cacheDir: path.join(app.getPath('userData'), 'index-cache') } });
+  indexer.on('message', (m) => {
+    if (m.type) { if (win && !win.isDestroyed()) win.webContents.send('index:event', m); return; }
+    const w = waits.get(m.id); if (!w) return;
+    waits.delete(m.id);
+    if (m.error) w.rej(new Error(m.error)); else w.res(m.result);
+  });
+  indexer.on('error', (e) => console.error('Indexer crashed:', e));
+  indexer.on('exit', (code) => {
+    for (const w of waits.values()) w.rej(new Error('indexer stopped (' + code + ')'));
+    waits.clear();
+    indexer = null;
+  });
 }
-
-async function readVault(root) {
-  const files = [];
-  await walk(root, '', files);
-  const notes = {};
-  const mtimes = {};
-  const md = files.filter((f) => MD_EXT.has(path.extname(f).toLowerCase()));
-  // Read in batches so a big vault does not open thousands of handles at once.
-  for (let i = 0; i < md.length; i += 64) {
-    await Promise.all(md.slice(i, i + 64).map(async (f) => {
-      const abs = path.join(root, f);
-      try {
-        const [text, st] = await Promise.all([fs.promises.readFile(abs, 'utf8'), fs.promises.stat(abs)]);
-        notes[f] = text;
-        mtimes[f] = st.mtimeMs;
-      } catch (e) { console.warn('Could not read', f, e.message); }
-    }));
-  }
-  return { root, name: path.basename(root), files, notes, mtimes, truncated: files.length >= MAX_FILES };
+function ask(cmd, args) {
+  if (!indexer) startIndexer();
+  return new Promise((res, rej) => { const id = ++seq; waits.set(id, { res, rej }); indexer.postMessage({ id, cmd, args }); });
 }
 
 function watchVault(root) {
@@ -73,10 +64,14 @@ function watchVault(root) {
       if (f.split('/').some((seg) => seg.startsWith('.') || SKIP_DIRS.has(seg))) return;
       changed.add(f);
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (win && !win.isDestroyed()) win.webContents.send('vault:changed', { files: [...changed] });
-        changed.clear();
-      }, 400);
+      // OneDrive can touch thousands of files in a burst: wait for quiet.
+      timer = setTimeout(async () => {
+        const list = [...changed]; changed.clear();
+        try {
+          const res = await ask('update', { changed: list });
+          if (res && win && !win.isDestroyed()) win.webContents.send('vault:changed', res);
+        } catch (e) { console.warn('Update failed:', e.message); }
+      }, 700);
     });
   } catch (e) {
     console.warn('File watching unavailable:', e.message); // the Reload button still works
@@ -88,7 +83,7 @@ async function openVault(dir, openFile) {
   const st = await fs.promises.stat(root);
   if (!st.isDirectory()) throw new Error('Not a folder: ' + root);
   vaultRoot = root;
-  const data = await readVault(root);
+  const data = await ask('open', { root });
   watchVault(root);
   const s = readSettings();
   s.lastVault = root;
@@ -115,7 +110,14 @@ ipcMain.handle('vault:pick', async () => {
   return openVault(res.filePaths[0]);
 });
 ipcMain.handle('vault:open', async (_e, dir) => openVault(dir));
-ipcMain.handle('vault:reload', async () => (vaultRoot ? readVault(vaultRoot) : null));
+ipcMain.handle('vault:reload', async () => (vaultRoot ? ask('open', { root: vaultRoot }) : null));
+ipcMain.handle('note:read', async (_e, rel) => {
+  const abs = insideVault(rel);
+  if (!abs) throw new Error('outside the folder');
+  return fs.promises.readFile(abs, 'utf8');
+});
+ipcMain.handle('index:search', async (_e, q, limit) => ask('search', { q, limit }));
+ipcMain.handle('index:snippets', async (_e, target, sources) => ask('snippets', { target, sources }));
 ipcMain.handle('vault:last', async () => {
   if (pendingOpen) {
     const f = pendingOpen; pendingOpen = null;
@@ -154,6 +156,8 @@ function buildMenu() {
     { label: 'Go', submenu: [
       { label: 'Quick open…', accelerator: 'CmdOrCtrl+O', click: send('switcher') },
       { label: 'Search in all notes', accelerator: 'CmdOrCtrl+Shift+F', click: send('search') },
+      { label: 'Graph of all notes', accelerator: 'CmdOrCtrl+G', click: send('graph') },
+      { label: 'Graph around this note', accelerator: 'CmdOrCtrl+Shift+G', click: send('graph-local') },
       { label: 'Back', accelerator: 'Alt+Left', click: send('back') },
       { label: 'Forward', accelerator: 'Alt+Right', click: send('forward') },
     ] },
@@ -217,4 +221,11 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
   });
   app.on('window-all-closed', () => app.quit());
+  // let the indexer write its cache before the process goes away
+  let flushed = false;
+  app.on('before-quit', (e) => {
+    if (flushed || !indexer) return;
+    e.preventDefault(); flushed = true;
+    Promise.race([ask('flush'), new Promise((r) => setTimeout(r, 4000))]).catch(() => {}).finally(() => app.quit());
+  });
 }

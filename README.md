@@ -15,6 +15,7 @@ Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình
 |---|---|
 | Ctrl+O hoặc Ctrl+K | Mở nhanh ghi chú theo tên (gõ tắt, ví dụ `adp26` → "Audit plan 2026") |
 | Ctrl+Shift+F | Tìm trong toàn bộ nội dung; `tag:#audit` để lọc theo tag |
+| Ctrl+G / Ctrl+Shift+G | Đồ thị toàn bộ ghi chú / đồ thị quanh ghi chú đang mở |
 | Alt+← / Alt+→ | Lùi / tiến |
 | Ctrl+\\ / Ctrl+Shift+\\ | Ẩn/hiện cột file / cột outline–backlinks |
 | Ctrl+Shift+D | Sáng / tối |
@@ -29,7 +30,36 @@ Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình
 callout `> [!warning]`, `> [!tip]-` (gập được); `==highlight==`; `%%comment%%` (ẩn);
 task list; bảng; sơ đồ ` ```mermaid `. Backlinks, outgoing links, outline ở cột phải.
 
-Chưa có: công thức toán (LaTeX), graph view, Dataview, canvas, sửa file.
+**Graph view** (nút ⚹): "All notes" vẽ toàn bộ vault — màu theo thư mục cấp 1, cỡ theo số link;
+"This note" vẽ các ghi chú quanh ghi chú đang mở (độ sâu 1–3, tối đa 3.000 nút). Bấm một nút để
+mở ghi chú; ô "Highlight notes by name" tô sáng + zoom tới các ghi chú khớp; bấm tên thư mục ở
+chú giải để tô sáng cả thư mục. Tìm/zoom sẽ tạm dừng bố cục (bấm Resume để chạy tiếp).
+
+Chưa có: công thức toán (LaTeX), Dataview, canvas, sửa file.
+
+## Vault lớn (đã đo trên thư viện ATA: 190.522 ghi chú, 2,49 triệu link, 728 MB)
+
+| Việc | Thời gian |
+|---|---|
+| Mở lần đầu (chưa có cache) | ~17–19 s |
+| Mở lại (có cache) | ~1–2 s, kiểm tra thay đổi chạy nền |
+| Tìm toàn văn | ~0,2 s |
+| Mở nhanh (Ctrl+O) | ~25 ms |
+| Dựng đồ thị toàn bộ | ~0,15 s (bố cục tiếp tục trên GPU) |
+
+Cách làm (học từ Obsidian, cosmos.gl/Cosmograph, sigma.js):
+- **Worker index** (`indexer.js`, worker thread): đọc, phân tích link/tag, giữ bản chữ thường của mọi
+  ghi chú để tìm kiếm (`Buffer.indexOf`), trả lời tìm kiếm/snippet. Cửa sổ chỉ nhận chỉ mục gọn
+  (danh sách đường dẫn + mảng link `Uint32Array`), nội dung ghi chú đọc khi mở.
+- **Cache trên đĩa** (`userData/index-cache/*.bin`): lưu kết quả phân tích + đồ thị đã phân giải;
+  mở lại thì hiện ngay rồi mới `stat` từng file ở nền, file đổi lúc app tắt được cập nhật sau.
+- **Cập nhật tăng dần**: sửa/thêm/xoá file chỉ đọc lại đúng file đó.
+- **Giao diện**: cây thư mục dựng khi mở thư mục (trang 1.000 dòng), backlinks/links dạng CSR,
+  danh sách dài giới hạn 500 dòng.
+- **Đồ thị**: [cosmos.gl](https://github.com/cosmosgl/graph) (MIT, OpenJS Foundation) — cả bố cục
+  lực lẫn vẽ đều chạy trên GPU (WebGL 2), chịu được hàng trăm nghìn nút. Nhãn vẽ trên canvas phủ,
+  tránh chồng chéo. Máy không có WebGL 2 thì đồ thị báo lỗi, phần còn lại vẫn chạy.
+- Giới hạn: 1.000.000 file; phần text giữ cho tìm kiếm tối đa 1,5 GB (vượt thì tìm một phần và báo).
 
 ## Phát triển
 
@@ -40,5 +70,13 @@ npm start          # chạy thử
 npm run dist:win   # build dist/MQA-Notes-x.y.z-portable.exe (chạy được cả trên Linux)
 ```
 
-Cấu trúc: `main.js` (đọc/theo dõi thư mục, giao thức `vault://` phục vụ ảnh — chặn đường dẫn
-thoát ra ngoài vault), `preload.js` (cầu nối IPC), `src/` (giao diện: `app.js`, `style.css`).
+Cấu trúc: `main.js` (theo dõi thư mục, chuyển yêu cầu cho worker, giao thức `vault://` phục vụ ảnh —
+chặn đường dẫn thoát ra ngoài vault), `indexer.js` (worker: đọc, cache, tìm kiếm), `preload.js`
+(cầu nối IPC), `src/` (giao diện: `core.js` phân tích link dùng chung với worker, `app.js`,
+`graph.js`, `style.css`).
+
+Kiểm thử hiệu năng / tự động:
+```
+node scripts/bench-index.js "<thư mục vault>" hydraulic pump   # đo index cold/warm + tìm kiếm
+node scripts/drive.js "<thư mục vault>" <kịch-bản.js> [thư-mục-ảnh]  # chạy app, điều khiển qua DevTools
+```
