@@ -358,6 +358,31 @@ function scrollToSub(sub) {
 }
 function flash(el) { el.animate([{ background: 'var(--accent-bg)' }, { background: 'transparent' }], { duration: 1400 }); }
 
+// ---------------- user guide ----------------
+// Shown in the note area like a note, but it is not part of the vault.
+async function openGuide() {
+  let md;
+  try { md = await window.api.guide(); } catch (e) { toast('Guide not found: ' + e.message); return; }
+  await Ed.flush();
+  Ed.hide();
+  showView('note');
+  openSeq++; current = null;
+  const art = g('note');
+  stack.push({ from: null, depth: 1 }); // no note context: nothing resolves against the vault
+  try { art.innerHTML = sanitize(`<div class="crumbs"><span>Lumen Notes</span><span>Help</span></div>` + marked.parse(md)); }
+  finally { stack.pop(); }
+  art.hidden = false;
+  g('welcome').hidden = true;
+  postProcess(art);
+  g('main').scrollTop = 0;
+  document.title = 'User guide — Lumen Notes';
+  const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id]')];
+  g('outline').innerHTML = hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('');
+  g('backlinks').innerHTML = g('outlinks').innerHTML = '<div class="muted small">—</div>';
+  g('blCount').textContent = g('olCount').textContent = '';
+  markTree();
+}
+
 // ---------------- side panels ----------------
 const SIDE_MAX = 500; // a hub note can have tens of thousands of backlinks
 function renderSide() {
@@ -719,6 +744,7 @@ g('btnSwitch').onclick = openSwitcher;
 g('btnGraph').onclick = () => toggleGraph();
 g('btnSettings').onclick = () => Prefs.open();
 g('aboutLink').onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.about(); };
+g('guideLink').onclick = (e) => { e.preventDefault(); e.stopPropagation(); openGuide(); };
 Graph.wire();
 let fT; g('fileFilter').oninput = () => { clearTimeout(fT); fT = setTimeout(renderTree, 120); };
 let sT; g('searchInput').oninput = () => { clearTimeout(sT); sT = setTimeout(runSearch, 150); };
@@ -744,6 +770,7 @@ window.api.onMenu((cmd) => {
     theme: () => setTheme(isDark() ? 'light' : 'dark'),
     'pending-open': async () => loadVault(await window.api.lastVault()),
     graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
+    guide: openGuide,
     'new-note': () => Ed.newNote(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
     flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();

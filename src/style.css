@@ -258,3 +258,5 @@ body.no-active-line .cm-activeLine { background: transparent !important; }
 .tool:hover:not(:disabled) { background: var(--bg3); }
 .tool:disabled { opacity: .4; cursor: default; }
 .author-line { margin-top: 28px; } .author-line a { color: var(--link); }
+
+.guide-link { margin-left: 12px; color: var(--link); }

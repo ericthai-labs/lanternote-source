@@ -335,6 +335,8 @@ Do not copy or redistribute without the author's written permission. See the lic
   if (r.response === 2) openLicence('THIRD-PARTY-NOTICES.txt');
 }
 ipcMain.handle('app:about', () => about());
+// the user guide ships inside the app (src/guide)
+ipcMain.handle('app:guide', () => fs.promises.readFile(path.join(__dirname, 'src', 'guide', 'huong-dan.md'), 'utf8'));
 ipcMain.handle('app:licence', (_e, which) => openLicence(which === 'third' ? 'THIRD-PARTY-NOTICES.txt' : 'LICENSE.txt'));
 
 function buildMenu() {
@@ -374,6 +376,8 @@ function buildMenu() {
     ] },
     // Help is always the last menu
     { label: 'Help', submenu: [
+      { label: 'User guide', accelerator: 'F1', click: send('guide') },
+      { type: 'separator' },
       { label: 'About Lumen Notes', click: about },
       { label: 'Licence', click: () => openLicence('LICENSE.txt') },
       { label: 'Third-party licences', click: () => openLicence('THIRD-PARTY-NOTICES.txt') },

@@ -1,0 +1,158 @@
+# Hướng dẫn sử dụng Lumen Notes
+
+Lumen Notes đọc và sửa một **thư mục ghi chú Markdown** (`.md`) — ví dụ một vault Obsidian — ngay trên máy của bạn. Không cần mạng, không gửi dữ liệu đi đâu. Ứng dụng được làm để chạy mượt cả với thư mục rất lớn (đã thử với khoảng 190.000 ghi chú).
+
+> [!tip] Mở lại hướng dẫn này bất cứ lúc nào
+> Nhấn **F1**, hoặc menu **Help → User guide**, hoặc gõ "guide" trong Command palette (**Ctrl+P**).
+
+## 1. Bắt đầu
+
+1. Chạy `Lumen Notes.exe` (bản portable không cần cài đặt, không cần quyền quản trị).
+2. Bấm **Open a folder** và chọn thư mục ghi chú. Lần sau ứng dụng tự mở lại thư mục và ghi chú cuối cùng.
+3. Lần đầu mở một thư mục lớn, ứng dụng đọc toàn bộ ghi chú (thư mục ~190.000 ghi chú mất khoảng 15–20 giây). Những lần sau chỉ mất 1–2 giây vì đã có bộ nhớ đệm.
+
+Màn hình gồm ba cột:
+
+| Cột | Nội dung |
+|---|---|
+| Trái | **Files** (cây thư mục), **Search** (tìm kiếm), **Tags** |
+| Giữa | Ghi chú đang mở (đọc hoặc sửa), hoặc đồ thị |
+| Phải | **Outline** (mục lục của ghi chú), **Backlinks** (ghi chú nào trỏ tới đây), **Outgoing links** |
+
+Ẩn/hiện cột trái: **Ctrl+\\** · cột phải: **Ctrl+Shift+\\**. Đổi sáng/tối: **Ctrl+Shift+D** hoặc nút ◐.
+
+## 2. Đọc ghi chú
+
+- Bấm một liên kết `[[Tên ghi chú]]` để mở ghi chú đó. **Alt+←** / **Alt+→** để lùi / tiến.
+- Liên kết màu nhạt là ghi chú **chưa tồn tại** — bấm vào để tạo mới.
+- Các cú pháp kiểu Obsidian đều hiển thị được: `[[Ghi chú#Mục]]`, `![[Ghi chú]]` (nhúng), `![[ảnh.png]]`, `#tag`, callout `> [!warning]`, `==tô sáng==`, `%%ghi chú ẩn%%`, bảng, danh sách việc, sơ đồ ` ```mermaid `, và phần thuộc tính (front matter) ở đầu ghi chú.
+- **Checkbox** trong danh sách việc bấm được ngay ở chế độ đọc — thay đổi được ghi vào file.
+- **Show in folder** ở đầu ghi chú mở vị trí file trong File Explorer.
+
+## 3. Tìm kiếm
+
+| Việc | Cách làm |
+|---|---|
+| Mở nhanh theo tên | **Ctrl+O** (hoặc **Ctrl+K**), gõ tắt được: `adp26` → "Audit plan 2026" |
+| Tìm trong nội dung mọi ghi chú | **Ctrl+Shift+F**, gõ từ cần tìm |
+| Lọc theo tag | gõ `tag:#audit` trong ô tìm kiếm, hoặc bấm tag trong cột Tags |
+
+Mẹo tìm kiếm:
+
+- **Tìm không dấu**: gõ `tau bay` vẫn ra "tàu bay".
+- Tìm theo **từ và đầu từ**: `pump` ra cả "pumps", "pumping".
+- **Mã tài liệu** tìm được theo từng đoạn: `29-11`, `801-a` đều ra "AMM 29-11-00-710-801-A".
+- Nhiều từ = ghi chú phải chứa **tất cả** các từ đó.
+- Không tìm được đoạn chữ nằm *giữa* một từ (gõ `draulic` sẽ không ra "hydraulic").
+
+## 4. Soạn thảo
+
+Nhấn **Ctrl+E** (hoặc nút ✎) để chuyển giữa **đọc** và **sửa**.
+
+- **Tự lưu**: khoảng 0,8 giây sau khi ngừng gõ, khi chuyển sang ghi chú khác và khi đóng cửa sổ. Trạng thái hiện ở đầu ghi chú: *Editing… → Saving… → Saved*.
+- **Đổi tên**: sửa ngay tiêu đề lớn ở đầu ghi chú rồi nhấn Enter.
+- **Hoàn tác / làm lại**: nút **↶ Undo** / **↷ Redo** trên thanh soạn thảo, hoặc **Ctrl+Z** / **Ctrl+Y**. Mỗi ghi chú có lịch sử hoàn tác riêng.
+- **Gợi ý liên kết**: gõ `[[` rồi vài chữ → chọn ghi chú bằng ↑↓ và Enter. Gõ `[[Ghi chú#` để chọn một tiêu đề trong ghi chú đó.
+- **Gợi ý tag**: gõ `#` rồi vài chữ.
+- **Dán ảnh** (Ctrl+V) hoặc kéo thả file vào → ảnh được lưu thành file đính kèm và chèn `![[...]]`.
+
+| Phím | Tác dụng |
+|---|---|
+| Ctrl+B / Ctrl+I | **Đậm** / *nghiêng* |
+| Ctrl+K | Biến chữ đang chọn thành `[[liên kết]]` |
+| Ctrl+Enter | Tạo / đánh dấu việc cần làm `- [ ]` ⇄ `- [x]` |
+| Ctrl+F | Tìm / thay thế trong ghi chú đang sửa |
+| Tab / Shift+Tab | Thụt / bỏ thụt dòng |
+
+> [!warning] Khi file bị sửa ở nơi khác
+> Nếu trong lúc bạn đang sửa, file bị thay đổi bởi OneDrive, Obsidian hay người khác, Lumen Notes **không ghi đè** mà hiện thông báo: chọn **Keep my version** (giữ bản của bạn) hoặc **Load the other version** (lấy bản kia). Nếu bạn chưa gõ gì, bản mới được nạp tự động.
+
+## 5. Quản lý ghi chú và thư mục
+
+- **Ghi chú mới**: **Ctrl+N**. Vị trí mặc định là thư mục của ghi chú đang mở (đổi trong Cài đặt).
+- **Menu chuột phải** trên cây thư mục, kết quả tìm kiếm hoặc backlinks: mở, sửa, tạo ghi chú mới, **đổi tên**, **di chuyển sang thư mục khác**, hiện trong Explorer, **xoá**.
+- **Đổi tên / di chuyển** tự cập nhật mọi liên kết `[[...]]` và `[...](...)` đang trỏ tới ghi chú đó (có thể tắt trong Cài đặt).
+- **Xoá** chỉ chuyển vào **Thùng rác** của Windows — lấy lại được.
+- **Ghi chú hằng ngày**: Command palette → *Open today's daily note*. Thư mục, cách đặt tên và nội dung mẫu chỉnh trong Cài đặt → Daily notes.
+- Thư mục mới chỉ hiện trên cây khi đã có ít nhất một ghi chú bên trong.
+
+## 6. Khôi phục phiên bản cũ
+
+Mỗi khi một ghi chú bị ghi đè, bản trước đó được giữ lại (tối đa một bản mỗi 5 phút, giữ 14 ngày). Các bản này nằm trên máy của bạn, **ngoài** thư mục ghi chú, nên không bị OneDrive đồng bộ.
+
+Bấm **🕘 Versions** trên thanh soạn thảo (hoặc Command palette → *Restore a previous version*), chọn thời điểm. Nội dung cũ được đưa vào trình soạn thảo như một lần sửa bình thường — nhấn **Undo** nếu muốn quay lại.
+
+## 7. Đồ thị
+
+Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú đang mở), hoặc nút ⚹.
+
+- **All notes**: toàn bộ thư mục. Màu theo thư mục cấp 1, cỡ chấm theo số liên kết. Nhìn xa thấy tên các thư mục; phóng gần thấy từng ghi chú và liên kết.
+- **This note**: các ghi chú quanh ghi chú đang mở, độ sâu 1–3 (ô **Depth**).
+- Kéo chuột để di chuyển, cuộn chuột để phóng to/thu nhỏ, bấm đúp để phóng vào, **Fit** để xem toàn bộ.
+- Rê chuột lên một chấm để thấy tên và mọi liên kết của nó; bấm để mở ghi chú.
+- Ô **Highlight notes by name** tô sáng các ghi chú có tên chứa chữ bạn gõ. Bấm tên thư mục ở chú giải phía dưới để tô sáng cả thư mục.
+- **Hub links**: các ghi chú có quá nhiều liên kết (ví dụ một nhà sản xuất có 72.000 part number) làm đồ thị rối và chậm; mặc định không vẽ liên kết của ghi chú có hơn 1.000 liên kết. Bản thân ghi chú đó vẫn hiện.
+- **Engine**:
+  - **Map (any PC)** — mặc định. Bố cục tính một lần rồi lưu lại, chạy mượt cả trên máy không có card đồ hoạ.
+  - **Live (GPU)** — bố cục chuyển động liên tục; cần card đồ hoạ tốt, với thư mục lớn có thể chậm.
+- Lần đầu mở đồ thị của một thư mục lớn, ứng dụng cần vài giây để sắp xếp ("Laying out the map…"); những lần sau mở ngay.
+
+## 8. Command palette
+
+**Ctrl+P** mở danh sách mọi lệnh. Gõ vài chữ để lọc (ví dụ `dark`, `daily`, `rename`), ↑↓ rồi Enter để chạy.
+
+## 9. Cài đặt
+
+**Ctrl+,** hoặc nút ⚙. Mọi thay đổi có hiệu lực ngay.
+
+| Mục | Chỉnh được |
+|---|---|
+| Appearance | Giao diện sáng / tối / theo Windows, cỡ chữ, độ rộng dòng, font, màu nhấn |
+| Editor | Ghi chú mở ở chế độ nào, thời gian chờ tự lưu, kiểm tra chính tả, tô dòng đang sửa |
+| Files & links | Nơi đặt ghi chú mới và ảnh dán vào, cập nhật liên kết khi đổi tên, hỏi trước khi xoá, **thư mục bỏ qua** |
+| Daily notes | Thư mục, cách đặt tên (`YYYY-MM-DD`, `ddd`…), nội dung mẫu (`{{date}}`, `{{time}}`) |
+| Graph | Engine mặc định, ngưỡng hub links |
+| File recovery | Chu kỳ giữ bản sao, số ngày giữ (0 phút = tắt) |
+| Advanced | Mở thư mục chứa cài đặt, đặt lại mọi cài đặt |
+
+**Thư mục bỏ qua** (ví dụ `Archive, 99-Templates`): không đọc, không tìm, không vẽ. Có hiệu lực sau khi nạp lại thư mục (**Ctrl+R**).
+
+## 10. Toàn bộ phím tắt
+
+| Phím | Việc |
+|---|---|
+| F1 | Hướng dẫn này |
+| Ctrl+O / Ctrl+K | Mở nhanh ghi chú theo tên |
+| Ctrl+Shift+F | Tìm trong mọi ghi chú |
+| Ctrl+N | Ghi chú mới |
+| Ctrl+E | Đọc ⇄ sửa |
+| Ctrl+P | Command palette |
+| Ctrl+, | Cài đặt |
+| Ctrl+G / Ctrl+Shift+G | Đồ thị toàn bộ / quanh ghi chú |
+| Alt+← / Alt+→ | Lùi / tiến |
+| Ctrl+\\ / Ctrl+Shift+\\ | Ẩn/hiện cột trái / cột phải |
+| Ctrl+Shift+D | Sáng / tối |
+| Ctrl+R | Nạp lại thư mục |
+| Ctrl+Shift+O | Mở thư mục khác |
+| Esc | Đóng cửa sổ nổi |
+
+## 11. Câu hỏi thường gặp
+
+**Dữ liệu có bị gửi lên mạng không?**
+Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.
+
+**Sửa file bằng Obsidian / VS Code cùng lúc có sao không?**
+Được. Lumen Notes tự nhận thay đổi trong khoảng 1 giây. Nếu cả hai bên cùng sửa một ghi chú, xem mục *Khi file bị sửa ở nơi khác* ở phần 4.
+
+**Đồ thị chậm?**
+Dùng engine **Map**, và để Hub links ở mức "hide above 1,000" hoặc "hide above 200".
+
+**Tìm mãi không ra một từ?**
+Tìm kiếm theo từ và đầu từ: hãy gõ từ đầu của từ đó. Ghi chú trong thư mục bị bỏ qua (Cài đặt → Files & links) không được tìm.
+
+**Lỡ xoá ghi chú?**
+Mở Thùng rác của Windows và khôi phục. Lỡ sửa sai nội dung: dùng **🕘 Versions**.
+
+---
+
+© 2026 Eric Thai - Thai Ba Hoa. Mọi quyền được bảo lưu. Xem **Help → Licence**.

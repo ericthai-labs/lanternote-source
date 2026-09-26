@@ -418,6 +418,7 @@ const Ed = (() => {
     ['Delete current note', '', () => current && remove(current)],
     ['New folder…', '', () => newFolder(current ? dirOf(current) : '')],
     ['Open settings', 'Ctrl+,', () => Prefs.open()],
+    ['User guide (Hướng dẫn sử dụng)', 'F1', () => openGuide()],
     ['Quick open', 'Ctrl+O', () => openSwitcher()],
     ['Search in all notes', 'Ctrl+Shift+F', () => { setTab('search'); showLeft(); }],
     ['Graph of all notes', 'Ctrl+G', () => toggleGraph('global')],

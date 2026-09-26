@@ -47,6 +47,7 @@ const Prefs = (() => {
     ]],
   ];
   const FIELDS = SCHEMA.flatMap(([, f]) => f);
+  const EXTRA = ['Advanced', 'About'];
   const byKey = new Map(FIELDS.map((f) => [f.key, f]));
   let values = {};
 
@@ -105,7 +106,7 @@ const Prefs = (() => {
     return `<div class="set-row"><div class="set-label"><div>${esc(f.label)}</div>${f.help ? `<div class="muted small">${esc(f.help)}</div>` : ''}</div><div class="set-input">${input}</div></div>`;
   }
   async function draw() {
-    g('setNav').innerHTML = [...SCHEMA.map(([s]) => s), 'About'].map((s) => `<div class="set-nav${s === section ? ' on' : ''}" data-sec="${esc(s)}">${esc(s)}</div>`).join('');
+    g('setNav').innerHTML = [...SCHEMA.map(([s]) => s), ...EXTRA].map((s) => `<div class="set-nav${s === section ? ' on' : ''}" data-sec="${esc(s)}">${esc(s)}</div>`).join('');
     if (section === 'About') {
       const info = await window.api.appInfo();
       g('setBody').innerHTML = `<h3>Lumen Notes ${esc(info.version)}</h3>
@@ -113,9 +114,13 @@ const Prefs = (() => {
         <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.
         Copying or redistributing requires the author's written permission.</p>
         <div class="set-row"><div class="set-label">Licence</div><div class="set-input"><button class="small-btn" data-lic="own">Licence</button><button class="small-btn" data-lic="third">Third-party licences</button></div></div>
-        <div class="set-row"><div class="set-label">Settings and caches</div><div class="set-input"><code>${esc(info.userData)}</code> <button class="small-btn" data-open="userData">Open</button></div></div>
-        <div class="set-row"><div class="set-label">Open folder</div><div class="set-input"><code>${esc(V.root || '—')}</code></div></div>
-        <div class="set-row"><div class="set-label">Reset all settings</div><div class="set-input"><button class="small-btn" data-resetall>Reset</button></div></div>`;
+        <div class="set-row"><div class="set-label">User guide</div><div class="set-input"><button class="small-btn" data-guide>Open (F1)</button></div></div>`;
+      return;
+    }
+    if (section === 'Advanced') {
+      g('setBody').innerHTML = `<h3>Advanced</h3>
+        <div class="set-row"><div class="set-label"><div>Settings, caches and recovery copies</div><div class="muted small">Stored on this PC only, outside your notes folder.</div></div><div class="set-input"><button class="small-btn" data-open="userData">Open folder</button></div></div>
+        <div class="set-row"><div class="set-label"><div>Reset all settings</div><div class="muted small">Your notes are not touched.</div></div><div class="set-input"><button class="small-btn" data-resetall>Reset</button></div></div>`;
       return;
     }
     const fields = SCHEMA.find(([s]) => s === section)[1];
@@ -143,6 +148,7 @@ const Prefs = (() => {
     const r = e.target.closest('[data-reset]');
     if (r) { delete values[r.dataset.reset]; window.api.setSetting('prefs', values); apply(r.dataset.reset); draw(); return; }
     if (e.target.closest('[data-open]')) { window.api.openUserData(); return; }
+    if (e.target.closest('[data-guide]')) { g('settings').hidden = true; openGuide(); return; }
     const lic = e.target.closest('[data-lic]');
     if (lic) { window.api.licence(lic.dataset.lic === 'third' ? 'third' : 'own'); return; }
     if (e.target.closest('[data-resetall]') && await Dialog.confirm('Put every setting back to its default?')) { values = {}; window.api.setSetting('prefs', values); apply(); applyTheme(); draw(); }
