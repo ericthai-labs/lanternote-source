@@ -29,16 +29,25 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   thuộc tính exe (Company/Copyright), Help → About, trang About, dòng bản quyền đầu mỗi file.
   Lưu ý: `win.signAndEditExecutable` giờ = true để ghi thuộc tính exe; build trên Linux cần wine.
 
-## Còn dở
-1. Thư mục này là bản sao; repo gốc (`md-reader`, GitHub Actions build portable) **chưa cập nhật**.
-   Đưa các file `indexer.js`, `src/core.js`, `src/graph.js`, `scripts/*` và các sửa đổi khác về
-   repo gốc, chạy `npm install` (kéo `@cosmos.gl/graph`), build lại.
-2. Mở lần đầu ~18 s (đọc 728 MB): có thể chia phân tích cho nhiều worker.
-3. "This note" với note có hàng chục nghìn backlink bị giới hạn 3.000 nút.
-4. ~~Chưa tìm tiếng Việt không dấu~~ — xong ở 1.2.0. Tìm theo từ/đầu từ, không còn tìm chuỗi giữa từ.
-6. Tiếp theo theo yêu cầu Eric: Canvas (.canvas JSON Canvas), plugin (API riêng — plugin Obsidian
-   không chạy trực tiếp), live preview, nhiều tab, templates.
-5. Chưa đo trên máy yếu / card onboard (máy công ty) — nếu vẫn lag, chọn "hide above 200".
+## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026 tối)
+Bản mới nhất: **1.7.0** (commit `14833c5`), exe ở `dist-1.7.0\win-unpacked\Lumen Notes.exe`
+(`dist\win-unpacked` là bản 1.6 cũ, bị khoá lúc build vì app đang chạy).
+
+Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
+1. **Canvas** — đọc/sửa file `.canvas` theo chuẩn JSON Canvas (tương thích Obsidian).
+2. **Plugin** — cơ chế plugin riêng (lệnh palette, khung hiển thị, xử lý nội dung). Plugin Obsidian
+   không chạy trực tiếp. **Đang chờ Eric cho biết đang dùng plugin Obsidian nào** (Dataview, Templater,
+   Calendar, Kanban…) để làm tương đương trước.
+3. Live preview (ẩn cú pháp khi con trỏ không ở dòng đó), nhiều tab / chia khung, templates.
+4. Đưa code về repo gốc `md-reader` + GitHub Actions (hiện chỉ ở `E:\MQA-Notes-source`, git local).
+   Lưu ý `win.signAndEditExecutable = true` → build trên Linux cần wine.
+5. Chưa thử trên laptop công ty thật (32 GB RAM, card đồ hoạ chưa rõ → engine Map là mặc định an toàn).
+6. Nhỏ: đổi tên chỉ sửa link của ghi chú (.md), chưa sửa link tới ảnh/tệp đính kèm; tìm kiếm không
+   tìm được chuỗi nằm giữa từ; mở lần đầu thư viện ATA ~14 s + dựng chỉ mục tìm kiếm ~30 s ở nền.
+
+Kiểm thử: `node scripts/drive.js "<vault>" <kịch-bản>` (APP_EXE=… để thử bản exe, WEAK=1 giả lập máy
+yếu, FRESH_PROFILE=1 hồ sơ trắng). Bộ kịch bản đã dùng nằm trong phiên làm việc (soạn thảo 18 bước,
+cài đặt 7 bước, hướng dẫn/About 6 bước) — viết lại vào `tests/` nếu cần chạy định kỳ.
 
 ## Lưu ý
 - cosmos.gl: phải `pause()` bố cục trước khi fit/zoom, nếu không camera trượt khỏi các nút đang di chuyển.
