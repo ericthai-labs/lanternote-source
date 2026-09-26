@@ -9,7 +9,7 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   mở lần đầu ~18 s, mở lại ~1,7 s, tìm 0,2 s, dựng graph ~0,15 s. Chi tiết trong README.
 - Đã kiểm: chạy tự động qua `scripts/drive.js` (ATA + vault tạm), bản đóng gói `dist/win-unpacked`.
 
-- 27/09: sửa lag graph trong bản exe — (1) bỏ đọc ngược vị trí từ GPU (`readPixels`) mỗi 120 ms
+- 26/09: sửa lag graph trong bản exe — (1) bỏ đọc ngược vị trí từ GPU (`readPixels`) mỗi 120 ms
   khi bố cục chạy; (2) mặc định ẩn link của hub > 1.000 link. 19 → 120 FPS, đo bằng `scripts/drive.js`.
 
 ## Còn dở
