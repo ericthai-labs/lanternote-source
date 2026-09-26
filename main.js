@@ -363,11 +363,6 @@ function buildMenu() {
       { label: 'Back', accelerator: 'Alt+Left', click: send('back') },
       { label: 'Forward', accelerator: 'Alt+Right', click: send('forward') },
     ] },
-    { label: 'Help', submenu: [
-      { label: 'About Lumen Notes', click: about },
-      { label: 'Licence', click: () => openLicence('LICENSE.txt') },
-      { label: 'Third-party licences', click: () => openLicence('THIRD-PARTY-NOTICES.txt') },
-    ] },
     { label: 'View', submenu: [
       { label: 'Toggle file panel', accelerator: 'CmdOrCtrl+\\', click: send('toggle-left') },
       { label: 'Toggle outline panel', accelerator: 'CmdOrCtrl+Shift+\\', click: send('toggle-right') },
@@ -376,6 +371,12 @@ function buildMenu() {
       { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' },
       { type: 'separator' },
       { role: 'toggleDevTools' },
+    ] },
+    // Help is always the last menu
+    { label: 'Help', submenu: [
+      { label: 'About Lumen Notes', click: about },
+      { label: 'Licence', click: () => openLicence('LICENSE.txt') },
+      { label: 'Third-party licences', click: () => openLicence('THIRD-PARTY-NOTICES.txt') },
     ] },
   ]));
 }
