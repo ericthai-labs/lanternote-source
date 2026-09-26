@@ -1,3 +1,4 @@
+// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
 // Benchmarks the indexer on a real folder, without the window:
 //   node scripts/bench-index.js "<vault folder>" [search words]
 // Runs open twice (cold = no cache, warm = with cache), then a search.

@@ -1,3 +1,4 @@
+// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
@@ -24,6 +25,8 @@ contextBridge.exposeInMainWorld('api', {
   flushed: () => ipcRenderer.send('window:flushed'),
   closeWindow: () => ipcRenderer.send('window:close'),
   appInfo: () => ipcRenderer.invoke('app:info'),
+  about: () => ipcRenderer.invoke('app:about'),
+  licence: (which) => ipcRenderer.invoke('app:licence', which),
   openUserData: () => ipcRenderer.invoke('app:openUserData'),
   versions: (rel) => ipcRenderer.invoke('note:versions', rel),
   reveal: (rel) => ipcRenderer.invoke('file:reveal', rel),

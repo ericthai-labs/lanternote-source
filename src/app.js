@@ -1,3 +1,4 @@
+// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
 // Lumen Notes — renderer. Everything the reader shows is built here from the
 // vault snapshot the main process hands over (file list + note texts).
 'use strict';
@@ -717,6 +718,7 @@ g('btnFwd').onclick = () => go(1);
 g('btnSwitch').onclick = openSwitcher;
 g('btnGraph').onclick = () => toggleGraph();
 g('btnSettings').onclick = () => Prefs.open();
+g('aboutLink').onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.about(); };
 Graph.wire();
 let fT; g('fileFilter').oninput = () => { clearTimeout(fT); fT = setTimeout(renderTree, 120); };
 let sT; g('searchInput').oninput = () => { clearTimeout(sT); sT = setTimeout(runSearch, 150); };

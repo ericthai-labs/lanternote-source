@@ -1,8 +1,8 @@
 {
   "name": "lumen-notes",
   "productName": "Lumen Notes",
-  "version": "1.5.0",
-  "description": "Obsidian-style Markdown reader for a folder of notes",
+  "version": "1.6.0",
+  "description": "Lumen Notes — Markdown notes with links, graph and editing, for very large vaults",
   "main": "main.js",
   "author": "Eric Thai",
   "license": "UNLICENSED",
@@ -12,9 +12,9 @@
     "dist:win": "electron-builder --win portable zip",
     "dist:mac": "electron-builder --mac zip",
     "dist:linux": "electron-builder --linux AppImage",
-    "vendor": "node scripts/vendor.js",
+    "vendor": "node scripts/vendor.js && node scripts/notices.js",
     "bench": "node scripts/bench-index.js",
-    "postinstall": "node scripts/vendor.js"
+    "postinstall": "node scripts/vendor.js && node scripts/notices.js"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.3",
@@ -47,7 +47,7 @@
       "package.json"
     ],
     "win": {
-      "signAndEditExecutable": false
+      "signAndEditExecutable": true
     },
     "portable": {
       "artifactName": "Lumen-Notes-${version}-portable.exe"
@@ -61,6 +61,18 @@
         "name": "Markdown",
         "role": "Viewer"
       }
+    ],
+    "copyright": "Copyright © 2026 Eric Thai. All rights reserved.",
+    "extraResources": [
+      {
+        "from": "LICENSE.txt",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "THIRD-PARTY-NOTICES.txt",
+        "to": "THIRD-PARTY-NOTICES.txt"
+      }
     ]
-  }
+  },
+  "copyright": "Copyright © 2026 Eric Thai. All rights reserved."
 }

@@ -1,3 +1,4 @@
+/* Lumen Notes — Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt. */
 :root {
   --bg: #ffffff; --bg2: #f6f6f7; --bg3: #ececef; --line: #e0e0e4;
   --text: #222326; --muted: #6b6d76; --faint: #9a9ca5;
@@ -256,3 +257,4 @@ body.no-active-line .cm-activeLine { background: transparent !important; }
 .tool { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 6px; padding: 2px 9px; font-size: 12px; }
 .tool:hover:not(:disabled) { background: var(--bg3); }
 .tool:disabled { opacity: .4; cursor: default; }
+.author-line { margin-top: 28px; } .author-line a { color: var(--link); }

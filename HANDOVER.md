@@ -1,4 +1,6 @@
-# HANDOVER — Lumen Notes
+# HANDOVER — Lumen Notes (trước là MQA Notes)
+
+© 2026 Eric Thai — xem LICENSE.txt.
 
 Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 
@@ -19,6 +21,12 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 - 1.3/1.4 (27/09): soạn thảo như Obsidian + trang Cài đặt. Kiểm thử tự động 18 + 7 bước đạt
   (`scripts/drive.js`, vault tạm): tự lưu, gợi ý [[, xung đột, đổi tên sửa link, checkbox, xoá,
   hoàn tác riêng từng note, khôi phục bản cũ, lưu khi đóng cửa sổ, các cài đặt.
+
+- 1.5 (27/09): đổi tên MQA Notes → Lumen Notes (tự chuyển settings/cache từ thư mục AppData cũ);
+  nút Undo/Redo/Versions trên thanh soạn thảo.
+- 1.6 (27/09): bản quyền tác giả: LICENSE.txt (độc quyền), THIRD-PARTY-NOTICES.txt (34 gói),
+  thuộc tính exe (Company/Copyright), Help → About, trang About, dòng bản quyền đầu mỗi file.
+  Lưu ý: `win.signAndEditExecutable` giờ = true để ghi thuộc tính exe; build trên Linux cần wine.
 
 ## Còn dở
 1. Thư mục này là bản sao; repo gốc (`md-reader`, GitHub Actions build portable) **chưa cập nhật**.

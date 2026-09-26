@@ -1,3 +1,4 @@
+// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
 // Test driver: starts the app with a throw-away profile, opens a folder and
 // runs JS in the window through the DevTools protocol.
 //   node scripts/drive.js "<vault folder>" <script.js> [out-dir]

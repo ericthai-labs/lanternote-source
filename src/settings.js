@@ -1,3 +1,4 @@
+// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
 // Lumen Notes — settings (Ctrl+, or the ⚙ button).
 // One schema drives the settings page, the defaults and where each value is
 // applied. Values live in userData/settings.json under "prefs"; the main
@@ -108,7 +109,10 @@ const Prefs = (() => {
     if (section === 'About') {
       const info = await window.api.appInfo();
       g('setBody').innerHTML = `<h3>Lumen Notes ${esc(info.version)}</h3>
-        <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.</p>
+        <p><b>${esc(info.copyright)}</b><br>Author: ${esc(info.author)}</p>
+        <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.
+        Copying or redistributing requires the author's written permission.</p>
+        <div class="set-row"><div class="set-label">Licence</div><div class="set-input"><button class="small-btn" data-lic="own">Licence</button><button class="small-btn" data-lic="third">Third-party licences</button></div></div>
         <div class="set-row"><div class="set-label">Settings and caches</div><div class="set-input"><code>${esc(info.userData)}</code> <button class="small-btn" data-open="userData">Open</button></div></div>
         <div class="set-row"><div class="set-label">Open folder</div><div class="set-input"><code>${esc(V.root || '—')}</code></div></div>
         <div class="set-row"><div class="set-label">Reset all settings</div><div class="set-input"><button class="small-btn" data-resetall>Reset</button></div></div>`;
@@ -139,6 +143,8 @@ const Prefs = (() => {
     const r = e.target.closest('[data-reset]');
     if (r) { delete values[r.dataset.reset]; window.api.setSetting('prefs', values); apply(r.dataset.reset); draw(); return; }
     if (e.target.closest('[data-open]')) { window.api.openUserData(); return; }
+    const lic = e.target.closest('[data-lic]');
+    if (lic) { window.api.licence(lic.dataset.lic === 'third' ? 'third' : 'own'); return; }
     if (e.target.closest('[data-resetall]') && await Dialog.confirm('Put every setting back to its default?')) { values = {}; window.api.setSetting('prefs', values); apply(); applyTheme(); draw(); }
   });
   g('settings').onclick = (e) => { if (e.target === g('settings')) g('settings').hidden = true; };

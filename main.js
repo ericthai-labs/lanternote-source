@@ -1,3 +1,4 @@
+// Copyright © 2026 Eric Thai. All rights reserved. See LICENSE.txt.
 // Lumen Notes — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
@@ -265,7 +266,7 @@ ipcMain.handle('note:create', async (_e, rel, text) => {
   await fs.promises.writeFile(abs, text || '', { flag: 'wx' });
   return { mtime: (await fs.promises.stat(abs)).mtimeMs };
 });
-ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData') }));
+ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData'), copyright: COPYRIGHT, author: 'Eric Thai' }));
 ipcMain.handle('app:openUserData', async () => shell.openPath(app.getPath('userData')));
 // folders the user chose to ignore (settings → Files & links)
 const excluded = () => String(prefs().exclude || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase()).filter(Boolean);
@@ -317,6 +318,25 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'vault', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
+// ---------- authorship ----------
+const COPYRIGHT = 'Copyright © 2026 Eric Thai. All rights reserved.';
+const licenceFile = (name) => path.join(app.isPackaged ? process.resourcesPath : __dirname, name);
+function openLicence(name) { shell.openPath(licenceFile(name)); }
+async function about() {
+  const r = await dialog.showMessageBox(win, {
+    type: 'info', title: 'About Lumen Notes', message: `Lumen Notes ${app.getVersion()}`,
+    detail: `${COPYRIGHT}
+Author: Eric Thai
+
+Do not copy or redistribute without the author's written permission. See the licence.`,
+    buttons: ['OK', 'Licence', 'Third-party licences'], defaultId: 0, cancelId: 0,
+  });
+  if (r.response === 1) openLicence('LICENSE.txt');
+  if (r.response === 2) openLicence('THIRD-PARTY-NOTICES.txt');
+}
+ipcMain.handle('app:about', () => about());
+ipcMain.handle('app:licence', (_e, which) => openLicence(which === 'third' ? 'THIRD-PARTY-NOTICES.txt' : 'LICENSE.txt'));
+
 function buildMenu() {
   const send = (cmd) => () => win && win.webContents.send('menu', cmd);
   const isMac = process.platform === 'darwin';
@@ -342,6 +362,11 @@ function buildMenu() {
       { label: 'Graph around this note', accelerator: 'CmdOrCtrl+Shift+G', click: send('graph-local') },
       { label: 'Back', accelerator: 'Alt+Left', click: send('back') },
       { label: 'Forward', accelerator: 'Alt+Right', click: send('forward') },
+    ] },
+    { label: 'Help', submenu: [
+      { label: 'About Lumen Notes', click: about },
+      { label: 'Licence', click: () => openLicence('LICENSE.txt') },
+      { label: 'Third-party licences', click: () => openLicence('THIRD-PARTY-NOTICES.txt') },
     ] },
     { label: 'View', submenu: [
       { label: 'Toggle file panel', accelerator: 'CmdOrCtrl+\\', click: send('toggle-left') },

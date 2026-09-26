@@ -1,0 +1,44 @@
+Lumen Notes
+Copyright © 2026 Eric Thai. All rights reserved.
+Bản quyền © 2026 Eric Thai. Mọi quyền được bảo lưu.
+
+----------------------------------------------------------------------------
+TIẾNG VIỆT
+
+Lumen Notes (gồm mã nguồn, bản chạy, giao diện và tài liệu) là tác phẩm của
+tác giả Eric Thai và thuộc quyền sở hữu của tác giả.
+
+1. Người nhận được bản sao trực tiếp từ tác giả, hoặc từ người được tác giả
+   cho phép, được cài đặt và sử dụng phần mềm cho công việc của mình.
+2. Khi chưa có sự đồng ý bằng văn bản của tác giả, không được: sao chép để
+   phân phối, chia sẻ lại, bán, cho thuê, đăng tải công khai, sửa đổi, dịch
+   ngược, hoặc gỡ bỏ / thay đổi tên tác giả và thông báo bản quyền này.
+3. Mọi bản sao được phép phân phối phải giữ nguyên tên tác giả, thông báo bản
+   quyền này và tệp THIRD-PARTY-NOTICES.txt.
+4. Phần mềm được cung cấp "nguyên trạng", không kèm bảo đảm. Tác giả không chịu
+   trách nhiệm về thiệt hại phát sinh từ việc sử dụng phần mềm.
+
+Các thư viện mã nguồn mở đi kèm được dùng theo giấy phép riêng của chúng,
+liệt kê trong THIRD-PARTY-NOTICES.txt; thông báo này không thay đổi các giấy
+phép đó.
+
+Liên hệ xin phép: Eric Thai.
+
+----------------------------------------------------------------------------
+ENGLISH
+
+Lumen Notes (source code, binaries, user interface and documentation) is the
+work and property of its author, Eric Thai.
+
+1. A person who received a copy directly from the author, or from someone the
+   author has authorised, may install and use the software for their own work.
+2. Without the author's written permission you may not copy for distribution,
+   redistribute, sell, rent, publish, modify, reverse-engineer, or remove or
+   alter the author's name and this copyright notice.
+3. Any authorised copy must keep the author's name, this notice and
+   THIRD-PARTY-NOTICES.txt intact.
+4. The software is provided "as is", without warranty of any kind. The author
+   is not liable for any damage arising from its use.
+
+The open-source components included are used under their own licences, listed
+in THIRD-PARTY-NOTICES.txt; this notice does not change those licences.
