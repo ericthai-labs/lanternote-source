@@ -9,6 +9,9 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   mở lần đầu ~18 s, mở lại ~1,7 s, tìm 0,2 s, dựng graph ~0,15 s. Chi tiết trong README.
 - Đã kiểm: chạy tự động qua `scripts/drive.js` (ATA + vault tạm), bản đóng gói `dist/win-unpacked`.
 
+- 27/09: sửa lag graph trong bản exe — (1) bỏ đọc ngược vị trí từ GPU (`readPixels`) mỗi 120 ms
+  khi bố cục chạy; (2) mặc định ẩn link của hub > 1.000 link. 19 → 120 FPS, đo bằng `scripts/drive.js`.
+
 ## Còn dở
 1. Thư mục này là bản sao; repo gốc (`md-reader`, GitHub Actions build portable) **chưa cập nhật**.
    Đưa các file `indexer.js`, `src/core.js`, `src/graph.js`, `scripts/*` và các sửa đổi khác về
@@ -16,6 +19,7 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 2. Mở lần đầu ~18 s (đọc 728 MB): có thể chia phân tích cho nhiều worker.
 3. "This note" với note có hàng chục nghìn backlink bị giới hạn 3.000 nút.
 4. Chưa tìm tiếng Việt không dấu.
+5. Chưa đo trên máy yếu / card onboard (máy công ty) — nếu vẫn lag, chọn "hide above 200".
 
 ## Lưu ý
 - cosmos.gl: phải `pause()` bố cục trước khi fit/zoom, nếu không camera trượt khỏi các nút đang di chuyển.

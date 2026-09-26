@@ -66,8 +66,8 @@ async function until(expr, ms = 60000) {
   await send('Page.enable');
   const log = (...a) => console.log(...a);
   const body = fs.readFileSync(scriptFile, 'utf8');
-  const fn = new Function('ev', 'shot', 'sleep', 'until', 'log', 'consoleLines', 'require', `return (async () => { ${body} })();`);
-  try { await fn(ev, shot, sleep, until, log, consoleLines, require); }
+  const fn = new Function('ev', 'shot', 'sleep', 'until', 'log', 'consoleLines', 'require', 'send', `return (async () => { ${body} })();`);
+  try { await fn(ev, shot, sleep, until, log, consoleLines, require, send); }
   catch (e) { console.error('SCRIPT FAILED:', e.message); process.exitCode = 1; }
   console.log('--- window console ---\n' + consoleLines.join('\n'));
   console.log('--- main process ---\n' + logs.join('').slice(-4000));

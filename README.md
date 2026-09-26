@@ -34,6 +34,10 @@ task list; bảng; sơ đồ ` ```mermaid `. Backlinks, outgoing links, outline 
 "This note" vẽ các ghi chú quanh ghi chú đang mở (độ sâu 1–3, tối đa 3.000 nút). Bấm một nút để
 mở ghi chú; ô "Highlight notes by name" tô sáng + zoom tới các ghi chú khớp; bấm tên thư mục ở
 chú giải để tô sáng cả thư mục. Tìm/zoom sẽ tạm dừng bố cục (bấm Resume để chạy tiếp).
+**Hub links** (mặc định "hide above 1,000"): không vẽ link của các ghi chú có hơn 1.000 link — một
+ghi chú kiểu `CAGE FAPE3` (72.404 backlink) làm bố cục GPU tụt còn ~19 FPS; bỏ link của 185 hub
+này thì ~120 FPS. Nút hub vẫn hiện và vẫn to theo số link thật. Khi đồ thị lớn đang chạy bố cục,
+chỉ nhãn nút đang rê chuột được vẽ; nhãn đầy đủ hiện khi bố cục dừng (Pause hoặc tự nguội).
 
 Chưa có: công thức toán (LaTeX), Dataview, canvas, sửa file.
 
@@ -46,6 +50,7 @@ Chưa có: công thức toán (LaTeX), Dataview, canvas, sửa file.
 | Tìm toàn văn | ~0,2 s |
 | Mở nhanh (Ctrl+O) | ~25 ms |
 | Dựng đồ thị toàn bộ | ~0,15 s (bố cục tiếp tục trên GPU) |
+| Đồ thị khi bố cục đang chạy | ~120 FPS (RTX 5070 Ti, hub links ẩn); ~19 FPS nếu hiện tất cả |
 
 Cách làm (học từ Obsidian, cosmos.gl/Cosmograph, sigma.js):
 - **Worker index** (`indexer.js`, worker thread): đọc, phân tích link/tag, giữ bản chữ thường của mọi

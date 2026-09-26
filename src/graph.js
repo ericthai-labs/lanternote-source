@@ -25,7 +25,11 @@ const Graph = (() => {
   let ended = false;            // the layout cooled down by itself
   let hovered = -1;
   let labelTimer = 0;
-  const state = { mode: 'global', depth: 1, orphans: true, focus: null };
+  // hubCap: links touching a note with more links than this are left out of
+  // the global graph. The GPU layout loops over each point's links inside one
+  // shader invocation, so a hub with 72,000 links stalls every frame (measured:
+  // 19 fps with all 2.49M links, 119 fps without the links of 185 hubs).
+  const state = { mode: 'global', depth: 1, orphans: true, focus: null, hubCap: 1000 };
 
   function load() {
     if (!lib) lib = new Promise((res, rej) => {
@@ -49,7 +53,7 @@ const Graph = (() => {
 
   // Build point/link arrays for a list of file indices (the nodes) using the
   // window's CSR adjacency. `nodes` must be note indices into V.files.
-  function build(nodes) {
+  function build(nodes, hubCap = 0) {
     const n = nodes.length;
     const local = new Int32Array(V.files.length).fill(-1);
     for (let k = 0; k < n; k++) local[nodes[k]] = k;
@@ -81,7 +85,15 @@ const Graph = (() => {
       pos[k * 2] = 0.5 + Math.cos(a) * r;
       pos[k * 2 + 1] = 0.5 + Math.sin(a) * r;
     }
-    return { nodes, local, links: Float32Array.from(links), colours, sizes, pos, deg, folders, colourOf };
+    let shown = links, hidden = 0;
+    if (hubCap > 0) {
+      shown = [];
+      for (let e = 0; e < links.length; e += 2) {
+        if (deg[links[e]] > hubCap || deg[links[e + 1]] > hubCap) hidden++;
+        else shown.push(links[e], links[e + 1]);
+      }
+    }
+    return { nodes, local, links: Float32Array.from(shown), hiddenLinks: hidden, colours, sizes, pos, deg, folders, colourOf };
   }
 
   function globalNodes() {
@@ -147,13 +159,13 @@ const Graph = (() => {
       pointSamplingDistance: 140,
       attribution: '',
       onPointClick: (k) => { const p = V.files[data.nodes[k]]; openNote(p); },
-      onPointMouseOver: (k) => { hovered = k; drawLabels(); },
-      onPointMouseOut: () => { hovered = -1; drawLabels(); },
+      onPointMouseOver: (k, _pos, ev) => { hovered = k; hoverAt = ev && ev.offsetX != null ? [ev.offsetX, ev.offsetY] : null; drawLabels(); },
+      onPointMouseOut: () => { hovered = -1; hoverAt = null; drawLabels(); },
       onSimulationStart: () => { running = true; ended = false; syncButtons(); },
       onSimulationEnd: () => { running = false; ended = true; syncButtons(); drawLabels(); },
-      onSimulationPause: () => { running = false; syncButtons(); },
+      onSimulationPause: () => { running = false; syncButtons(); scheduleLabels(); },
       onSimulationUnpause: () => { running = true; syncButtons(); },
-      onSimulationTick: () => scheduleLabels(),
+      onSimulationTick: () => { if (!heavy()) scheduleLabels(); },
       onZoom: () => scheduleLabels(),
       onZoomEnd: () => drawLabels(),
     };
@@ -164,7 +176,7 @@ const Graph = (() => {
     const box = g('graphCanvas');
     if (graph) { try { graph.destroy(); } catch { /* already gone */ } graph = null; box.innerHTML = ''; }
     data = d;
-    hitLabels = [];
+    hitLabels = []; hovered = -1; hoverAt = null;
     const n = d.nodes.length;
     graph = new C.Graph(box, config(n, d.links.length / 2));
     // positions are given in 0..1; scale them to the simulation space
@@ -180,16 +192,31 @@ const Graph = (() => {
       const k = d.local[state.focus];
       if (k >= 0) { graph.setConfigPartial({ focusedPointIndex: k }); }
     }
+    retrack();
     legend(d);
     info();
   }
 
   // ---------------- labels ----------------
-  // While notes are highlighted, their names get the labels (best-linked first).
+  // Reading point positions back from the GPU (getPointPositions, sampled or
+  // tracked maps) is a synchronous readPixels: while the layout runs it waits
+  // for the simulation step, ~250 ms per read on 190k points / 2.5M links.
+  // So on a big graph with the layout running, nothing is read back: only the
+  // hovered note is labelled, at the mouse. Full labels come back when the
+  // layout pauses or cools down.
+  const BIG = 20000;
   let hitLabels = [];
+  let hoverAt = null;              // [x, y] mouse position of the hovered point
+  const heavy = () => running && data && data.nodes.length > BIG;
+  const focusK = () => (state.focus != null && data ? data.local[state.focus] : -1);
+  function retrack() {
+    if (!graph || !data) return;
+    const k = focusK();
+    graph.trackPointPositionsByIndices(k >= 0 ? [...new Set([k, ...hitLabels])] : hitLabels);
+  }
   function trackHits(hits) {
     hitLabels = hits.slice().sort((a, b) => data.deg[b] - data.deg[a]).slice(0, LABELS_MAX);
-    graph.trackPointPositionsByIndices(hitLabels);
+    retrack();
     setTimeout(drawLabels, 50);
   }
   function scheduleLabels() {
@@ -206,46 +233,58 @@ const Graph = (() => {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
     if (!graph || !data) return;
-    const want = new Map();
+    const font = css('--font') || 'system-ui, sans-serif';
+    const fg = css('--text') || '#222';
+    const bg = css('--bg') || '#fff';
+    c.textAlign = 'center';
+    c.textBaseline = 'top';
+    const text = (k, sx, sy, strong) => {
+      const name = Core.stem(V.files[data.nodes[k]]);
+      const label = name.length > 40 ? name.slice(0, 38) + '…' : name;
+      c.font = (strong ? 'bold ' : '') + '12px ' + font;
+      c.lineWidth = 3; c.strokeStyle = bg; c.strokeText(label, sx, sy);
+      c.fillStyle = fg; c.fillText(label, sx, sy);
+      return c.measureText(label).width;
+    };
+    if (heavy()) {
+      if (hovered >= 0 && hoverAt) text(hovered, hoverAt[0], hoverAt[1] + 12, true);
+      return;
+    }
     const n = data.nodes.length;
+    const want = new Map();
     if (n <= 300) {
       // small graphs: every point gets a name
       const pts = graph.getPointPositions();
       for (let k = 0; k < n; k++) want.set(k, [pts[k * 2], pts[k * 2 + 1]]);
-    } else if (hitLabels.length) {
-      for (const [k, xy] of graph.getTrackedPointPositionsMap()) want.set(k, xy);
     } else {
-      for (const [k, xy] of graph.getSampledPointPositionsMap()) { want.set(k, xy); if (want.size >= LABELS_MAX) break; }
+      for (const [k, xy] of graph.getTrackedPointPositionsMap()) want.set(k, xy);
+      if (!hitLabels.length) {
+        let added = 0;
+        for (const [k, xy] of graph.getSampledPointPositionsMap()) { if (!want.has(k)) { want.set(k, xy); if (++added >= LABELS_MAX) break; } }
+      }
     }
-    if (hovered >= 0 || (state.focus != null && data.local[state.focus] >= 0)) {
-      const pts = graph.getPointPositions();
-      for (const k of [hovered, state.focus != null ? data.local[state.focus] : -1]) if (k >= 0) want.set(k, [pts[k * 2], pts[k * 2 + 1]]);
-    }
-    c.font = '12px ' + (css('--font') || 'system-ui, sans-serif');
-    c.textAlign = 'center';
-    c.textBaseline = 'top';
-    const fg = css('--text') || '#222';
-    const bg = css('--bg') || '#fff';
     // hovered / focused first, then the best-linked; skip any label that
     // would overlap one already drawn
-    const strongK = new Set([hovered, state.focus != null ? data.local[state.focus] : -1]);
+    const strongK = new Set([hovered, focusK()]);
     const order = [...want.keys()].sort((a, b) => (strongK.has(b) - strongK.has(a)) || data.deg[b] - data.deg[a]);
     const boxes = [];
+    c.font = '12px ' + font;
     for (const k of order) {
       const [x, y] = want.get(k);
       const [sx, sy] = graph.spaceToScreenPosition([x, y]);
       if (sx < -50 || sy < -20 || sx > w + 50 || sy > h + 20) continue;
       const r = graph.spaceToScreenRadius(graph.getPointRadiusByIndex(k) || 2);
+      const strong = strongK.has(k);
       const name = Core.stem(V.files[data.nodes[k]]);
-      const label = name.length > 40 ? name.slice(0, 38) + '…' : name;
-      const strong = k === hovered || (state.focus != null && k === data.local[state.focus]);
-      c.font = (strong ? 'bold ' : '') + '12px ' + (css('--font') || 'system-ui, sans-serif');
-      const tw = c.measureText(label).width, bx = sx - tw / 2 - 2, by = sy + r + 2;
+      const tw = c.measureText(name.length > 40 ? name.slice(0, 38) + '…' : name).width;
+      const bx = sx - tw / 2 - 2, by = sy + r + 2;
       if (!strong && boxes.some((b) => bx < b[2] && bx + tw + 4 > b[0] && by < b[3] && by + 16 > b[1])) continue;
       boxes.push([bx, by, bx + tw + 4, by + 16]);
-      c.lineWidth = 3; c.strokeStyle = bg; c.strokeText(label, sx, sy + r + 3);
-      c.fillStyle = fg; c.fillText(label, sx, sy + r + 3);
+      text(k, sx, sy + r + 3, strong);
+      c.font = '12px ' + font;
     }
+    // the hovered point may be outside the tracked/sampled set
+    if (hovered >= 0 && !want.has(hovered) && hoverAt) text(hovered, hoverAt[0], hoverAt[1] + 12, true);
   }
 
   // ---------------- chrome ----------------
@@ -256,17 +295,20 @@ const Graph = (() => {
   }
   function info(extra = '') {
     if (!data) return;
-    g('graphInfo').textContent = `${data.nodes.length.toLocaleString()} notes · ${(data.links.length / 2).toLocaleString()} links${extra}`;
+    const hid = data.hiddenLinks ? ` (${data.hiddenLinks.toLocaleString()} hub links hidden)` : '';
+    g('graphInfo').textContent = `${data.nodes.length.toLocaleString()} notes · ${(data.links.length / 2).toLocaleString()} links${hid}${extra}`;
+    g('graphInfo').title = data.nodes.length > BIG ? 'Names appear when the layout pauses or settles' : '';
   }
   function syncButtons() {
     g('graphRun').textContent = running ? 'Pause' : 'Resume';
     g('graphDepth').disabled = state.mode !== 'local';
+    g('graphHubs').disabled = state.mode !== 'global';
     document.querySelectorAll('[data-gmode]').forEach((b) => b.classList.toggle('on', b.dataset.gmode === state.mode));
   }
 
   // The layout keeps moving points while it runs, so a zoom aimed at a point
   // would miss it: freeze the layout first (Resume starts it again).
-  function hold() { if (graph && running) graph.pause(); running = false; syncButtons(); }
+  function hold() { if (graph && running) graph.pause(); running = false; syncButtons(); scheduleLabels(); }
 
   // highlight notes whose name contains the text, and zoom to them
   function find(q) {
@@ -305,13 +347,14 @@ const Graph = (() => {
         if (!stale && data && data.kind === 'global' && graph) {
           const k = state.focus != null ? data.local[state.focus] : -1;
           graph.setConfigPartial({ focusedPointIndex: k >= 0 ? k : undefined });
+          retrack();
           if (k >= 0) { hold(); graph.zoomToPointByIndex(k, 700, 4, true, false); }
           drawLabels();
           return;
         }
         g('graphInfo').textContent = 'Building graph…';
         await new Promise((r) => setTimeout(r, 20)); // let the text paint
-        const d = build(globalNodes());
+        const d = build(globalNodes(), state.hubCap);
         d.kind = 'global';
         stale = false;
         building = draw(d);
@@ -341,6 +384,7 @@ const Graph = (() => {
   function wire() {
     document.querySelectorAll('[data-gmode]').forEach((b) => { b.onclick = () => show(b.dataset.gmode, current); });
     g('graphDepth').onchange = () => { state.depth = +g('graphDepth').value; show('local', current); };
+    g('graphHubs').onchange = () => { state.hubCap = +g('graphHubs').value; stale = true; if (state.mode === 'global') show('global', current); };
     g('graphOrphans').onchange = () => { state.orphans = g('graphOrphans').checked; stale = true; if (state.mode === 'global') show('global', current); };
     g('graphRun').onclick = () => { if (!graph) return; if (running) hold(); else { if (ended) graph.start(0.3); else graph.unpause(); running = true; ended = false; syncButtons(); } };
     g('graphFit').onclick = () => { if (graph) graph.fitView(500); };
