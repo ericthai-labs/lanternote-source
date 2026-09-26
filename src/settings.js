@@ -1,0 +1,148 @@
+// MQA Notes — settings (Ctrl+, or the ⚙ button).
+// One schema drives the settings page, the defaults and where each value is
+// applied. Values live in userData/settings.json under "prefs"; the main
+// process reads the same object for file recovery and excluded folders.
+'use strict';
+
+const Prefs = (() => {
+  const g = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const SCHEMA = [
+    ['Appearance', [
+      { key: 'theme', label: 'Theme', type: 'select', def: 'system', options: [['system', 'Follow Windows'], ['light', 'Light'], ['dark', 'Dark']] },
+      { key: 'fontSize', label: 'Text size', type: 'range', def: 16, min: 12, max: 22, unit: 'px' },
+      { key: 'lineWidth', label: 'Line width', type: 'select', def: '780', options: [['640', 'Narrow'], ['780', 'Normal'], ['960', 'Wide'], ['none', 'Full window']] },
+      { key: 'fontFamily', label: 'Font', type: 'select', def: 'system', options: [['system', 'System (Segoe UI)'], ['serif', 'Serif (Georgia)'], ['mono', 'Monospace']] },
+      { key: 'accent', label: 'Accent colour', type: 'color', def: '#7b5bd6' },
+    ]],
+    ['Editor', [
+      { key: 'defaultMode', label: 'Notes open in', type: 'select', def: 'remember', options: [['remember', 'The mode used last'], ['read', 'Reading view'], ['edit', 'Editing view']] },
+      { key: 'autosaveDelay', label: 'Save after typing stops', type: 'number', def: 0.8, min: 0.3, max: 10, step: 0.1, unit: 's' },
+      { key: 'spellcheck', label: 'Spell check', type: 'toggle', def: false },
+      { key: 'activeLine', label: 'Highlight the line being edited', type: 'toggle', def: true },
+    ]],
+    ['Files & links', [
+      { key: 'newNoteLocation', label: 'New notes go to', type: 'select', def: 'current', options: [['current', 'The folder of the open note'], ['root', 'The vault root'], ['folder', 'The folder below']] },
+      { key: 'newNoteFolder', label: 'Folder for new notes', type: 'text', def: '', placeholder: 'e.g. Inbox' },
+      { key: 'attachmentLocation', label: 'Pasted images go to', type: 'select', def: 'note', options: [['note', 'The folder of the note'], ['sub', 'An "attachments" folder next to the note'], ['folder', 'The folder below']] },
+      { key: 'attachmentFolder', label: 'Folder for attachments', type: 'text', def: 'attachments' },
+      { key: 'renameLinks', label: 'When a note is renamed or moved', type: 'select', def: 'always', options: [['always', 'Update links to it'], ['ask', 'Ask first'], ['never', 'Leave links as they are']] },
+      { key: 'confirmDelete', label: 'Ask before deleting', type: 'toggle', def: true },
+      { key: 'exclude', label: 'Folders to ignore', type: 'text', def: '', placeholder: 'comma separated, e.g. Archive, 99-Templates', help: 'Not indexed, searched or drawn. Takes effect when the folder is reloaded (Ctrl+R).' },
+    ]],
+    ['Daily notes', [
+      { key: 'dailyFolder', label: 'Folder', type: 'text', def: '', placeholder: 'empty = vault root' },
+      { key: 'dailyFormat', label: 'File name', type: 'text', def: 'YYYY-MM-DD', help: 'YYYY year · MM month · DD day · ddd weekday' },
+      { key: 'dailyTemplate', label: 'New daily note text', type: 'textarea', def: '# {{date}}\n\n', help: '{{date}} and {{time}} are filled in.' },
+    ]],
+    ['Graph', [
+      { key: 'graphEngine', label: 'Engine', type: 'select', def: 'map', options: [['map', 'Map — any PC'], ['gpu', 'Live — needs a graphics card']] },
+      { key: 'hubCap', label: 'Hub links (whole vault)', type: 'select', def: '1000', options: [['200', 'Hide above 200'], ['1000', 'Hide above 1,000'], ['5000', 'Hide above 5,000'], ['0', 'Show all (slow)']] },
+    ]],
+    ['File recovery', [
+      { key: 'recoveryMinutes', label: 'Keep a copy at most every', type: 'number', def: 5, min: 0, max: 240, step: 1, unit: 'min', help: '0 turns copies off. Copies stay on this PC, outside the vault.' },
+      { key: 'recoveryDays', label: 'Keep copies for', type: 'number', def: 14, min: 1, max: 365, step: 1, unit: 'days' },
+    ]],
+  ];
+  const FIELDS = SCHEMA.flatMap(([, f]) => f);
+  const byKey = new Map(FIELDS.map((f) => [f.key, f]));
+  let values = {};
+
+  const get = (k) => (values[k] !== undefined ? values[k] : byKey.get(k).def);
+
+  async function load() {
+    values = (await window.api.getSetting('prefs')) || {};
+    // older single settings become part of prefs
+    for (const k of ['dailyFolder', 'graphEngine']) {
+      if (values[k] === undefined) { const v = await window.api.getSetting(k); if (v != null) values[k] = v; }
+    }
+    apply();
+  }
+  function set(k, v) {
+    values[k] = v;
+    window.api.setSetting('prefs', values);
+    apply(k);
+  }
+
+  // push values into the page
+  function apply(changed) {
+    const r = document.documentElement.style;
+    r.setProperty('--note-size', get('fontSize') + 'px');
+    r.setProperty('--note-width', get('lineWidth') === 'none' ? 'none' : get('lineWidth') + 'px');
+    r.setProperty('--note-font', { system: '-apple-system, "Segoe UI", Inter, Roboto, Arial, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }[get('fontFamily')]);
+    const acc = get('accent');
+    if (acc && acc !== '#7b5bd6') { r.setProperty('--accent', acc); r.setProperty('--link', acc); } else { r.removeProperty('--accent'); r.removeProperty('--link'); }
+    document.body.classList.toggle('no-active-line', !get('activeLine'));
+    if (!changed || changed === 'theme') applyTheme();
+    if (changed === 'spellcheck' && typeof Ed !== 'undefined') Ed.settingsChanged();
+    if ((changed === 'graphEngine' || changed === 'hubCap') && typeof Graph !== 'undefined') Graph.settingsChanged();
+  }
+  function applyTheme() {
+    const t = get('theme');
+    const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    if (typeof Graph !== 'undefined') Graph.themeChanged();
+    if (typeof Ed !== 'undefined') Ed.themeChanged();
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (get('theme') === 'system') applyTheme(); });
+
+  // ---------------- page ----------------
+  let section = SCHEMA[0][0];
+  function field(f) {
+    const v = get(f.key);
+    let input;
+    switch (f.type) {
+      case 'select': input = `<select data-k="${f.key}">${f.options.map(([o, l]) => `<option value="${esc(o)}"${String(v) === o ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`; break;
+      case 'toggle': input = `<label class="switch-t"><input type="checkbox" data-k="${f.key}"${v ? ' checked' : ''}><span></span></label>`; break;
+      case 'range': input = `<input type="range" data-k="${f.key}" min="${f.min}" max="${f.max}" value="${v}"><span class="val">${v}${f.unit || ''}</span>`; break;
+      case 'number': input = `<input type="number" class="field num" data-k="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"><span class="val">${f.unit || ''}</span>`; break;
+      case 'color': input = `<input type="color" data-k="${f.key}" value="${esc(v)}"> <button class="link" data-reset="${f.key}">Default</button>`; break;
+      case 'textarea': input = `<textarea class="field" rows="4" data-k="${f.key}">${esc(v)}</textarea>`; break;
+      default: input = `<input type="text" class="field" data-k="${f.key}" value="${esc(v)}" placeholder="${esc(f.placeholder || '')}">`;
+    }
+    return `<div class="set-row"><div class="set-label"><div>${esc(f.label)}</div>${f.help ? `<div class="muted small">${esc(f.help)}</div>` : ''}</div><div class="set-input">${input}</div></div>`;
+  }
+  async function draw() {
+    g('setNav').innerHTML = [...SCHEMA.map(([s]) => s), 'About'].map((s) => `<div class="set-nav${s === section ? ' on' : ''}" data-sec="${esc(s)}">${esc(s)}</div>`).join('');
+    if (section === 'About') {
+      const info = await window.api.appInfo();
+      g('setBody').innerHTML = `<h3>MQA Notes ${esc(info.version)}</h3>
+        <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.</p>
+        <div class="set-row"><div class="set-label">Settings and caches</div><div class="set-input"><code>${esc(info.userData)}</code> <button class="small-btn" data-open="userData">Open</button></div></div>
+        <div class="set-row"><div class="set-label">Open folder</div><div class="set-input"><code>${esc(V.root || '—')}</code></div></div>
+        <div class="set-row"><div class="set-label">Reset all settings</div><div class="set-input"><button class="small-btn" data-resetall>Reset</button></div></div>`;
+      return;
+    }
+    const fields = SCHEMA.find(([s]) => s === section)[1];
+    g('setBody').innerHTML = `<h3>${esc(section)}</h3>` + fields.map(field).join('');
+  }
+  function open(sec) {
+    if (sec) section = sec;
+    g('settings').hidden = false;
+    draw();
+  }
+  g('setNav').onclick = (e) => { const d = e.target.closest('[data-sec]'); if (d) { section = d.dataset.sec; draw(); } };
+  g('setBody').addEventListener('input', (e) => {
+    const el = e.target.closest('[data-k]'); if (!el) return;
+    const f = byKey.get(el.dataset.k);
+    let v = f.type === 'toggle' ? el.checked : el.value;
+    if (f.type === 'range' || f.type === 'number') {
+      v = +v; if (Number.isNaN(v)) return;
+      v = Math.min(f.max, Math.max(f.min, v));
+      const out = el.parentElement.querySelector('.val'); if (out && f.type === 'range') out.textContent = v + (f.unit || '');
+    }
+    if (f.type === 'text') v = v.trim();
+    set(f.key, v);
+  });
+  g('setBody').addEventListener('click', async (e) => {
+    const r = e.target.closest('[data-reset]');
+    if (r) { delete values[r.dataset.reset]; window.api.setSetting('prefs', values); apply(r.dataset.reset); draw(); return; }
+    if (e.target.closest('[data-open]')) { window.api.openUserData(); return; }
+    if (e.target.closest('[data-resetall]') && await Dialog.confirm('Put every setting back to its default?')) { values = {}; window.api.setSetting('prefs', values); apply(); applyTheme(); draw(); }
+  });
+  g('settings').onclick = (e) => { if (e.target === g('settings')) g('settings').hidden = true; };
+  g('setClose').onclick = () => { g('settings').hidden = true; };
+
+  return { load, get, set, open, applyTheme };
+})();

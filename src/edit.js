@@ -14,20 +14,21 @@ const Ed = (() => {
   const g = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const { stem, dirOf, baseOf, linkTarget } = Core;
-  const SAVE_DELAY = 800;
 
   let mode = 'read';          // 'read' | 'edit' (remembered)
   let cm = null;              // editor instance
   let path = null;            // note in the editor
   let base = null;            // { mtime, text } as last read or saved
   let dirty = false, saving = null, timer = 0, conflict = null;
+  let renaming = null;        // the note being renamed right now
 
   // ---------------- editor pane ----------------
   function ensureEditor() {
     if (cm) return;
     cm = MQAEditor.create(g('editorHost'), {
       dark: document.documentElement.dataset.theme === 'dark',
-      onChange: () => { dirty = true; setState('Editing…'); clearTimeout(timer); timer = setTimeout(save, SAVE_DELAY); },
+      onChange: () => { dirty = true; setState('Editing…'); clearTimeout(timer); timer = setTimeout(save, Prefs.get('autosaveDelay') * 1000); },
+      spellcheck: () => Prefs.get('spellcheck'),
       linkOptions,
       tagOptions,
       onPasteFiles: pasteFiles,
@@ -156,7 +157,9 @@ const Ed = (() => {
       const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
       const name = f.name && f.name !== 'image.png' ? f.name : `Pasted image ${stamp}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
       try {
-        const rel = await window.api.attach(dirOf(path), name, new Uint8Array(await f.arrayBuffer()));
+        const loc = Prefs.get('attachmentLocation'), nd = dirOf(path);
+        const dir = loc === 'sub' ? (nd ? nd + '/' : '') + 'attachments' : loc === 'folder' ? cleanDir(Prefs.get('attachmentFolder')) : nd;
+        const rel = await window.api.attach(dir, name, new Uint8Array(await f.arrayBuffer()));
         parts.push(`![[${baseOf(rel)}]]`);
       } catch (e) { toast('Could not store the file: ' + e.message); }
     }
@@ -199,7 +202,10 @@ const Ed = (() => {
   }
   async function newNote(dir) {
     await flush();
-    if (dir == null) dir = current ? dirOf(current) : '';
+    if (dir == null) {
+      const loc = Prefs.get('newNoteLocation');
+      dir = loc === 'root' ? '' : loc === 'folder' ? cleanDir(Prefs.get('newNoteFolder')) : current ? dirOf(current) : '';
+    }
     const rel = await freeName(dir, 'Untitled');
     await window.api.createNote(rel, '');
     await openWhenIndexed(rel, true);
@@ -210,12 +216,19 @@ const Ed = (() => {
     if (!(await window.api.exists(rel))) await window.api.createNote(rel, '');
     await openWhenIndexed(rel, true);
   }
+  const cleanDir = (d) => String(d || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  function formatDate(fmt, d) {
+    const p2 = (n) => String(n).padStart(2, '0');
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return fmt.replace(/YYYY|MM|DD|ddd/g, (t) => ({ YYYY: d.getFullYear(), MM: p2(d.getMonth() + 1), DD: p2(d.getDate()), ddd: days[d.getDay()] }[t]));
+  }
   async function dailyNote() {
     const d = new Date();
-    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const folder = (await window.api.getSetting('dailyFolder')) || '';
-    const rel = (folder ? folder + '/' : '') + day + '.md';
-    if (!(await window.api.exists(rel))) await window.api.createNote(rel, `# ${day}\n\n`);
+    const day = formatDate(Prefs.get('dailyFormat') || 'YYYY-MM-DD', d);
+    const folder = cleanDir(Prefs.get('dailyFolder'));
+    const rel = (folder ? folder + '/' : '') + clean(day) + '.md';
+    const body = String(Prefs.get('dailyTemplate')).replace(/\{\{date\}\}/g, day).replace(/\{\{time\}\}/g, `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+    if (!(await window.api.exists(rel))) await window.api.createNote(rel, body);
     await openWhenIndexed(rel, true);
   }
   async function newFolder(dir) {
@@ -255,10 +268,13 @@ const Ed = (() => {
   async function rename(from, to) {
     if (!to || to === from) return;
     await flush();
-    const sources = MD_EXT.test(from) ? backLinks(from).filter((s) => s !== from) : [];
-    if (sources.length > 50 && !(await Dialog.confirm(`Rename and update links in ${sources.length.toLocaleString()} notes?`))) return;
+    let sources = MD_EXT.test(from) ? backLinks(from).filter((s) => s !== from) : [];
+    const policy = Prefs.get('renameLinks');
+    if (policy === 'never') sources = [];
+    else if (sources.length && (policy === 'ask' || sources.length > 50) && !(await Dialog.confirm(`Update links in ${sources.length.toLocaleString()} note${sources.length === 1 ? '' : 's'} that point to "${stem(from)}"?`))) sources = [];
     const wasOpen = current === from;
-    try { await window.api.rename(from, to); } catch (e) { toast('Could not rename: ' + e.message); return; }
+    renaming = from;
+    try { await window.api.rename(from, to); } catch (e) { renaming = null; toast('Could not rename: ' + e.message); return; }
     // links are rewritten with the old index, which still resolves to `from`
     let notes = 0, links = 0, failed = 0;
     for (let i = 0; i < sources.length; i++) {
@@ -273,6 +289,7 @@ const Ed = (() => {
     // links inside the renamed note itself (relative [](…) paths move with it)
     toast(`Renamed. ${links} link${links === 1 ? '' : 's'} updated in ${notes} note${notes === 1 ? '' : 's'}` + (failed ? ` · ${failed} could not be updated` : ''));
     if (wasOpen) { if (path === from) path = to; await openWhenIndexed(to, mode === 'edit'); }
+    renaming = null;
   }
   async function renamePrompt(p) {
     const name = await ask('Rename note', stem(p));
@@ -287,7 +304,7 @@ const Ed = (() => {
   }
   async function remove(p) {
     const n = backLinks(p).length;
-    if (!(await Dialog.confirm(`Move "${stem(p)}" to the recycle bin?` + (n ? `\n${n} note${n === 1 ? ' links' : 's link'} to it.` : '')))) return;
+    if (Prefs.get('confirmDelete') && !(await Dialog.confirm(`Move "${stem(p)}" to the recycle bin?` + (n ? `\n${n} note${n === 1 ? ' links' : 's link'} to it.` : '')))) return;
     await flush();
     if (path === p) { dirty = false; hide(); }
     if (cm) cm.forget(p);
@@ -392,7 +409,7 @@ const Ed = (() => {
     ['Move current note to folder…', '', () => current && movePrompt(current)],
     ['Delete current note', '', () => current && remove(current)],
     ['New folder…', '', () => newFolder(current ? dirOf(current) : '')],
-    ['Set daily notes folder…', '', async () => { const f = await ask('Folder for daily notes (empty = vault root)', (await window.api.getSetting('dailyFolder')) || ''); if (f != null) window.api.setSetting('dailyFolder', f.replace(/^\/+|\/+$/g, '')); }],
+    ['Open settings', 'Ctrl+,', () => Prefs.open()],
     ['Quick open', 'Ctrl+O', () => openSwitcher()],
     ['Search in all notes', 'Ctrl+Shift+F', () => { setTab('search'); showLeft(); }],
     ['Graph of all notes', 'Ctrl+G', () => toggleGraph('global')],
@@ -461,13 +478,21 @@ const Ed = (() => {
     closing = true;
     flush().finally(() => window.api.closeWindow());
   });
-  window.api.getSetting('noteMode').then((m) => { if (m === 'edit') mode = 'edit'; g('btnEdit').classList.toggle('on', mode === 'edit'); });
+  // which view notes open in: settings → Editor
+  async function initMode() {
+    const m = await window.api.getSetting('noteMode');
+    const d = Prefs.get('defaultMode');
+    mode = d === 'remember' ? (m === 'edit' ? 'edit' : 'read') : d;
+    g('btnEdit').classList.toggle('on', mode === 'edit');
+  }
 
   return {
     get mode() { return mode; },
+    get renaming() { return renaming; },
     get path() { return path; },
-    active, show, hide, flush, externalChange, toggle, toggleTo, newNote, createFromLink, dailyNote, palette, toggleTaskAt,
+    active, show, hide, flush, initMode, externalChange, toggle, toggleTo, newNote, createFromLink, dailyNote, palette, toggleTaskAt,
     themeChanged() { if (cm) cm.setDark(document.documentElement.dataset.theme === 'dark'); },
+    settingsChanged() { if (cm) cm.view.dispatch({}); },
     _cm: () => cm, // for the test driver
   };
 })();

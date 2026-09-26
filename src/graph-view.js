@@ -34,15 +34,13 @@ const Graph = (() => {
   function rebuild() { Atlas.invalidate(); GpuGraph.invalidate(); if (view === 'graph') show(state.mode, current); }
 
   function wire() {
-    window.api.getSetting('graphEngine').then((v) => { if (v === 'gpu' || v === 'map') { state.engine = v; sync(); } });
+    state.engine = Prefs.get('graphEngine'); state.hubCap = +Prefs.get('hubCap'); g('graphHubs').value = String(state.hubCap); sync();
     document.querySelectorAll('[data-gmode]').forEach((b) => { b.onclick = () => show(b.dataset.gmode, current); });
     g('graphEngine').onchange = () => {
-      state.engine = g('graphEngine').value;
-      window.api.setSetting('graphEngine', state.engine);
-      show(state.mode, current);
+      Prefs.set('graphEngine', g('graphEngine').value); // → settingsChanged
     };
     g('graphDepth').onchange = () => { state.depth = +g('graphDepth').value; show('local', current); };
-    g('graphHubs').onchange = () => { state.hubCap = +g('graphHubs').value; rebuild(); };
+    g('graphHubs').onchange = () => Prefs.set('hubCap', g('graphHubs').value);
     g('graphOrphans').onchange = () => { state.orphans = g('graphOrphans').checked; rebuild(); };
     g('graphRun').onclick = () => GpuGraph.toggleRun();
     g('graphFit').onclick = () => active && active.fit();
@@ -57,6 +55,12 @@ const Graph = (() => {
     hide() { if (active) active.hide(); },
     wire,
     invalidate() { Atlas.invalidate(); GpuGraph.invalidate(); if (view === 'graph') show(state.mode, current); },
+    settingsChanged() {
+      const e = Prefs.get('graphEngine'), h = +Prefs.get('hubCap');
+      const changed = e !== state.engine || h !== state.hubCap;
+      state.engine = e; state.hubCap = h; g('graphHubs').value = String(h); sync();
+      if (changed) rebuild();
+    },
     themeChanged() { if (active === Atlas) Atlas.redraw(); else if (active === GpuGraph && view === 'graph') { GpuGraph.invalidate(); show(state.mode, current); } },
     _g: () => GpuGraph._g(), _d: () => GpuGraph._d(), // for the test driver
   };

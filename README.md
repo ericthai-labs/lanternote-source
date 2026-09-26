@@ -46,7 +46,15 @@ ghi chú kiểu `CAGE FAPE3` (72.404 backlink) làm bố cục GPU tụt còn ~1
 này thì ~120 FPS. Nút hub vẫn hiện và vẫn to theo số link thật. Khi đồ thị lớn đang chạy bố cục,
 chỉ nhãn nút đang rê chuột được vẽ; nhãn đầy đủ hiện khi bố cục dừng (Pause hoặc tự nguội).
 
-Chưa có: công thức toán (LaTeX), Dataview, canvas, sửa file.
+**Soạn thảo** (1.3): `Ctrl+E` đọc ⇄ sửa (CodeMirror 6), tự lưu, hoàn tác riêng từng ghi chú
+(`Ctrl+Z`/`Ctrl+Y`), gợi ý `[[` và `#`, `Ctrl+B/I/K`, `Ctrl+Enter` checkbox, dán ảnh → tự lưu tệp đính kèm.
+Đổi tên/di chuyển tự sửa link; xoá vào Thùng rác; bấm link chưa có để tạo; ghi chú hằng ngày;
+Command palette `Ctrl+P`; menu chuột phải trên cây thư mục. File bị sửa bên ngoài trong lúc đang sửa
+→ hỏi giữ bản nào. Khôi phục phiên bản cũ (bản sao ≤ 5 phút/lần, giữ 14 ngày, nằm ngoài vault).
+**Cài đặt** `Ctrl+,`: giao diện, trình soạn thảo, vị trí ghi chú mới/ảnh, đổi tên & link, thư mục bỏ qua,
+ghi chú hằng ngày (thư mục, tên, mẫu), đồ thị, khôi phục.
+
+Chưa có: công thức toán (LaTeX), Dataview, canvas, plugin, xem trực tiếp (live preview), nhiều tab.
 
 ## Vault lớn (đã đo trên thư viện ATA: 190.522 ghi chú, 2,49 triệu link, 728 MB)
 

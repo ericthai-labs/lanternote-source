@@ -23,6 +23,8 @@ contextBridge.exposeInMainWorld('api', {
   attach: (dirRel, name, bytes) => ipcRenderer.invoke('file:attach', dirRel, name, bytes),
   flushed: () => ipcRenderer.send('window:flushed'),
   closeWindow: () => ipcRenderer.send('window:close'),
+  appInfo: () => ipcRenderer.invoke('app:info'),
+  openUserData: () => ipcRenderer.invoke('app:openUserData'),
   versions: (rel) => ipcRenderer.invoke('note:versions', rel),
   reveal: (rel) => ipcRenderer.invoke('file:reveal', rel),
   openExternal: (url) => ipcRenderer.invoke('shell:external', url),

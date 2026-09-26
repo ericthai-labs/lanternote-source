@@ -117,6 +117,8 @@ function watchVault(root) {
       if (!file) return;
       const f = toPosix(String(file));
       if (f.split('/').some((seg) => seg.startsWith('.') || SKIP_DIRS.has(seg))) return;
+      const fl = f.toLowerCase();
+      if (excluded().some((x) => fl === x || fl.startsWith(x + '/'))) return;
       changed.add(f);
       clearTimeout(timer);
       // OneDrive can touch thousands of files in a burst: wait for quiet.
@@ -138,7 +140,7 @@ async function openVault(dir, openFile) {
   const st = await fs.promises.stat(root);
   if (!st.isDirectory()) throw new Error('Not a folder: ' + root);
   vaultRoot = root;
-  const data = await ask('open', { root });
+  const data = await ask('open', { root, exclude: excluded() });
   watchVault(root);
   const s = readSettings();
   s.lastVault = root;
@@ -165,7 +167,7 @@ ipcMain.handle('vault:pick', async () => {
   return openVault(res.filePaths[0]);
 });
 ipcMain.handle('vault:open', async (_e, dir) => openVault(dir));
-ipcMain.handle('vault:reload', async () => (vaultRoot ? ask('open', { root: vaultRoot }) : null));
+ipcMain.handle('vault:reload', async () => (vaultRoot ? ask('open', { root: vaultRoot, exclude: excluded() }) : null));
 ipcMain.handle('note:read', async (_e, rel) => {
   const abs = insideVault(rel);
   if (!abs) throw new Error('outside the folder');
@@ -196,18 +198,20 @@ ipcMain.handle('note:load', async (_e, rel) => {
 // File recovery (like Obsidian's core plugin): before a note is overwritten,
 // its previous text is kept in userData/recovery — at most one copy per note
 // every 5 minutes, for 14 days. Never inside the vault, never synced.
-const SNAP_EVERY = 5 * 60e3, SNAP_KEEP = 14 * 24 * 3600e3;
+const prefs = () => readSettings().prefs || {};
 const snapDir = (rel) => path.join(app.getPath('userData'), 'recovery',
   crypto.createHash('sha1').update(vaultRoot.toLowerCase()).digest('hex').slice(0, 12),
   crypto.createHash('sha1').update(rel).digest('hex').slice(0, 16));
 async function snapshot(rel, oldText) {
+  const every = (prefs().recoveryMinutes ?? 5) * 60e3, keep = (prefs().recoveryDays ?? 14) * 24 * 3600e3;
+  if (!every) return; // turned off in settings
   const dir = snapDir(rel);
   await fs.promises.mkdir(dir, { recursive: true });
   const list = (await fs.promises.readdir(dir)).filter((f) => f.endsWith('.md')).sort();
   const now = Date.now();
-  for (const f of list) if (now - +f.slice(0, 13) > SNAP_KEEP) await fs.promises.rm(path.join(dir, f), { force: true });
+  for (const f of list) if (now - +f.slice(0, 13) > keep) await fs.promises.rm(path.join(dir, f), { force: true });
   const last = list.length ? +list[list.length - 1].slice(0, 13) : 0;
-  if (now - last < SNAP_EVERY) return;
+  if (now - last < every) return;
   await fs.promises.writeFile(path.join(dir, `${now}.md`), oldText);
   await fs.promises.writeFile(path.join(dir, 'path.txt'), rel);
 }
@@ -244,6 +248,10 @@ ipcMain.handle('note:create', async (_e, rel, text) => {
   await fs.promises.writeFile(abs, text || '', { flag: 'wx' });
   return { mtime: (await fs.promises.stat(abs)).mtimeMs };
 });
+ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData') }));
+ipcMain.handle('app:openUserData', async () => shell.openPath(app.getPath('userData')));
+// folders the user chose to ignore (settings → Files & links)
+const excluded = () => String(prefs().exclude || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase()).filter(Boolean);
 ipcMain.on('window:close', () => { if (win && !win.isDestroyed()) win.close(); });
 ipcMain.handle('file:exists', async (_e, rel) => { try { await fs.promises.access(target(rel)); return true; } catch { return false; } });
 ipcMain.handle('file:rename', async (_e, from, to) => {
@@ -304,6 +312,7 @@ function buildMenu() {
       { label: 'New note', accelerator: 'CmdOrCtrl+N', click: send('new-note') },
       { label: 'Toggle reading / editing', accelerator: 'CmdOrCtrl+E', click: send('toggle-edit') },
       { label: 'Command palette…', accelerator: 'CmdOrCtrl+P', click: send('palette') },
+      { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: send('settings') },
       { type: 'separator' },
       { label: 'Print / Save as PDF…', click: send('print') },
       { type: 'separator' },

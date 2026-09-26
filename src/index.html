@@ -21,6 +21,7 @@
   <button class="icon" id="btnGraph" title="Graph view (Ctrl+G · Ctrl+Shift+G for local)">⚹</button>
   <button class="icon" id="btnReload" title="Reload folder (Ctrl+R)">⟳</button>
   <button class="icon" id="btnTheme" title="Light / dark (Ctrl+Shift+D)">◐</button>
+  <button class="icon" id="btnSettings" title="Settings (Ctrl+,)">⚙</button>
   <button class="icon" id="btnRight" title="Outline &amp; backlinks (Ctrl+Shift+\)">⋮</button>
 </header>
 
@@ -119,6 +120,12 @@
     <div class="dlg-buttons"><button id="dlgCancel" class="small-btn">Cancel</button><button id="dlgOk" class="primary">OK</button></div>
   </div>
 </div>
+<div class="modal" id="settings" hidden>
+  <div class="box settings-box">
+    <nav id="setNav" class="set-navs"></nav>
+    <div class="set-main"><button class="icon set-close" id="setClose" title="Close">✕</button><div id="setBody"></div></div>
+  </div>
+</div>
 <div id="ctxMenu" class="ctx-menu" hidden></div>
 <div id="toast" class="toast" hidden></div>
 
@@ -126,6 +133,7 @@
 <script src="atlas.js"></script>
 <script src="graph-view.js"></script>
 <script src="vendor/editor.js"></script>
+<script src="settings.js"></script>
 <script src="edit.js"></script>
 <script src="app.js"></script>
 </body>

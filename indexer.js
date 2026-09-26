@@ -38,6 +38,8 @@ async function pool(items, n, fn) {
 
 // Breadth-first walk with parallel readdir: much faster than a recursive
 // await-per-folder on network or OneDrive disks.
+let EXCLUDE = [];  // lower-case folder paths the user chose to ignore
+const isExcluded = (rel) => { const r = rel.toLowerCase(); return EXCLUDE.some((x) => r === x || r.startsWith(x + '/')); };
 async function walk(root) {
   const files = [];
   let dirs = [''];
@@ -50,6 +52,7 @@ async function walk(root) {
       for (const ent of ents) {
         if (ent.name.startsWith('.') || SKIP_DIRS.has(ent.name)) continue;
         const r = rel ? rel + '/' + ent.name : ent.name;
+        if (EXCLUDE.length && isExcluded(r)) continue;
         if (ent.isDirectory()) next.push(r);
         else if (ent.isFile() && files.length < MAX_FILES) files.push(r);
       }
@@ -401,7 +404,7 @@ async function snippets(target, sources) {
 
 // ---------------- message loop ----------------
 const handlers = {
-  open: ({ root }) => open(root),
+  open: ({ root, exclude }) => { EXCLUDE = exclude || []; return open(root); },
   update: ({ changed }) => update(changed),
   search: ({ q, limit }) => search(q, limit || 300),
   snippets: ({ target, sources }) => snippets(target, sources),

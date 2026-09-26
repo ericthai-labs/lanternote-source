@@ -32,9 +32,9 @@ const style = HighlightStyle.define([
 ]);
 
 const theme = EditorView.theme({
-  '&': { height: '100%', fontSize: '15px', background: 'transparent', color: 'var(--text)' },
-  '.cm-scroller': { fontFamily: 'inherit', lineHeight: '1.65' },
-  '.cm-content': { maxWidth: '760px', margin: '0 auto', padding: '24px 32px 40vh', caretColor: 'var(--accent)' },
+  '&': { height: '100%', fontSize: 'calc(var(--note-size, 16px) - 1px)', background: 'transparent', color: 'var(--text)' },
+  '.cm-scroller': { fontFamily: 'var(--note-font, inherit)', lineHeight: '1.65' },
+  '.cm-content': { maxWidth: 'var(--note-width, 780px)', margin: '0 auto', padding: '24px 32px 40vh', caretColor: 'var(--accent)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-activeLine': { background: 'color-mix(in srgb, var(--accent-bg) 45%, transparent)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': { background: 'var(--accent-bg) !important' },
@@ -123,6 +123,7 @@ export function create(parent, opts) {
         highlightSelectionMatches(),
         search({ top: true }),
         EditorView.lineWrapping,
+        EditorView.contentAttributes.of(() => ({ spellcheck: opts.spellcheck && opts.spellcheck() ? 'true' : 'false' })),
         markdown({ base: markdownLanguage }),
         syntaxHighlighting(style),
         autocompletion({ override: completions, activateOnTyping: true, maxRenderedOptions: 60 }),

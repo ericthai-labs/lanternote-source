@@ -624,7 +624,7 @@ function applyChange({ snapshot, changed }) {
   buildIndex(snapshot);
   afterIndex();
   if (!keep) return;
-  if (!isNote(keep)) { toast('The open note was removed or renamed'); return; }
+  if (!isNote(keep)) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
   if (Ed.active() && changed.includes(Ed.path)) { Ed.externalChange(); renderSide(); return; }
   if (changed.includes(keep)) {
     const y = g('main').scrollTop;
@@ -677,7 +677,7 @@ function toggleSide(side) {
 }
 function showLeft() { const L = g('layout'); if (narrow()) L.classList.add('show-left'); else L.classList.remove('no-left'); }
 const isDark = () => document.documentElement.dataset.theme === 'dark';
-function setTheme(t) { document.documentElement.dataset.theme = t; window.api.setSetting('theme', t); Graph.themeChanged(); Ed.themeChanged(); }
+function setTheme(t) { Prefs.set('theme', t); }
 function updateNav() { g('btnBack').disabled = hIdx <= 0; g('btnFwd').disabled = hIdx >= hist.length - 1; }
 function go(step) {
   const i = hIdx + step;
@@ -716,6 +716,7 @@ g('btnBack').onclick = () => go(-1);
 g('btnFwd').onclick = () => go(1);
 g('btnSwitch').onclick = openSwitcher;
 g('btnGraph').onclick = () => toggleGraph();
+g('btnSettings').onclick = () => Prefs.open();
 Graph.wire();
 let fT; g('fileFilter').oninput = () => { clearTimeout(fT); fT = setTimeout(renderTree, 120); };
 let sT; g('searchInput').oninput = () => { clearTimeout(sT); sT = setTimeout(runSearch, 150); };
@@ -727,7 +728,7 @@ g('swInput').onkeydown = (e) => {
 };
 g('switcher').onclick = (e) => { if (e.target === g('switcher')) closeSwitcher(); };
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeSwitcher(); g('palette').hidden = true; g('ctxMenu').hidden = true; g('layout').classList.remove('show-left', 'show-right'); }
+  if (e.key === 'Escape') { closeSwitcher(); g('palette').hidden = true; g('settings').hidden = true; g('ctxMenu').hidden = true; g('layout').classList.remove('show-left', 'show-right'); }
   if (e.defaultPrevented || e.target.closest('.cm-editor')) return; // the editor handled it
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openSwitcher(); }
 });
@@ -741,7 +742,7 @@ window.api.onMenu((cmd) => {
     theme: () => setTheme(isDark() ? 'light' : 'dark'),
     'pending-open': async () => loadVault(await window.api.lastVault()),
     graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
-    'new-note': () => Ed.newNote(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(),
+    'new-note': () => Ed.newNote(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
     flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();
 });
@@ -771,8 +772,9 @@ window.api.onIndexEvent((m) => {
 
 // ---------------- start ----------------
 (async function boot() {
-  const theme = await window.api.getSetting('theme');
-  document.documentElement.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  await Prefs.load();
+  await Ed.initMode();
+  Graph.settingsChanged();
   if (await window.api.getSetting('hide-left')) g('layout').classList.add('no-left');
   if (await window.api.getSetting('hide-right')) g('layout').classList.add('no-right');
   updateNav();

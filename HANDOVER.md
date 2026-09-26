@@ -16,6 +16,10 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   (497 MB text → 50 MB, tìm không dấu, lưu đĩa). Máy yếu giả lập (không GPU, CPU chậm 4×):
   kéo bản đồ 90–164 FPS (GPU cũ 0,5 FPS); tổng RAM app 1,13 GB; tìm kiếm sẵn sàng 3,4 s sau khi mở.
 
+- 1.3/1.4 (27/09): soạn thảo như Obsidian + trang Cài đặt. Kiểm thử tự động 18 + 7 bước đạt
+  (`scripts/drive.js`, vault tạm): tự lưu, gợi ý [[, xung đột, đổi tên sửa link, checkbox, xoá,
+  hoàn tác riêng từng note, khôi phục bản cũ, lưu khi đóng cửa sổ, các cài đặt.
+
 ## Còn dở
 1. Thư mục này là bản sao; repo gốc (`md-reader`, GitHub Actions build portable) **chưa cập nhật**.
    Đưa các file `indexer.js`, `src/core.js`, `src/graph.js`, `scripts/*` và các sửa đổi khác về
@@ -23,6 +27,8 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 2. Mở lần đầu ~18 s (đọc 728 MB): có thể chia phân tích cho nhiều worker.
 3. "This note" với note có hàng chục nghìn backlink bị giới hạn 3.000 nút.
 4. ~~Chưa tìm tiếng Việt không dấu~~ — xong ở 1.2.0. Tìm theo từ/đầu từ, không còn tìm chuỗi giữa từ.
+6. Tiếp theo theo yêu cầu Eric: Canvas (.canvas JSON Canvas), plugin (API riêng — plugin Obsidian
+   không chạy trực tiếp), live preview, nhiều tab, templates.
 5. Chưa đo trên máy yếu / card onboard (máy công ty) — nếu vẫn lag, chọn "hide above 200".
 
 ## Lưu ý
