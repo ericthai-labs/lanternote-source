@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { Worker } = require('worker_threads');
+const crypto = require('crypto');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
@@ -52,6 +53,60 @@ function ask(cmd, args) {
   if (!indexer) startIndexer();
   return new Promise((res, rej) => { const id = ++seq; waits.set(id, { res, rej }); indexer.postMessage({ id, cmd, args }); });
 }
+
+// ---------- map layout (layout-worker.js) ----------
+// Positions are cached per graph: the key is a hash of the links, the folder
+// groups and the hub setting, so an unchanged vault reopens its map at once.
+let layoutWorker = null;
+let lseq = 0;
+const lwaits = new Map();
+function askLayout(msg, transfer) {
+  if (!layoutWorker) {
+    layoutWorker = new Worker(path.join(__dirname, 'layout-worker.js'));
+    layoutWorker.on('message', (m) => {
+      if (m.type === 'progress') { if (win && !win.isDestroyed()) win.webContents.send('index:event', { ...m, type: 'progress', phase: 'layout-' + m.phase }); return; }
+      const w = lwaits.get(m.id); if (!w) return;
+      lwaits.delete(m.id);
+      if (m.error) w.rej(new Error(m.error)); else w.res(m.result);
+    });
+    layoutWorker.on('exit', () => { for (const w of lwaits.values()) w.rej(new Error('layout stopped')); lwaits.clear(); layoutWorker = null; });
+  }
+  return new Promise((res, rej) => { const id = ++lseq; lwaits.set(id, { res, rej }); layoutWorker.postMessage({ id, ...msg }, transfer || []); });
+}
+const LAYOUT_VERSION = 1;
+const layoutFile = (a) => path.join(app.getPath('userData'), 'layout-cache', crypto.createHash('sha1')
+  .update(`v${LAYOUT_VERSION}|${a.N}|${a.hubCap}|`)
+  .update(Buffer.from(a.edges.buffer, a.edges.byteOffset, a.edges.byteLength))
+  .update(Buffer.from(a.group.buffer, a.group.byteOffset, a.group.byteLength))
+  .digest('hex').slice(0, 20) + '.bin');
+async function putLayout(file, pos) {
+  const dir = path.dirname(file);
+  await fs.promises.mkdir(dir, { recursive: true });
+  // keep only the newest few maps
+  const old = (await fs.promises.readdir(dir)).filter((f) => f.endsWith('.bin'));
+  if (old.length > 6) {
+    const st = await Promise.all(old.map(async (f) => [f, (await fs.promises.stat(path.join(dir, f))).mtimeMs]));
+    st.sort((x, y) => x[1] - y[1]);
+    for (const [f] of st.slice(0, old.length - 6)) await fs.promises.rm(path.join(dir, f), { force: true });
+  }
+  await fs.promises.writeFile(file, Buffer.from(pos.buffer, pos.byteOffset, pos.byteLength));
+}
+ipcMain.handle('graph:putLayout', async (_e, a) => putLayout(layoutFile(a), a.pos));
+ipcMain.handle('graph:layout', async (_e, a) => {
+  const file = layoutFile(a);
+  if (!a.noCache) {
+    try {
+      const b = await fs.promises.readFile(file);
+      if (b.length === a.N * 8) return { pos: new Float32Array(b.buffer, b.byteOffset, a.N * 2).slice(), cached: true };
+    } catch { /* not cached yet */ }
+  }
+  const res = await askLayout({ cmd: 'layout', N: a.N, edges: a.edges, group: a.group, hubCap: a.hubCap });
+  if (!a.noCache) {
+    try { await putLayout(file, res.pos); } catch (e) { console.warn('Could not cache the map layout:', e.message); }
+  }
+  return { ...res, cached: false };
+});
+ipcMain.handle('graph:raster', async (_e, a) => askLayout({ cmd: 'raster', ...a }));
 
 function watchVault(root) {
   if (watcher) { try { watcher.close(); } catch {} watcher = null; }

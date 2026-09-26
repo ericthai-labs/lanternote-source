@@ -204,3 +204,6 @@ kbd { font: 11px/1 ui-monospace, Consolas, monospace; padding: 2px 5px; border: 
 .graph-legend .lg:hover { color: var(--text); }
 .graph-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 @media print { .graph-view { display: none !important; } }
+
+canvas.atlas { display: block; cursor: grab; touch-action: none; }
+canvas.atlas:active { cursor: grabbing; }

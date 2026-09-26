@@ -19,7 +19,8 @@ const electron = require('electron'); // path to the binary when required from n
 const port = 9333;
 // APP_EXE=dist/win-unpacked/"MQA Notes.exe" tests the packaged build instead of the sources
 const exe = process.env.APP_EXE ? path.resolve(process.env.APP_EXE) : electron;
-const args = [...(process.env.APP_EXE ? [] : ['.']), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`];
+// WEAK=1 imitates a low-end PC: no GPU (WebGL falls back to software) and a 4x slower CPU
+const args = [...(process.env.APP_EXE ? [] : ['.']), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, ...(process.env.WEAK ? ['--disable-gpu'] : [])];
 const child = spawn(exe, args, { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'] });
 const logs = [];
 child.stdout.on('data', (d) => logs.push(String(d)));
@@ -62,6 +63,7 @@ async function until(expr, ms = 60000) {
     if (m.method === 'Runtime.consoleAPICalled') consoleLines.push(m.params.type + ': ' + m.params.args.map((a) => a.value ?? a.description ?? '').join(' '));
     if (m.method === 'Runtime.exceptionThrown') consoleLines.push('EXCEPTION: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   });
+  if (process.env.WEAK) await send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await send('Runtime.enable');
   await send('Page.enable');
   const log = (...a) => console.log(...a);

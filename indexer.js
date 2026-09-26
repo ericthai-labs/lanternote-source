@@ -3,7 +3,8 @@
 // process nor the window has to hold 200,000 notes:
 //   • walks the folder, reads and parses notes (links, tags);
 //   • keeps a per-vault cache on disk so a reopen only re-reads changed files;
-//   • holds a lower-cased copy of every note for full-text search;
+//   • keeps a compact full-text index (search-index.js), saved next to the
+//     cache, so a reopen neither re-reads nor holds every note's text;
 //   • answers search / snippet requests and incremental updates.
 // The window only ever receives the compact snapshot built by snapshot().
 'use strict';
@@ -13,12 +14,12 @@ const path = require('path');
 const v8 = require('v8');
 const crypto = require('crypto');
 const Core = require('./src/core.js');
+const SI = require('./search-index.js');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
 const MAX_FILES = 1_000_000;
 const CACHE_VERSION = 3;
-const SEARCH_BUDGET = 1.5 * 1024 ** 3; // bytes of lower-cased text kept for search
 const IO = 64;                         // concurrent file operations
 const cacheDir = workerData.cacheDir;
 
@@ -69,6 +70,29 @@ function loadCache(root) {
   } catch { /* no cache yet */ }
   return { meta: new Map(), snap: null };
 }
+const searchFile = (root) => cacheFile(root).replace(/\.bin$/, '.search.bin');
+const SEARCH_VERSION = 1;
+function loadSearch(root) {
+  try {
+    const o = v8.deserialize(fs.readFileSync(searchFile(root)));
+    if (o.version === SEARCH_VERSION) return SI.Index.from(o.index);
+  } catch { /* none yet */ }
+  return null;
+}
+let searchTimer = null;
+function saveSearch(soon) {
+  clearTimeout(searchTimer);
+  const doSave = () => {
+    if (!S || !S.sidx) return;
+    try {
+      fs.mkdirSync(cacheDir, { recursive: true });
+      const tmp = searchFile(S.root) + '.tmp';
+      fs.writeFileSync(tmp, v8.serialize({ version: SEARCH_VERSION, index: S.sidx.serialize() }));
+      fs.renameSync(tmp, searchFile(S.root));
+    } catch (e) { console.warn('Could not save search index:', e.message); }
+  };
+  if (soon) searchTimer = setTimeout(doSave, soon); else doSave();
+}
 let saveTimer = null;
 function saveCache(soon) {
   clearTimeout(saveTimer);
@@ -88,13 +112,12 @@ function saveCache(soon) {
 
 // ---------------- reading ----------------
 // meta entry: { mtime, size, links: string[], tags: string[] }
+// Text only passes through: into the index being built, or into the small
+// delta of an existing index. It is never kept.
 function keepText(p, text) {
-  const old = S.text.get(p);
-  if (old) S.textBytes -= old.length;
-  if (S.textBytes >= SEARCH_BUDGET) { S.text.delete(p); S.textFull = false; return; }
-  const b = Buffer.from(text.toLowerCase(), 'utf8');
-  S.text.set(p, b);
-  S.textBytes += b.length;
+  if (S.builder && S.opening) return; // a first open shows the vault first; the index is built right after
+  if (S.builder) { if (!S.added.has(p)) { S.added.add(p); S.builder.add(p, text); } else S.later.add(p); }
+  else if (S.sidx) { S.sidx.update(p, text); saveSearch(30000); }
 }
 
 async function readNote(p) {
@@ -108,8 +131,11 @@ async function readNote(p) {
 async function open(root) {
   const t0 = now();
   if (S && S.root !== root) saveCache();
-  S = { root, name: path.basename(root), files: [], meta: new Map(), text: new Map(), textBytes: 0, textFull: true, textReady: false, gen: (S ? S.gen : 0) + 1 };
+  if (S && S.sidx && S.root !== root) saveSearch();
+  S = { root, name: path.basename(root), files: [], meta: new Map(), sidx: null, builder: null, added: null, later: null, searchReady: false, gen: (S ? S.gen : 0) + 1 };
   const gen = S.gen;
+  S.sidx = loadSearch(root);
+  if (!S.sidx) { S.builder = new SI.Builder(); S.added = new Set(); S.later = new Set(); }
   progress('scan', 0, 0);
   S.files = await walk(root);
   const t1 = now();
@@ -125,13 +151,14 @@ async function open(root) {
     S.snap = cs;
     S.timing = { walk: t1 - t0, cached: true, files: S.files.length, notes: md.length };
     cs.timing = S.timing;
-    verify(gen, md).then(() => fillSearchText(gen));
+    verify(gen, md).then(() => fillSearch(gen));
     return cs;
   }
 
   // stat every note; unchanged notes keep their cached parse
   const stale = [];
   let done = 0;
+  S.opening = true;
   await pool(md, IO, async (p) => {
     try {
       const st = await fs.promises.stat(path.join(root, p));
@@ -148,15 +175,16 @@ async function open(root) {
     if (++done % 1000 === 0) progress('read', done, stale.length);
   });
   const t3 = now();
+  S.opening = false;
   resolveAll();
   const t4 = now();
   S.timing = { walk: t1 - t0, stat: t2 - t1, read: t3 - t2, resolve: t4 - t3, files: S.files.length, notes: md.length, reread: stale.length };
   const snap = snapshot();
   S.timing.snapshot = now() - t4;
   if (stale.length) saveCache(2000);
-  // Notes that came from the cache still need their text for search:
-  // fill it in the background so the window can show the vault right away.
-  fillSearchText(gen);
+  // Without a saved search index, the notes that came from the cache are
+  // read once more in the background to build it.
+  fillSearch(gen);
   return snap;
 }
 
@@ -184,21 +212,38 @@ async function verify(gen, md) {
   }
 }
 
-async function fillSearchText(gen) {
-  const missing = [...S.meta.keys()].filter((p) => !S.text.has(p));
-  let done = 0;
+async function fillSearch(gen) {
   const t0 = now();
+  if (S.sidx) {
+    // an index that has drifted a lot (many edits since it was built) is rebuilt
+    const drift = S.sidx.delta.size + S.sidx.stale.size;
+    if (drift > Math.max(2000, S.meta.size * 0.03)) { S.builder = new SI.Builder(); S.added = new Set(); S.later = new Set(); }
+    else { searchDone(gen, t0); return; }
+  }
+  const missing = [...S.meta.keys()].filter((p) => !S.added.has(p));
+  let done = 0;
   await pool(missing, IO / 2, async (p) => {
-    if (!S || S.gen !== gen || S.textBytes >= SEARCH_BUDGET) return;
-    try { keepText(p, await fs.promises.readFile(path.join(S.root, p), 'utf8')); } catch { /* ignore */ }
+    if (!S || S.gen !== gen || !S.builder || S.added.has(p)) return;
+    try { const text = await fs.promises.readFile(path.join(S.root, p), 'utf8'); if (!S.added.has(p)) { S.added.add(p); S.builder.add(p, text); } } catch { /* ignore */ }
     if (++done % 2000 === 0) progress('search-index', done, missing.length);
   });
+  if (!S || S.gen !== gen || !S.builder) return;
+  const ix = S.builder.finish();
+  const redo = [...S.later];
+  S.builder = null; S.added = null; S.later = null;
+  S.sidx = ix;
+  // notes edited while the index was being built
+  for (const p of redo) { try { ix.update(p, await fs.promises.readFile(path.join(S.root, p), 'utf8')); } catch { ix.update(p, null); } }
+  saveSearch(1000);
+  searchDone(gen, t0);
+}
+function searchDone(gen, t0) {
   if (!S || S.gen !== gen) return;
-  if (missing.length && S.textBytes >= SEARCH_BUDGET) S.textFull = false;
-  S.textReady = true;
+  S.searchReady = true;
   S.timing.searchFill = now() - t0;
-  progress('search-index', missing.length, missing.length);
-  parentPort.postMessage({ type: 'search-ready', full: S.textFull, bytes: S.textBytes, ms: S.timing.searchFill });
+  progress('search-index', 1, 1);
+  const ix = S.sidx;
+  parentPort.postMessage({ type: 'search-ready', full: true, words: ix.words, mb: +(ix.bytes / 2 ** 20).toFixed(1), ms: S.timing.searchFill });
 }
 
 // ---------------- resolution ----------------
@@ -282,7 +327,7 @@ async function update(changed) {
       if (gone.length) {
         const g = new Set(gone);
         S.files = S.files.filter((f) => !g.has(f));
-        gone.forEach((f) => { S.meta.delete(f); const b = S.text.get(f); if (b) { S.textBytes -= b.length; S.text.delete(f); } touched.push(f); });
+        gone.forEach((f) => { S.meta.delete(f); if (S.sidx) S.sidx.update(f, null); else if (S.added) S.added.delete(f); touched.push(f); });
         setChanged = true;
       }
       return;
@@ -313,43 +358,31 @@ async function update(changed) {
 }
 
 // ---------------- search ----------------
-// Lower-cased byte search over every note: Buffer.indexOf is memchr-fast,
-// so scanning a few hundred MB per query stays well under a second.
+// Candidates come from the word index; snippets are read from the files.
 async function search(q, limit) {
   if (!S) return { total: 0, hits: [] };
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return { total: 0, hits: [] };
-  const bt = terms.map((t) => Buffer.from(t, 'utf8'));
+  if (!S.sidx) return { total: 0, hits: [], partial: true, indexed: S.added ? S.added.size : 0, notes: S.meta.size };
   const found = [];
-  for (const [p, b] of S.text) {
-    const lp = p.toLowerCase();
-    let ok = true, first = -1;
-    for (let k = 0; k < bt.length; k++) {
-      const i = b.indexOf(bt[k]);
-      if (i < 0 && !lp.includes(terms[k])) { ok = false; break; }
-      if (k === 0) first = i;
-    }
-    if (!ok) continue;
+  for (const p of S.sidx.query(q)) {
+    if (!S.meta.has(p)) continue; // deleted since
     const st = Core.stem(p).toLowerCase();
-    found.push({ p, score: terms.some((t) => st.includes(t)) ? 0 : 1, first });
+    found.push({ p, score: terms.some((t) => st.includes(t) || SI.fold(st).includes(t)) ? 0 : 1 });
   }
   found.sort((a, b) => a.score - b.score || Core.stem(a.p).localeCompare(Core.stem(b.p)));
   const top = found.slice(0, limit);
-  // snippets come from the original file so they keep their case
+  const ft = SI.fold(terms[0]);
   await pool(top, IO, async (h) => {
-    if (h.first < 0) { h.s = ''; return; }
     try {
       const text = await fs.promises.readFile(path.join(S.root, h.p), 'utf8');
-      const i = text.toLowerCase().indexOf(terms[0]);
+      const low = text.toLowerCase();
+      let i = low.indexOf(terms[0]);
+      if (i < 0) i = SI.fold(low).indexOf(ft); // typed without diacritics
       h.s = i < 0 ? '' : text.slice(Math.max(0, i - 50), i + 110).replace(/\s+/g, ' ');
     } catch { h.s = ''; }
   });
-  return {
-    total: found.length,
-    hits: top.map(({ p, s }) => ({ p, s })),
-    partial: !S.textReady || !S.textFull,
-    indexed: S.text.size, notes: S.meta.size,
-  };
+  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s })), partial: false, indexed: S.meta.size, notes: S.meta.size };
 }
 
 // First line in each source note that mentions the target (for backlinks).
@@ -372,7 +405,8 @@ const handlers = {
   update: ({ changed }) => update(changed),
   search: ({ q, limit }) => search(q, limit || 300),
   snippets: ({ target, sources }) => snippets(target, sources),
-  flush: () => { saveCache(); return true; },
+  flush: () => { saveCache(); saveSearch(); return true; },
+  mem: () => { if (global.gc) global.gc(); const h = v8.getHeapStatistics(); return `${(h.used_heap_size / 2 ** 20).toFixed(0)} MB used`; },
 };
 parentPort.on('message', async (msg) => {
   const { id, cmd, args } = msg;

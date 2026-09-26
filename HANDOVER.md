@@ -12,13 +12,17 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 - 26/09: sửa lag graph trong bản exe — (1) bỏ đọc ngược vị trí từ GPU (`readPixels`) mỗi 120 ms
   khi bố cục chạy; (2) mặc định ẩn link của hub > 1.000 link. 19 → 120 FPS, đo bằng `scripts/drive.js`.
 
+- 1.2.0 (27/09): engine đồ thị **Map** (chạy mọi máy) + chỉ mục tìm kiếm nén `search-index.js`
+  (497 MB text → 50 MB, tìm không dấu, lưu đĩa). Máy yếu giả lập (không GPU, CPU chậm 4×):
+  kéo bản đồ 90–164 FPS (GPU cũ 0,5 FPS); tổng RAM app 1,13 GB; tìm kiếm sẵn sàng 3,4 s sau khi mở.
+
 ## Còn dở
 1. Thư mục này là bản sao; repo gốc (`md-reader`, GitHub Actions build portable) **chưa cập nhật**.
    Đưa các file `indexer.js`, `src/core.js`, `src/graph.js`, `scripts/*` và các sửa đổi khác về
    repo gốc, chạy `npm install` (kéo `@cosmos.gl/graph`), build lại.
 2. Mở lần đầu ~18 s (đọc 728 MB): có thể chia phân tích cho nhiều worker.
 3. "This note" với note có hàng chục nghìn backlink bị giới hạn 3.000 nút.
-4. Chưa tìm tiếng Việt không dấu.
+4. ~~Chưa tìm tiếng Việt không dấu~~ — xong ở 1.2.0. Tìm theo từ/đầu từ, không còn tìm chuỗi giữa từ.
 5. Chưa đo trên máy yếu / card onboard (máy công ty) — nếu vẫn lag, chọn "hide above 200".
 
 ## Lưu ý

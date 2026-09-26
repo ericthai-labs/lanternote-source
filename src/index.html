@@ -63,6 +63,7 @@
   <section class="graph-view" id="graphView" hidden>
     <div class="graph-bar">
       <span class="seg"><button data-gmode="global" class="on">All notes</button><button data-gmode="local">This note</button></span>
+      <label class="muted small" title="Map: laid out once and cached, drawn without a graphics card — fast on any PC. Live: animated layout on the GPU, needs a real graphics card.">Engine <select id="graphEngine"><option value="map" selected>Map (any PC)</option><option value="gpu">Live (GPU)</option></select></label>
       <label class="muted small">Depth <select id="graphDepth" disabled><option>1</option><option>2</option><option>3</option></select></label>
       <label class="muted small"><input type="checkbox" id="graphOrphans" checked> Unlinked notes</label>
       <label class="muted small" title="Links of notes that have more links than this are not drawn in 'All notes'. Hubs with tens of thousands of links make the layout crawl.">Hub links <select id="graphHubs"><option value="200">hide above 200</option><option value="1000" selected>hide above 1,000</option><option value="5000">hide above 5,000</option><option value="0">show all (slow)</option></select></label>
@@ -95,6 +96,8 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="graph.js"></script>
+<script src="atlas.js"></script>
+<script src="graph-view.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

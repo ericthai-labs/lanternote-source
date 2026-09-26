@@ -30,7 +30,14 @@ Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình
 callout `> [!warning]`, `> [!tip]-` (gập được); `==highlight==`; `%%comment%%` (ẩn);
 task list; bảng; sơ đồ ` ```mermaid `. Backlinks, outgoing links, outline ở cột phải.
 
-**Graph view** (nút ⚹): "All notes" vẽ toàn bộ vault — màu theo thư mục cấp 1, cỡ theo số link;
+**Graph view** (nút ⚹), hai engine (ô *Engine*):
+- **Map (any PC)** — mặc định. Bố cục tính một lần ở nền (Pivot MDS + làm mượt theo hàng xóm,
+  `layout-worker.js`), lưu cache; vẽ bằng Canvas 2D theo mức chi tiết như bản đồ số: xa thì một ảnh
+  mật độ + tên thư mục, gần thì từng ghi chú/link trong khung nhìn. Không cần card đồ hoạ, đứng yên
+  không tốn CPU. Kéo/zoom chỉ dịch ảnh chụp khung trước, dừng tay mới vẽ lại nét.
+- **Live (GPU)** — cosmos.gl, bố cục chuyển động; cần card đồ hoạ thật.
+
+ "All notes" vẽ toàn bộ vault — màu theo thư mục cấp 1, cỡ theo số link;
 "This note" vẽ các ghi chú quanh ghi chú đang mở (độ sâu 1–3, tối đa 3.000 nút). Bấm một nút để
 mở ghi chú; ô "Highlight notes by name" tô sáng + zoom tới các ghi chú khớp; bấm tên thư mục ở
 chú giải để tô sáng cả thư mục. Tìm/zoom sẽ tạm dừng bố cục (bấm Resume để chạy tiếp).
@@ -47,7 +54,7 @@ Chưa có: công thức toán (LaTeX), Dataview, canvas, sửa file.
 |---|---|
 | Mở lần đầu (chưa có cache) | ~17–19 s |
 | Mở lại (có cache) | ~1–2 s, kiểm tra thay đổi chạy nền |
-| Tìm toàn văn | ~0,2 s |
+| Tìm toàn văn | 20–130 ms (chỉ mục từ 50 MB, có tìm không dấu) |
 | Mở nhanh (Ctrl+O) | ~25 ms |
 | Dựng đồ thị toàn bộ | ~0,15 s (bố cục tiếp tục trên GPU) |
 | Đồ thị khi bố cục đang chạy | ~120 FPS (RTX 5070 Ti, hub links ẩn); ~19 FPS nếu hiện tất cả |

@@ -1,7 +1,7 @@
 {
   "name": "mqa-notes",
   "productName": "MQA Notes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Obsidian-style Markdown reader for a folder of notes",
   "main": "main.js",
   "author": "Eric Thai",
@@ -31,6 +31,8 @@
       "main.js",
       "preload.js",
       "indexer.js",
+      "layout-worker.js",
+      "search-index.js",
       "src/**",
       "package.json"
     ],

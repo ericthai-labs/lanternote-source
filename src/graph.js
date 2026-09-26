@@ -1,4 +1,5 @@
-// MQA Notes — graph view.
+// MQA Notes — "Live (GPU)" graph engine. The default engine is the map
+// (atlas.js); this one runs a live force layout and needs a real GPU.
 // Drawn with cosmos.gl: the force layout and the drawing both run on the GPU
 // (WebGL 2 shaders), which is what lets a 200,000-note / 2,500,000-link vault
 // stay interactive — CPU layouts (d3-force, ForceAtlas2) top out around
@@ -10,7 +11,7 @@
 // Reads the window's index (V, from app.js) and never touches the disk.
 'use strict';
 
-const Graph = (() => {
+const GpuGraph = (() => {
   const g = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PALETTE = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#86bcb6', '#d37295'];
@@ -381,22 +382,29 @@ const Graph = (() => {
     if (graph) graph.pause();
   }
 
-  function wire() {
-    document.querySelectorAll('[data-gmode]').forEach((b) => { b.onclick = () => show(b.dataset.gmode, current); });
-    g('graphDepth').onchange = () => { state.depth = +g('graphDepth').value; show('local', current); };
-    g('graphHubs').onchange = () => { state.hubCap = +g('graphHubs').value; stale = true; if (state.mode === 'global') show('global', current); };
-    g('graphOrphans').onchange = () => { state.orphans = g('graphOrphans').checked; stale = true; if (state.mode === 'global') show('global', current); };
-    g('graphRun').onclick = () => { if (!graph) return; if (running) hold(); else { if (ended) graph.start(0.3); else graph.unpause(); running = true; ended = false; syncButtons(); } };
-    g('graphFit').onclick = () => { if (graph) graph.fitView(500); };
-    let fT; g('graphFind').oninput = () => { clearTimeout(fT); fT = setTimeout(() => find(g('graphFind').value), 200); };
-    g('graphLegend').onclick = (e) => { const s = e.target.closest('[data-folder]'); if (s) highlightFolder(s.dataset.folder); };
-    new ResizeObserver(() => drawLabels()).observe(g('graphCanvas'));
+  let observed = false;
+  function destroy() {
+    building = null;
+    if (graph) { try { graph.destroy(); } catch { /* gone */ } }
+    graph = null; data = null; stale = true; running = false;
+    g('graphCanvas').innerHTML = '';
+    const cv = g('graphLabels'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
   }
 
   return {
     get mode() { return state.mode; },
     _g: () => graph, _d: () => data, // for the test driver
-    show, hide, wire,
-    invalidate() { stale = true; if (view === 'graph') show(state.mode, current); },
+    hide, destroy, find, highlightFolder,
+    // o: { depth, orphans, hubCap } from the toolbar
+    show(mode, focusPath, o = {}) {
+      if (!observed) { observed = true; new ResizeObserver(() => drawLabels()).observe(g('graphCanvas')); }
+      if (o.hubCap !== undefined && o.hubCap !== state.hubCap) stale = true;
+      if (o.orphans !== undefined && o.orphans !== state.orphans) stale = true;
+      Object.assign(state, { depth: o.depth ?? state.depth, orphans: o.orphans ?? state.orphans, hubCap: o.hubCap ?? state.hubCap });
+      return show(mode, focusPath);
+    },
+    fit() { if (graph) graph.fitView(500); },
+    toggleRun() { if (!graph) return; if (running) hold(); else { if (ended) graph.start(0.3); else graph.unpause(); running = true; ended = false; syncButtons(); } },
+    invalidate() { stale = true; },
   };
 })();

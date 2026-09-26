@@ -671,7 +671,7 @@ function toggleSide(side) {
 }
 function showLeft() { const L = g('layout'); if (narrow()) L.classList.add('show-left'); else L.classList.remove('no-left'); }
 const isDark = () => document.documentElement.dataset.theme === 'dark';
-function setTheme(t) { document.documentElement.dataset.theme = t; window.api.setSetting('theme', t); }
+function setTheme(t) { document.documentElement.dataset.theme = t; window.api.setSetting('theme', t); Graph.themeChanged(); }
 function updateNav() { g('btnBack').disabled = hIdx <= 0; g('btnFwd').disabled = hIdx >= hist.length - 1; }
 function go(step) {
   const i = hIdx + step;
@@ -742,6 +742,11 @@ window.api.onIndexEvent((m) => {
   if (m.type === 'progress') {
     const label = PHASES[m.phase] || m.phase;
     const txt = m.total ? `${label} ${m.done.toLocaleString()} / ${m.total.toLocaleString()}` : label + '…';
+    if (m.phase.startsWith('layout-')) {
+      const steps = { 'layout-pivots': 'distances', 'layout-smooth': 'smoothing', 'layout-spread': 'spacing', 'layout-components': 'islands' };
+      if (view === 'graph') g('graphInfo').textContent = `Laying out the map — ${steps[m.phase] || m.phase} ${m.done}/${m.total}`;
+      return;
+    }
     if (m.phase === 'search-index') { if (m.done < m.total) setStatus(txt); else setStatus(`${V.notes.length.toLocaleString()} notes · ${(V.edges.length / 2).toLocaleString()} links`); }
     else { setStatus(txt); if (!V.name) g('loading').textContent = txt; }
   } else if (m.type === 'changed') {
