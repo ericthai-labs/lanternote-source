@@ -1,0 +1,14 @@
+# Kịch bản kiểm thử (chạy bằng scripts/drive.js)
+
+Mỗi kịch bản điều khiển app qua DevTools và in `PASS` / `FAIL` từng bước.
+Luôn chạy trên **vault tạm**, không chạy trên thư mục ghi chú thật (các kịch bản ghi, đổi tên, xoá file).
+
+| Kịch bản | Vault cần có | Lệnh |
+|---|---|---|
+| `editing.js` (18 bước) | `Home.md` (link [[A]], [[Missing]], [md](sub/B.md), 2 task), `A.md`, `sub/B.md` (link [[A\|alias]], ![[A#A]]) | `TV=<vault> node scripts/drive.js <vault> tests/editing.js` |
+| `settings.js` (7 bước) | như trên + `Archive/Old.md` | `TV=<vault> node scripts/drive.js <vault> tests/settings.js` |
+| `guide-about.js` (6 bước) | có `Home.md` | `node scripts/drive.js <vault> tests/guide-about.js` |
+| `undo-migration.js` | `Home.md`; cần thư mục `%TEMP%\MQA Notes\settings.json` giả lập bản cũ | `FRESH_PROFILE=1 node scripts/drive.js <vault> tests/undo-migration.js` |
+| `map-weak-pc.js` | thư viện lớn (ví dụ Thu-vien-ATA — chỉ đọc, không ghi) | `WEAK=1 node scripts/drive.js <thư mục> tests/map-weak-pc.js` |
+
+Thêm `APP_EXE="dist-x.y.z/win-unpacked/Lumen Notes.exe"` để thử bản đã đóng gói.
