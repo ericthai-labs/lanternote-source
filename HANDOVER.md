@@ -46,8 +46,7 @@ Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
    tìm được chuỗi nằm giữa từ; mở lần đầu thư viện ATA ~14 s + dựng chỉ mục tìm kiếm ~30 s ở nền.
 
 Kiểm thử: `node scripts/drive.js "<vault>" <kịch-bản>` (APP_EXE=… để thử bản exe, WEAK=1 giả lập máy
-yếu, FRESH_PROFILE=1 hồ sơ trắng). Bộ kịch bản đã dùng nằm trong phiên làm việc (soạn thảo 18 bước,
-cài đặt 7 bước, hướng dẫn/About 6 bước) — viết lại vào `tests/` nếu cần chạy định kỳ.
+yếu, FRESH_PROFILE=1 hồ sơ trắng). Bộ kịch bản: `tests/` (xem `tests/README.md`).
 
 ## Lưu ý
 - cosmos.gl: phải `pause()` bố cục trước khi fit/zoom, nếu không camera trượt khỏi các nút đang di chuyển.
