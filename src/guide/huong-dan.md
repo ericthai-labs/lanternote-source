@@ -16,7 +16,7 @@ Màn hình gồm ba cột:
 | Cột | Nội dung |
 |---|---|
 | Trái | **Files** (cây thư mục), **Search** (tìm kiếm), **Tags** |
-| Giữa | Ghi chú đang mở (đọc hoặc sửa), hoặc đồ thị |
+| Giữa | Ghi chú đang mở (đọc hoặc sửa), đồ thị, hoặc Command Center |
 | Phải | **Outline** (mục lục của ghi chú), **Backlinks** (ghi chú nào trỏ tới đây), **Outgoing links** |
 
 Ẩn/hiện cột trái: **Ctrl+\\** · cột phải: **Ctrl+Shift+\\**. Đổi sáng/tối: **Ctrl+Shift+D** hoặc nút ◐.
@@ -137,11 +137,53 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
   - **Live (GPU)** — bố cục chuyển động liên tục; cần card đồ hoạ tốt, với thư mục lớn có thể chậm.
 - Lần đầu mở đồ thị của một thư mục lớn, ứng dụng cần vài giây để sắp xếp ("Laying out the map…"); những lần sau mở ngay.
 
-## 10. Command palette
+## 10. Command Center
+
+Trang tổng quan của cả thư mục: bấm nút **⌂** trên thanh công cụ hoặc **Ctrl+Shift+H** (bấm lại để quay về ghi chú). Trang không tự mở khi khởi động.
+
+Chưa làm gì thì trang hiện **bố cục có sẵn**: số ghi chú, liên kết, tag, số ghi chú sửa hôm nay / 7 ngày; các thư mục cấp 1 (bấm để mở thư mục đó ở cột trái); ghi chú sửa gần đây; tag dùng nhiều; và các ghi chú có trường `due` trong 14 ngày tới.
+
+**Tự thiết kế trang**: bấm **Layout** ở thanh dưới. Ứng dụng tạo ghi chú `Command Center.md` ở gốc thư mục (đổi tên/đường dẫn trong **Settings → Command Center**) và mở ra để sửa. Đó là một ghi chú Markdown bình thường, mở bằng Obsidian cũng đọc được:
+
+- `# Left`, `# Center`, `# Right` (hoặc `# Trái`, `# Giữa`, `# Phải`) chọn cột. Không có các tiêu đề này thì thẻ xếp thành lưới.
+- Tiêu đề `#` đầu tiên không phải tên cột là **tên trang** (ví dụ `# Command Center`).
+- Mỗi `## Tiêu đề` là **một thẻ**. Trong thẻ viết gì cũng được: danh sách, `[[liên kết]]`, callout, và **truy vấn Dataview** (xem mục 7). Thẻ chỉ có một truy vấn sẽ hiện số dòng kết quả cạnh tiêu đề.
+- Các khối ```` ```lumen ```` cho những thứ Dataview không làm được:
+
+| Khối | Hiện gì |
+|---|---|
+| `stats` | Số ghi chú, liên kết, tag, sửa hôm nay, sửa trong 7 ngày |
+| `recent 10` | 10 ghi chú sửa gần nhất; `recent 10 03-Du-An` chỉ trong một thư mục |
+| `folders` | Các thư mục cấp 1 kèm số ghi chú; `folders 00-Inbox, 03-Du-An/build app` chỉ những thư mục ghi ra |
+| `tags 12` | 12 tag dùng nhiều nhất |
+
+Ví dụ một thẻ "Deadline gấp" theo trường `han_chot`:
+
+~~~markdown
+# Right
+
+## Deadline gấp
+```dataview
+TABLE WITHOUT ID file.link AS "Dự án", han_chot AS "Hạn"
+WHERE han_chot AND han_chot >= date(today) AND han_chot <= date(today) + dur(30 days)
+SORT han_chot ASC
+```
+~~~
+
+Trang tự cập nhật khi ghi chú thay đổi (kể cả sửa bằng Obsidian hay đồng bộ OneDrive). Ô đánh dấu `- [ ]` trên trang chỉ để xem; muốn tick thì mở ghi chú.
+
+**Nền** (**Settings → Command Center → Background**): vẽ không cần card đồ hoạ.
+
+- **Automatic** (mặc định): sao chuyển động nhẹ; tự đổi sang ảnh tĩnh nếu máy vẽ chậm hoặc Windows đang tắt hiệu ứng động (*Settings → Accessibility → Visual effects → Animation effects*).
+- **Moving stars**: luôn chuyển động (chỉ khi trang đang hiện).
+- **Still picture**: vẽ một lần, nhẹ nhất.
+- **Plain**: nền trơn theo giao diện sáng/tối.
+
+## 11. Command palette
 
 **Ctrl+P** mở danh sách mọi lệnh. Gõ vài chữ để lọc (ví dụ `dark`, `daily`, `rename`), ↑↓ rồi Enter để chạy.
 
-## 11. Cài đặt
+## 12. Cài đặt
 
 **Ctrl+,** hoặc nút ⚙. Mọi thay đổi có hiệu lực ngay.
 
@@ -151,13 +193,14 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Editor | Ghi chú mở ở chế độ nào, thời gian chờ tự lưu, kiểm tra chính tả, tô dòng đang sửa |
 | Files & links | Nơi đặt ghi chú mới và ảnh dán vào, cập nhật liên kết khi đổi tên, hỏi trước khi xoá, **thư mục bỏ qua** |
 | Daily notes | Thư mục, cách đặt tên (`YYYY-MM-DD`, `ddd`…), nội dung mẫu (`{{date}}`, `{{time}}`) |
+| Command Center | Ghi chú dùng làm bố cục, kiểu nền |
 | Graph | Engine mặc định, ngưỡng hub links |
 | File recovery | Chu kỳ giữ bản sao, số ngày giữ (0 phút = tắt) |
 | Advanced | Mở thư mục chứa cài đặt, đặt lại mọi cài đặt |
 
 **Thư mục bỏ qua** (ví dụ `Archive, 99-Templates`): không đọc, không tìm, không vẽ. Có hiệu lực sau khi nạp lại thư mục (**Ctrl+R**).
 
-## 12. Toàn bộ phím tắt
+## 13. Toàn bộ phím tắt
 
 | Phím | Việc |
 |---|---|
@@ -169,6 +212,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Alt+E | Chèn mẫu ghi chú |
 | Ctrl+P | Command palette |
 | Ctrl+, | Cài đặt |
+| Ctrl+Shift+H | Command Center |
 | Ctrl+G / Ctrl+Shift+G | Đồ thị toàn bộ / quanh ghi chú |
 | Alt+← / Alt+→ | Lùi / tiến |
 | Ctrl+\\ / Ctrl+Shift+\\ | Ẩn/hiện cột trái / cột phải |
@@ -178,7 +222,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Esc | Đóng cửa sổ nổi / trình xem ảnh |
 | ← / → (trong trình xem ảnh) | Ảnh trước / sau |
 
-## 13. Câu hỏi thường gặp
+## 14. Câu hỏi thường gặp
 
 **Dữ liệu có bị gửi lên mạng không?**
 Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.

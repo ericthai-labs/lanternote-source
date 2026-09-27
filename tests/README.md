@@ -13,6 +13,7 @@ Luôn chạy trên **vault tạm**, không chạy trên thư mục ghi chú th�
 | `changelog.js` (4 bước) | có `Home.md` | `node scripts/drive.js <vault> tests/changelog.js` |
 | `canvas.js` (17 bước) | tạo bằng `node tests/make-canvas-vault.js <thư mục trống>` | `TV=<vault> node scripts/drive.js <vault> tests/canvas.js` |
 | `dataview.js` (15 bước) | tạo bằng `node tests/make-dv-vault.js <thư mục trống>` | `TV=<vault> node scripts/drive.js <vault> tests/dataview.js` |
+| `command-center.js` (28 bước) | tạo bằng `node tests/make-cc-vault.js <thư mục trống>` | `TV=<vault> node scripts/drive.js <vault> tests/command-center.js` |
 | `indexer-recovery.js` (4 bước) | vault của `make-dv-vault.js` | `LUMEN_TEST=1 TV=<vault> node scripts/drive.js <vault> tests/indexer-recovery.js` |
 | `map-weak-pc.js` | thư viện lớn (ví dụ Thu-vien-ATA — chỉ đọc, không ghi) | `WEAK=1 node scripts/drive.js <thư mục> tests/map-weak-pc.js` |
 

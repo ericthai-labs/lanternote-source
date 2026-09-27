@@ -441,6 +441,7 @@ const Ed = (() => {
     ['Open settings', 'Ctrl+,', () => Prefs.open()],
     ['User guide (Hướng dẫn sử dụng)', 'F1', () => openGuide()],
     ["What's new (Nhật ký thay đổi)", '', () => openDoc('changelog')],
+    ['Command Center', 'Ctrl+Shift+H', () => toggleCC()],
     ['Quick open', 'Ctrl+O', () => openSwitcher()],
     ['Search in all notes', 'Ctrl+Shift+F', () => { setTab('search'); showLeft(); }],
     ['Graph of all notes', 'Ctrl+G', () => toggleGraph('global')],

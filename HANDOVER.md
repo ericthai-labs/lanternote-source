@@ -56,16 +56,19 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
-Bản mới nhất: **1.10.1**, exe ở `dist-1.10.1\win-unpacked\Lumen Notes.exe`
-(1.10.1 sửa lỗi hết bộ nhớ khi nâng cấp từ 1.9.0 — "Dataview: Cannot read properties of null (reading 'files')";
-tái hiện được bằng cách chạy exe 1.9.0 rồi 1.10.0 trên cùng hồ sơ; log lỗi luồng nền ở `userData/lumen.log`).
-(các thư mục `dist*` cũ hơn là bản trước; `dist\win-unpacked` từng bị khoá vì app đang chạy).
+Bản mới nhất: **1.11.0**, exe ở `dist-1.11.0\win-unpacked\Lumen Notes.exe` (portable: `dist-1.11.0\Lumen-Notes-1.11.0-portable.exe`).
+1.11.0 thêm **Command Center** (`src/command.js`): trang tổng quan dựng từ một note thường (`Command Center.md`,
+`# Left/# Center/# Right` = cột, `## …` = thẻ, khối ```` ```lumen ```` stats/recent/folders/tags); nền sao vẽ bằng Canvas 2D,
+4 lựa chọn Automatic/Moving/Still/Plain. Eric chốt 27/09: **không** cần % tiến độ dự án, **không** tự mở khi khởi động,
+nền để tuỳ chọn cho máy nào cũng chạy được. Automatic tự về ảnh tĩnh khi Windows tắt hiệu ứng động (máy nhà đang tắt).
+Kiểm thử: `tests/command-center.js` 28/28 (nguồn, WEAK=1, exe, nâng cấp từ 1.10.1); thư viện ATA 202.828 note: vẽ trang 40 ms.
 
 Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
 1. ~~Canvas~~ — xong ở 1.9.0. Chưa có: dán ảnh/kéo file vào canvas, căn chỉnh/lưới hút, xuất PNG,
    canvas trong đồ thị/backlinks.
 2. ~~Plugin bước 1 (Dataview + mẫu)~~ — xong ở 1.10.0. Bước 2 khi cần: Calendar, Kanban (đọc định dạng
-   file của plugin Kanban), TASK query. Bước 3: cơ chế plugin riêng có hỏi quyền. Plugin AI để sau
+   file của plugin Kanban), TASK query. Command Center (1.11.0) sẽ có thêm thẻ khi có TASK (việc hôm nay,
+   tiêu điểm tuần) và Calendar (lịch tháng) — dự kiến 1.12.0 / 1.13.0. Bước 3: cơ chế plugin riêng có hỏi quyền. Plugin AI để sau
    (cần xem chính sách an ninh thông tin công ty).
 3. Live preview (ẩn cú pháp khi con trỏ không ở dòng đó), nhiều tab / chia khung, templates.
 4. Đưa code về repo gốc `md-reader` + GitHub Actions (hiện: bản chính trong vault, chưa có remote GitHub).

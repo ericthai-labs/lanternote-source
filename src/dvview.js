@@ -26,6 +26,7 @@ const DvView = (() => {
     if (r.loading) { box.innerHTML = `<div class="muted small">${esc(r.error)}</div>`; setTimeout(() => { if (box.isConnected) run(box); }, 2000); return; }
     box.innerHTML = r.error ? `<div class="dv-error">Dataview: ${esc(r.error)}</div>` : render(r, box.dataset.origin || null);
     box.querySelectorAll('[data-vault-src]').forEach((el) => { el.src = vaultUrl(el.getAttribute('data-vault-src')); });
+    box.dispatchEvent(new CustomEvent('dv-done', { bubbles: true, detail: { total: r.error ? null : r.total } }));
   }
   // re-run the queries on screen (after files changed)
   let timer = 0;

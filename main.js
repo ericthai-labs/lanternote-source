@@ -400,6 +400,7 @@ function buildMenu() {
       isMac ? { role: 'close' } : { role: 'quit' },
     ] },
     { label: 'Go', submenu: [
+      { label: 'Command Center', accelerator: 'CmdOrCtrl+Shift+H', click: send('command-center') },
       { label: 'Quick open…', accelerator: 'CmdOrCtrl+O', click: send('switcher') },
       { label: 'Search in all notes', accelerator: 'CmdOrCtrl+Shift+F', click: send('search') },
       { label: 'Graph of all notes', accelerator: 'CmdOrCtrl+G', click: send('graph') },

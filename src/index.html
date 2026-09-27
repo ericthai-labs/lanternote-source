@@ -18,6 +18,7 @@
   <button class="icon" id="btnFwd" title="Forward (Alt+→)">›</button>
   <button class="switch" id="btnSwitch" title="Quick open (Ctrl+O)"><span>Quick open…</span><kbd>Ctrl O</kbd></button>
   <span class="grow"></span>
+  <button class="icon" id="btnHome" title="Command Center (Ctrl+Shift+H)">⌂</button>
   <button class="icon" id="btnEdit" title="Reading / editing (Ctrl+E)">✎</button>
   <button class="icon" id="btnGraph" title="Graph view (Ctrl+G · Ctrl+Shift+G for local)">⚹</button>
   <button class="icon" id="btnReload" title="Reload folder (Ctrl+R)">⟳</button>
@@ -125,6 +126,27 @@
     <div id="graphLegend" class="graph-legend"></div>
   </section>
 
+  <section class="cc-view" id="ccView" hidden>
+    <canvas id="ccSky" class="cc-sky" hidden></canvas>
+    <div class="cc-scroll">
+      <header class="cc-head">
+        <h1 id="ccTitle" class="cc-title">Command Center</h1>
+        <div id="ccDate" class="cc-date"></div>
+        <div id="ccSource" class="cc-source"></div>
+      </header>
+      <div id="ccBody"></div>
+      <nav class="cc-dock">
+        <button data-cc-act="open" title="Quick open (Ctrl+O)"><span>⌕</span>Open</button>
+        <button data-cc-act="search" title="Search in all notes (Ctrl+Shift+F)"><span>☰</span>Search</button>
+        <button data-cc-act="graph" title="Graph of all notes (Ctrl+G)"><span>⚹</span>Graph</button>
+        <button data-cc-act="note" title="New note (Ctrl+N)"><span>＋</span>New note</button>
+        <button data-cc-act="daily" title="Today's daily note"><span>◷</span>Today</button>
+        <button data-cc-act="edit" title="Edit the note this page is built from"><span>✎</span>Layout</button>
+        <button data-cc-act="settings" title="Background and layout note"><span>⚙</span>Settings</button>
+      </nav>
+    </div>
+  </section>
+
   <aside class="right" id="right">
     <details open><summary>Outline</summary><div id="outline" class="outline"></div></details>
     <details open><summary>Backlinks <span id="blCount" class="count"></span></summary><div id="backlinks"></div></details>
@@ -189,6 +211,7 @@
 <script src="dataview.js"></script>
 <script src="dvview.js"></script>
 <script src="edit.js"></script>
+<script src="command.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

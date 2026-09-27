@@ -2,6 +2,16 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.11.0
+
+### Added
+- **Command Center** (⌂ button, Ctrl+Shift+H, command palette): a dashboard page for the whole vault. The built-in layout shows note / link / tag counts, notes edited today and this week, the top-level folders with their note counts, recently edited notes, the most used tags and notes due in the next 14 days. It does not open by itself at start-up.
+- The page can be designed in an ordinary note (`Command Center.md` by default; **Layout** on the page creates it from a template): `# Left` / `# Center` / `# Right` choose the column, every `## Heading` is a card, and a card holds any Markdown — Dataview queries, links, lists, callouts — plus ```` ```lumen ```` blocks: `stats`, `recent N [folder]`, `folders [list]`, `tags N`. It updates when notes change on disk.
+- Starry background drawn without a graphics card, with a choice in Settings → Command Center: *Automatic* (moving, or a still picture when drawing is slow or Windows animations are off), *Moving stars*, *Still picture*, *Plain*. The animation runs only while the page is on screen.
+
+### Fixed
+- When the open note was changed on disk while the graph was shown, the app jumped back to the note; it now stays and shows the new text when you return.
+
 ## 1.10.1
 
 ### Fixed

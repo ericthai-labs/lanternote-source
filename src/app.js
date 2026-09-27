@@ -677,6 +677,7 @@ function afterIndex() {
   if (g('searchInput').value) runSearch();
   setStatus(`${V.notes.length.toLocaleString()} notes · ${(V.edges.length / 2).toLocaleString()} links`);
   Graph.invalidate();
+  CC.refresh();
 }
 function loadVault(data, keepNote) {
   if (!data) return;
@@ -707,10 +708,12 @@ function applyChange({ snapshot, changed }) {
   const keep = current;
   buildIndex(snapshot);
   afterIndex();
+  CC.refresh(changed);
   if (!keep) return;
   if (!isNote(keep) && !(CANVAS_EXT.test(keep) && V.idx.has(keep))) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
   if (Ed.active() && changed.includes(Ed.path)) { Ed.externalChange(); renderSide(); return; }
   if (CanvasView.active()) { if (changed.includes(CanvasView.path)) CanvasView.externalChange(); return; }
+  if (changed.includes(keep) && view !== 'note') { staleNote = true; return; } // redrawn when the note area comes back
   if (changed.includes(keep)) {
     const y = g('main').scrollTop;
     current = null;
@@ -728,19 +731,29 @@ async function reloadVault(quiet) {
 }
 
 // ---------------- chrome ----------------
-let view = 'note';           // 'note' or 'graph' in the main area
+let view = 'note';           // 'note', 'graph' or 'cc' (Command Center) in the main area
+let staleNote = false;       // the open note changed on disk while another view was shown
 function showView(v) {
   if (v === view) return;
   view = v;
+  if (v === 'note' && staleNote) { staleNote = false; if (isNote(current)) { const p = current; current = null; openNote(p, '', { push: false }); } }
   g('graphView').hidden = v !== 'graph';
-  g('main').hidden = v === 'graph';
+  g('ccView').hidden = v !== 'cc';
+  g('main').hidden = v !== 'note';
   g('btnGraph').classList.toggle('on', v === 'graph');
+  g('btnHome').classList.toggle('on', v === 'cc');
+  if (v === 'cc') CC.show(); else CC.hide();
   if (v === 'graph') Graph.show(Graph.mode, current); else Graph.hide();
+}
+function toggleCC() {
+  if (view === 'cc') { showView('note'); return; }
+  if (!V.name) return;
+  showView('cc');
 }
 function toggleGraph(mode) {
   if (view === 'graph' && (!mode || mode === Graph.mode)) { showView('note'); return; }
   if (!V.name) return;
-  if (mode && mode !== Graph.mode) { if (view !== 'graph') { view = 'graph'; g('graphView').hidden = false; g('main').hidden = true; g('btnGraph').classList.add('on'); } Graph.show(mode, current); return; }
+  if (mode && mode !== Graph.mode) { if (view !== 'graph') { view = 'graph'; g('graphView').hidden = false; g('main').hidden = true; g('ccView').hidden = true; CC.hide(); g('btnHome').classList.remove('on'); g('btnGraph').classList.add('on'); } Graph.show(mode, current); return; }
   showView('graph');
 }
 function setStatus(msg) { g('status').textContent = msg; }
@@ -803,6 +816,7 @@ g('btnBack').onclick = () => go(-1);
 g('btnFwd').onclick = () => go(1);
 g('btnSwitch').onclick = openSwitcher;
 g('btnGraph').onclick = () => toggleGraph();
+g('btnHome').onclick = () => toggleCC();
 g('btnSettings').onclick = () => Prefs.open();
 g('aboutLink').onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.about(); };
 g('guideLink').onclick = (e) => { e.preventDefault(); e.stopPropagation(); openGuide(); };
@@ -831,7 +845,7 @@ window.api.onMenu((cmd) => {
     'toggle-left': () => toggleSide('left'), 'toggle-right': () => toggleSide('right'),
     theme: () => setTheme(isDark() ? 'light' : 'dark'),
     'pending-open': async () => loadVault(await window.api.lastVault()),
-    graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
+    'command-center': () => toggleCC(), graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
     guide: openGuide, changelog: () => openDoc('changelog'),
     'insert-template': () => Templates.insert(), 'new-from-template': () => Templates.newFromTemplate(),
     'new-note': () => Ed.newNote(), 'new-canvas': () => CanvasView.create(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),

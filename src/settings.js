@@ -45,6 +45,10 @@ const Prefs = (() => {
       { key: 'dvDateFormat', label: 'Dates in query results', type: 'text', def: 'MMMM dd, yyyy', help: 'Same tokens as Dataview: yyyy MM dd HH mm. "MMMM dd, yyyy" is the Obsidian default; "dd/MM/yyyy" shows 01/10/2026.' },
       { key: 'dvDateTimeFormat', label: 'Date and time in query results', type: 'text', def: 'h:mm a - MMMM dd, yyyy' },
     ]],
+    ['Command Center', [
+      { key: 'ccNote', label: 'Built from the note', type: 'text', def: 'Command Center.md', help: 'Path of the note, from the vault root. If it does not exist a built-in layout is shown; "Layout" on the page creates it.' },
+      { key: 'ccBackground', label: 'Background', type: 'select', def: 'auto', options: [['auto', 'Automatic — moving stars, a still picture on slow PCs'], ['moving', 'Moving stars'], ['still', 'Still picture (lightest)'], ['plain', 'Plain, follows the theme']], help: 'Drawn without a graphics card. Automatic uses the still picture when drawing is slow or Windows has animations turned off.' },
+    ]],
     ['Graph', [
       { key: 'graphEngine', label: 'Engine', type: 'select', def: 'map', options: [['map', 'Map — any PC'], ['gpu', 'Live — needs a graphics card']] },
       { key: 'hubCap', label: 'Hub links (whole vault)', type: 'select', def: '1000', options: [['200', 'Hide above 200'], ['1000', 'Hide above 1,000'], ['5000', 'Hide above 5,000'], ['0', 'Show all (slow)']] },
@@ -88,6 +92,7 @@ const Prefs = (() => {
     if (changed === 'spellcheck' && typeof Ed !== 'undefined') Ed.settingsChanged();
     if ((changed === 'dvDateFormat' || changed === 'dvDateTimeFormat') && typeof DvView !== 'undefined') DvView.refresh();
     if (changed === 'showImages' && typeof renderTree === 'function') { T = null; renderTree(); }
+    if ((changed === 'ccNote' || changed === 'ccBackground') && typeof CC !== 'undefined') CC.settingsChanged(changed);
     if ((changed === 'graphEngine' || changed === 'hubCap') && typeof Graph !== 'undefined') Graph.settingsChanged();
   }
   function applyTheme() {
