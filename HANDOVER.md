@@ -61,7 +61,7 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
 ### ✅ VIỆC BẮT BUỘC MỖI LẦN RA BẢN MỚI (theo thứ tự)
 1. `CHANGELOG.md` mục `## x.y.z` (tiếng Anh, không ngày) + `package.json` version; hướng dẫn F1 `src/guide/huong-dan.md` (tiếng Việt).
 2. Chạy mọi kịch bản trong `tests/` (bảng ở `tests/README.md`), cả **đường nâng cấp** (exe bản cũ rồi bản mới cùng hồ sơ).
-3. `grep -rni obsidian` (trừ node_modules/dist) và trong `app.asar` phải ra 0 — không nêu tên sản phẩm khác.
+3. `grep -rniE "obs[i]dian"` (trừ node_modules/dist) và trong `app.asar` phải ra 0 — không nêu tên sản phẩm khác.
 4. Build: `npm run dist:win -- -c.directories.output=dist-x.y.z`; thử lại bằng `APP_EXE=…`.
 5. **Hướng dẫn có hình + quảng cáo (tiếng Anh)** — Eric yêu cầu tự làm, không cần nhắc: sửa `docs/guide/User-Guide.md`
    (Highlights, "Why Lumen Notes", mục tính năng mới), thêm ảnh vào `scripts/shots.js`, quảng cáo vào `scripts/render-ads.js`, rồi
