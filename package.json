@@ -18,7 +18,8 @@
     "predist:win": "node scripts/check-changelog.js",
     "predist:mac": "node scripts/check-changelog.js",
     "predist:linux": "node scripts/check-changelog.js",
-    "check-changelog": "node scripts/check-changelog.js"
+    "check-changelog": "node scripts/check-changelog.js",
+    "media": "node scripts/make-media.js"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.3",

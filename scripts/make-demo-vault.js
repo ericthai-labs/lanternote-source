@@ -21,6 +21,8 @@ const WORDS = 'the a of and to in is that for on with as by this from at an be a
   .concat('light river pattern garden signal method river season structure network theory habit memory circle energy story system surface weather balance rhythm window measure question answer example detail reason result'.split(' '));
 const sentence = () => { const n = 8 + Math.floor(rnd() * 12); const w = []; for (let i = 0; i < n; i++) w.push(pick(WORDS)); w[0] = w[0][0].toUpperCase() + w[0].slice(1); return w.join(' ') + '.'; };
 const para = (k = 3) => Array.from({ length: k }, sentence).join(' ');
+const TASKS = ['Draft the outline', 'Book a review with the team', 'Collect feedback', 'Update the budget sheet', 'Write the summary', 'Check the figures', 'Send the proposal', 'Plan the next sprint', 'Clean up the notes', 'Prepare the demo', 'Order the materials', 'Call the supplier'];
+const dayIso = (d) => new Date(NOW + d * DAY).toISOString().slice(0, 10);
 const title = (i) => `${ADJ[i % ADJ.length]} ${NOUN[Math.floor(i / ADJ.length) % NOUN.length]} ${Math.floor(i / (ADJ.length * NOUN.length)) + 1}`;
 
 // folders and how many notes each gets (share of TOTAL); the library is most of the vault
@@ -53,7 +55,7 @@ for (let i = 0; i < 48; i++) {
   projects.push(add(`01-Projects/${t}.md`, {
     title: t, mtime: NOW - (i < 10 ? rnd() * 6 : age()) * DAY, tags: ['project'],
     fm: { type: 'project', status, priority: PRIO[i % PRIO.length], due, owner: pick(['Team A', 'Team B', 'Team C']) },
-    body: `# ${t}\n\n## Goal\n${para(2)}\n\n## Next steps\n- [x] ${sentence()}\n- [ ] ${sentence()}\n- [ ] ${sentence()}\n\n## Notes\n${para(3)}\n`,
+    body: `# ${t}\n\n## Goal\n${para(2)}\n\n## Next steps\n- [x] ${pick(TASKS)} ✅ ${dayIso(-2 - (i % 5))}\n- [ ] ${pick(TASKS)} 📅 ${dayIso((i % 9) - 2)}\n    - [ ] ${pick(TASKS)}\n- [ ] ${pick(TASKS)} 📅 ${dayIso((i % 13) + 3)} #${pick(['urgent', 'review', 'waiting'])}\n\n## Notes\n${para(3)}\n`,
   }));
 }
 // areas, inbox, meetings, daily journal
@@ -106,6 +108,31 @@ This vault is **made up** for pictures and the user guide — every name and tex
 
 ## Links
 See the [[${nameOf(maps[0])}]], the [[${nameOf(maps[1])}]] and the [[Ideas board]] canvas. #start
+` });
+add('Tasks and calendar.md', { title: 'Tasks and calendar', mtime: NOW - 4 * 3600000, body: `# Tasks and calendar
+
+## Due in the next 7 days
+\`\`\`dataview
+TASK FROM "01-Projects" WHERE !completed AND due AND due <= date(today) + dur(7 days) SORT due ASC LIMIT 8
+\`\`\`
+
+## Meetings
+\`\`\`dataview
+CALENDAR file.day FROM "05-Meetings"
+\`\`\`
+` });
+// a second Command Center layout, used for the task / calendar adverts
+add('This week.md', { title: 'This week', mtime: NOW - 5 * DAY, body: `# This week
+
+## Open tasks
+\`\`\`dataview
+TASK FROM "01-Projects" WHERE !completed AND due AND due <= date(today) + dur(14 days) SORT due ASC LIMIT 7
+\`\`\`
+
+## Meetings
+\`\`\`dataview
+CALENDAR file.day FROM "05-Meetings"
+\`\`\`
 ` });
 add('Projects dashboard.md', { title: 'Projects dashboard', mtime: NOW - 3 * DAY, body: `# Projects dashboard
 

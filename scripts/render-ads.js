@@ -1,132 +1,187 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
-// Advert pictures and the illustrated guide PDF, from the screenshots of scripts/shots.js:
+// Advert pictures and the illustrated guide PDF, from the screenshots of
+// scripts/shots.js. Normally run by scripts/make-media.js; by hand:
 //   LUMEN_SRC=. npx electron scripts/render-ads.js <shots dir> <ads out dir> [guide.md guide.pdf]
 // Render to a local drive, then copy into OneDrive (OneDrive may lock files being overwritten).
-// Electron script: builds the advert pages from the raw screenshots and
-// captures them as PNG; renders the guide HTML to PDF.
-//   electron render.js <shots dir> <ads out dir> <guide md> <guide pdf>
+// Claims in the adverts must stay measurable: see docs/guide/User-Guide.md ("Why Lumen Notes").
 const { app, BrowserWindow } = require('electron');
-const fs = require('fs'), path = require('path');
-const [shots, outAds, guideMd, guidePdf] = process.argv.slice(2).filter((a) => !a.startsWith('--') && !a.endsWith('render.js') && a !== '.');
+const fs = require('fs'), path = require('path'), os = require('os');
+const [shots, outAds, guideMd, guidePdf] = process.argv.slice(2).filter((a) => !a.startsWith('--') && !/render-ads\.js$/.test(a) && a !== '.');
+const TMP = path.join(os.tmpdir(), 'lumen-render-tmp');
 const url = (f) => 'file:///' + path.join(shots, f).replace(/\\/g, '/');
 
 const BASE = `*{box-sizing:border-box;margin:0}body{font-family:"Segoe UI",system-ui,sans-serif;color:#e8ecf7;background:#05070f;overflow:hidden}
-.brand{font-weight:800;letter-spacing:.32em;font-size:22px;color:#b9c7ff;text-shadow:0 0 14px rgba(140,170,255,.5)}
+.brand{font-weight:800;letter-spacing:.32em;font-size:22px;color:#f0c46a;text-shadow:0 0 14px rgba(240,181,65,.45)}
 .brand b{display:inline-block;width:12px;height:12px;border-radius:50%;background:#fff8e6;box-shadow:0 0 12px #fff;margin-right:12px;vertical-align:2px}
 h1{font-weight:800;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:normal;color:#f0b541}
 .sub{color:#b3bdd8;line-height:1.45}
 .foot{color:#8591b3;font-size:18px;letter-spacing:.04em}
-.chip{display:inline-block;padding:6px 14px;border-radius:20px;border:1px solid rgba(150,175,255,.3);background:rgba(20,28,56,.7);margin:0 8px 8px 0;font-size:18px;color:#cfd8f2}
+.chip{display:inline-block;padding:6px 14px;border-radius:20px;border:1px solid rgba(240,181,65,.35);background:rgba(30,26,16,.7);margin:0 8px 8px 0;font-size:18px;color:#f3dcae}
 .shot{border-radius:14px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 1px rgba(150,175,255,.18)}
 .shot img{display:block;width:100%}
-.bg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(123,91,214,.28),transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(47,111,219,.25),transparent 55%),#060913}`;
-// raw app screenshots have the 40 px toolbar on top: crop it with a negative margin
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 10%,rgba(240,181,65,.16),transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(47,111,219,.25),transparent 55%),#070a14}
+.grid{display:grid;gap:18px}
+.tile{border-radius:16px;padding:24px 26px;background:rgba(20,26,43,.85);border:1px solid rgba(150,175,255,.16)}
+.tile .ico{font-size:40px;line-height:1;margin-bottom:12px;color:#f0b541}
+.tile h3{font-size:27px;font-weight:700;margin-bottom:8px}
+.tile p{font-size:19px;color:#aab4cf;line-height:1.4}
+table.cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:21px}
+.cmp th,.cmp td{padding:var(--pad,13px) 18px;border-bottom:1px solid rgba(150,175,255,.14);text-align:center}
+.cmp th:first-child,.cmp td:first-child{text-align:left;color:#dfe5f2}
+.cmp thead th{font-size:19px;color:#9aa5c2;font-weight:600}
+.cmp .us{background:rgba(240,181,65,.12);color:#fff}
+.cmp thead .us{color:#f0c46a;font-size:22px;font-weight:800;border-radius:12px 12px 0 0}
+.y{color:#58d08c;font-weight:700}.n{color:#ff7a7a;font-weight:700}.v{color:#f3ad5e}`;
 const crop = (f, top = 40) => `<div class="shot"><img src="${url(f)}" style="margin-top:-${top}px"></div>`;
+const brand = '<div class="brand"><b></b>LUMEN NOTES</div>';
+const bgImg = (f, pos, size) => `<div style="position:absolute;inset:0;background:url('${url(f)}') no-repeat;background-position:${pos};background-size:${size}"></div>`;
+
+const FEATURES = [
+  ['✦', 'Galaxy of your notes', 'Every star is a note, every arm a folder. Zoom, point, click to open.'],
+  ['⌂', 'Command Center', 'Projects, due dates, tasks, calendar and recent notes on one page.'],
+  ['☑', 'Tasks you can tick', 'Task lists from queries; tick a task and the note is updated.'],
+  ['▦', 'Live queries', 'Tables, lists and month calendars that update as notes change.'],
+  ['⚹', 'Link graph', 'Hundreds of thousands of links, laid out once — no graphics card needed.'],
+  ['⚡', 'Built for size', '≈ 200,000 notes: opens in 1–2 s, queries in ≈ 0.1 s.'],
+  ['✎', 'Markdown, wiki links, canvas', 'Plain .md files, [[links]], backlinks, tags, callouts, JSON Canvas.'],
+  ['◉', 'Private by design', 'No account, no cloud. Portable, no install, no admin rights.'],
+];
+const COMPARE = [
+  ['Notes stay on your PC, works offline', 'y', 'n', 'y'],
+  ['Plain Markdown files you own', 'y', 'n', 'y'],
+  ['Tested with 200,000 notes', 'y', 'v', 'v'],
+  ['Link graph without a graphics card', 'y', 'v', 'v'],
+  ['Command Center + galaxy of your notes', 'y', 'n', 'n'],
+  ['Tables, task lists, calendars from queries', 'y', 'v', 'v'],
+  ['Tick tasks inside query results', 'y', 'v', 'v'],
+  ['Portable — no install, no admin rights', 'y', 'n', 'v'],
+];
+const mark = (k) => (k === 'y' ? '<span class="y">✔</span>' : k === 'n' ? '<span class="n">✘</span>' : '<span class="v">varies</span>');
+const table = (rows, fs = 21) => `<table class="cmp" style="font-size:${fs}px"><thead><tr><th></th><th class="us">Lumen Notes</th><th>Typical cloud<br>note apps</th><th>Typical local<br>Markdown apps</th></tr></thead><tbody>${rows.map(([f, a, b, c]) => `<tr><td>${f}</td><td class="us">${mark(a)}</td><td>${mark(b)}</td><td>${mark(c)}</td></tr>`).join('')}</tbody></table>`;
+const cmpNote = '<div class="foot" style="font-size:15px">General comparison — features of other products vary by product and version. Lumen Notes figures measured on a 203,000-note folder.</div>';
 
 const ADS = [
-  ['ad-01-thien-ha-1920x1080', 1920, 1080, `
-    <div style="position:absolute;inset:0;background:url('${url('ad-raw-galaxy-wide.png')}') no-repeat;background-position:380px -40px;background-size:1920px 1080px"></div>
+  ['ad-01-galaxy-1920x1080', 1920, 1080, `
+    ${bgImg('ad-raw-galaxy-wide.png', '380px -40px', '1920px 1080px')}
     <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,15,.96) 0%,rgba(5,7,15,.85) 30%,rgba(5,7,15,0) 55%)"></div>
-    <div style="position:absolute;left:110px;top:170px;width:760px">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:78px;margin:44px 0 30px">Kho ghi chú của bạn<br>là một thiên hà.</h1>
-      <p class="sub" style="font-size:28px">Mỗi ngôi sao là một ghi chú. Mỗi nhánh là một thư mục. Ghi chú vừa sửa sáng lên. Phóng to, rê chuột, bấm để mở.</p>
-      <div style="margin-top:40px"><span class="chip">200.000 ghi chú vẫn mượt</span><span class="chip">Không cần card đồ hoạ</span><span class="chip">Mở thẳng thư mục Markdown sẵn có</span></div>
+    <div style="position:absolute;left:110px;top:180px;width:780px">${brand}
+      <h1 style="font-size:84px;margin:44px 0 30px">Your notes,<br>as a <em>galaxy</em>.</h1>
+      <p class="sub" style="font-size:29px">Every star is a note. Every arm is a folder. Notes you just edited shine. Zoom in, point, click to open.</p>
+      <div style="margin-top:40px"><span class="chip">200,000 notes, still smooth</span><span class="chip">No graphics card needed</span><span class="chip">Nothing leaves your PC</span></div>
     </div>
-    <div class="foot" style="position:absolute;left:110px;bottom:70px">Ứng dụng Windows · Mọi dữ liệu ở lại trên máy bạn</div>`],
+    <div class="foot" style="position:absolute;left:110px;bottom:70px">For Windows · Plain Markdown files · Portable</div>`],
   ['ad-02-command-center-1920x1080', 1920, 1080, `<div class="bg"></div>
-    <div style="position:absolute;left:0;right:0;top:70px;text-align:center">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:64px;margin:26px 0 14px">Một trang. Thấy hết mọi việc.</h1>
-      <p class="sub" style="font-size:26px">Command Center dựng từ một ghi chú: dự án, hạn chót, việc mới sửa — tự cập nhật.</p>
+    <div style="position:absolute;left:0;right:0;top:66px;text-align:center">${brand}
+      <h1 style="font-size:66px;margin:24px 0 12px">One page. <em>Everything</em> that matters.</h1>
+      <p class="sub" style="font-size:26px">Projects, due dates, open tasks, a calendar and recent notes — built from a note you can edit.</p>
     </div>
-    <div style="position:absolute;left:250px;right:250px;top:330px">${crop('ad-raw-cc-wide.png')}</div>`],
-  ['ad-03-dataview-1920x1080', 1920, 1080, `<div class="bg"></div>
-    <div style="position:absolute;left:100px;top:230px;width:600px">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:52px;margin:40px 0 28px">Viết bằng Markdown.<br>Hỏi như một<br>cơ sở dữ liệu.</h1>
-      <p class="sub" style="font-size:26px">Liên kết [[…]], tag, callout, canvas, mẫu ghi chú và bảng truy vấn tự cập nhật. Ghi chú vẫn là file .md thường, không bị khoá vào ứng dụng nào.</p>
+    <div style="position:absolute;left:250px;right:250px;top:320px">${crop('ad-raw-cc-wide.png')}</div>`],
+  ['ad-03-tasks-calendar-1920x1080', 1920, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:100px;top:230px;width:640px">${brand}
+      <h1 style="font-size:60px;margin:40px 0 28px">Tasks and calendars,<br><em>straight from<br>your notes.</em></h1>
+      <p class="sub" style="font-size:26px">Every <b>- [ ]</b> in every note, with due dates. Tick one in the list and the note is updated. A month view shows what happened when.</p>
     </div>
-    <div style="position:absolute;left:720px;top:190px;width:1090px">${crop('ad-raw-dataview-wide.png')}</div>`],
-  ['ad-04-do-thi-1920x1080', 1920, 1080, `
-    <div style="position:absolute;inset:0;background:url('${url('ad-raw-graph-wide.png')}') no-repeat;background-position:0 -40px;background-size:1920px 1080px"></div>
+    <div style="position:absolute;left:880px;top:90px;width:900px">${crop('ad-raw-tasks-square.png')}</div>`],
+  ['ad-04-queries-1920x1080', 1920, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:100px;top:230px;width:600px">${brand}
+      <h1 style="font-size:56px;margin:40px 0 28px">Write in Markdown.<br><em>Query it like<br>a database.</em></h1>
+      <p class="sub" style="font-size:26px">Live tables and lists from your notes' fields — they update as you write. Your notes stay ordinary .md files.</p>
+    </div>
+    <div style="position:absolute;left:740px;top:170px;width:1080px">${crop('ad-raw-queries-wide.png')}</div>`],
+  ['ad-05-graph-1920x1080', 1920, 1080, `
+    ${bgImg('ad-raw-graph-wide.png', '0 -40px', '1920px 1080px')}
     <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,15,.97) 0%,rgba(5,7,15,.8) 34%,rgba(5,7,15,0) 60%)"></div>
-    <div style="position:absolute;left:110px;bottom:90px;width:1300px">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:66px;margin:30px 0 20px">Đồ thị liên kết cho kho rất lớn.</h1>
-      <p class="sub" style="font-size:27px">Hàng trăm nghìn ghi chú và liên kết, sắp xếp một lần rồi mở ngay — chạy cả trên máy không có card đồ hoạ.</p>
+    <div style="position:absolute;left:110px;bottom:90px;width:1400px">${brand}
+      <h1 style="font-size:68px;margin:30px 0 20px">A link graph for <em>very large</em> folders.</h1>
+      <p class="sub" style="font-size:27px">Hundreds of thousands of notes and links, laid out once and opened instantly — even on a PC without a graphics card.</p>
     </div>`],
-  ['ad-05-bam-mot-ngoi-sao-1920x1080', 1920, 1080, `
-    <div style="position:absolute;inset:0;background:url('${url('ad-raw-galaxy-zoom-wide.png')}') no-repeat;background-position:0 -40px;background-size:1920px 1080px"></div>
+  ['ad-06-click-a-star-1920x1080', 1920, 1080, `
+    ${bgImg('ad-raw-galaxy-zoom-wide.png', '0 -40px', '1920px 1080px')}
     <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,15,0) 45%,rgba(5,7,15,.9) 72%,rgba(5,7,15,.97) 100%)"></div>
-    <div style="position:absolute;right:100px;top:250px;width:820px;text-align:right">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:66px;margin:40px 0 28px">Bấm vào một ngôi sao,<br>mở một ghi chú.</h1>
-      <p class="sub" style="font-size:27px">Phóng gần để thấy tên. Tô sáng một nhánh để thấy cả thư mục. Không có gì rời khỏi máy.</p>
+    <div style="position:absolute;right:100px;top:250px;width:760px;text-align:right">${brand}
+      <h1 style="font-size:68px;margin:40px 0 28px">Click a star.<br><em>Open a note.</em></h1>
+      <p class="sub" style="font-size:27px">Zoom in to read the names. Highlight a folder to see its whole arm. Nothing leaves your PC.</p>
     </div>`],
-  ['sq-01-thien-ha-1080x1080', 1080, 1080, `
-    <div style="position:absolute;inset:0;background:url('${url('ad-raw-galaxy-square.png')}') no-repeat;background-position:0 -40px;background-size:1080px 1080px"></div>
+  ['ad-07-features-1920x1080', 1920, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:0;right:0;top:64px;text-align:center">${brand}
+      <h1 style="font-size:60px;margin:20px 0 0">Everything your notes need. <em>In one app.</em></h1>
+    </div>
+    <div class="grid" style="position:absolute;left:110px;right:110px;top:220px;grid-template-columns:repeat(4,1fr)">
+      ${FEATURES.map(([i, h, p]) => `<div class="tile"><div class="ico">${i}</div><h3>${h}</h3><p>${p}</p></div>`).join('')}
+    </div>
+    <div class="grid" style="position:absolute;left:110px;right:110px;top:690px;grid-template-columns:repeat(4,1fr)">
+      ${['ad-raw-galaxy-wide.png', 'ad-raw-cc-wide.png', 'ad-raw-tasks-wide.png', 'ad-raw-graph-wide.png'].map((f) => `<div class="shot" style="height:190px"><img src="${url(f)}" style="margin-top:-2.1%"></div>`).join('')}
+    </div>
+    <div class="foot" style="position:absolute;left:0;right:0;bottom:60px;text-align:center">For Windows · Plain Markdown files · No account, no cloud</div>`],
+  ['ad-08-comparison-1920x1080', 1920, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
+      <h1 style="font-size:58px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
+    </div>
+    <div style="position:absolute;left:200px;right:200px;top:220px;--pad:19px">${table(COMPARE, 25)}</div>
+    <div style="position:absolute;left:230px;right:230px;bottom:48px;text-align:center">${cmpNote}</div>`],
+  ['sq-01-galaxy-1080x1080', 1080, 1080, `
+    ${bgImg('ad-raw-galaxy-square.png', '0 -40px', '1080px 1080px')}
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,15,.97) 0%,rgba(5,7,15,.75) 22%,rgba(5,7,15,0) 40%,rgba(5,7,15,0) 80%,rgba(5,7,15,.9) 100%)"></div>
-    <div style="position:absolute;left:0;right:0;top:64px;text-align:center">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:58px;margin:22px 0 0">Kho ghi chú của bạn<br>là một thiên hà.</h1>
+    <div style="position:absolute;left:0;right:0;top:64px;text-align:center">${brand}
+      <h1 style="font-size:62px;margin:22px 0 0">Your notes,<br>as a <em>galaxy</em>.</h1>
     </div>
-    <div class="foot" style="position:absolute;left:0;right:0;bottom:44px;text-align:center">Mỗi ngôi sao là một ghi chú · 200.000 ghi chú vẫn mượt</div>`],
+    <div class="foot" style="position:absolute;left:0;right:0;bottom:44px;text-align:center">Every star is a note · 200,000 notes, still smooth</div>`],
   ['sq-02-command-center-1080x1080', 1080, 1080, `<div class="bg"></div>
-    <div style="position:absolute;left:0;right:0;top:60px;text-align:center">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:52px;margin:20px 0 0">Một trang. Thấy hết mọi việc.</h1>
+    <div style="position:absolute;left:0;right:0;top:60px;text-align:center">${brand}
+      <h1 style="font-size:52px;margin:20px 0 0">One page. <em>Everything</em><br>that matters.</h1>
     </div>
-    <div style="position:absolute;left:70px;right:70px;top:230px">${crop('ad-raw-cc-square.png')}</div>`],
-  ['sq-03-bam-mot-ngoi-sao-1080x1080', 1080, 1080, `
-    <div style="position:absolute;inset:0;background:url('${url('ad-raw-galaxy-zoom-square.png')}') no-repeat;background-position:0 -40px;background-size:1080px 1080px"></div>
-    <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,15,.97) 0%,rgba(5,7,15,.8) 28%,rgba(5,7,15,0) 50%)"></div>
-    <div style="position:absolute;left:70px;right:70px;bottom:70px">
-      <div class="brand"><b></b>LUMEN NOTES</div>
-      <h1 style="font-size:54px;margin:24px 0 14px">Bấm vào một ngôi sao,<br>mở một ghi chú.</h1>
-      <p class="sub" style="font-size:24px">Chạy trên Windows, không cần card đồ hoạ, dữ liệu ở lại trên máy.</p>
-    </div>`],
+    <div style="position:absolute;left:70px;right:70px;top:280px">${crop('ad-raw-cc-square.png')}</div>`],
+  ['sq-03-tasks-1080x1080', 1080, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:0;right:0;top:60px;text-align:center">${brand}
+      <h1 style="font-size:52px;margin:20px 0 0">Tick a task anywhere.<br><em>The note follows.</em></h1>
+    </div>
+    <div style="position:absolute;left:70px;right:70px;top:280px">${crop('ad-raw-tasks-square.png')}</div>`],
+  ['sq-04-comparison-1080x1080', 1080, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
+      <h1 style="font-size:52px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
+    </div>
+    <div style="position:absolute;left:44px;right:44px;top:210px;--pad:21px">${table(COMPARE, 20)}</div>
+    <div style="position:absolute;left:50px;right:50px;bottom:34px;text-align:center">${cmpNote}</div>`],
 ];
 
 async function capture(html, w, h, file) {
   const win = new BrowserWindow({ show: false, width: w, height: h, useContentSize: true, webPreferences: { offscreen: true } });
-  const tmp = path.join('E:/lumen-render-tmp', 'ad.html');
+  const tmp = path.join(TMP, 'ad.html');
   fs.writeFileSync(tmp, html);
   await win.loadFile(tmp);
   await new Promise((r) => setTimeout(r, 900));
   const img = await win.webContents.capturePage({ x: 0, y: 0, width: w, height: h });
   fs.writeFileSync(file, img.resize({ width: w, height: h }).toPNG());
-  fs.rmSync(tmp);
   win.destroy();
   console.log('wrote', file);
 }
 
 app.on('window-all-closed', () => {}); // keep going between captures
 app.whenReady().then(async () => {
-  fs.mkdirSync(outAds, { recursive: true }); fs.mkdirSync('E:/lumen-render-tmp', { recursive: true });
+  fs.mkdirSync(outAds, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
   for (const [name, w, h, body] of ADS) {
     await capture(`<!doctype html><meta charset="utf-8"><style>${BASE}html,body{width:${w}px;height:${h}px;position:relative}</style><body>${body}</body>`, w, h, path.join(outAds, name + '.png'));
   }
   if (guideMd && guidePdf) {
-    const { marked } = require(path.join(process.env.LUMEN_SRC, 'node_modules', 'marked'));
-    const md = fs.readFileSync(guideMd, 'utf8').replace(/^---[\s\S]*?---\n/, '');
-    const dir = path.dirname(guideMd);
+    const { marked } = require(path.join(process.env.LUMEN_SRC || path.join(__dirname, '..'), 'node_modules', 'marked'));
+    const md = fs.readFileSync(guideMd, 'utf8').replace(/^---[\s\S]*?---\r?\n/, '');
+    const dir = path.dirname(path.resolve(guideMd));
     const html = `<!doctype html><meta charset="utf-8"><base href="file:///${dir.replace(/\\/g, '/')}/"><style>
       body{font-family:"Segoe UI",sans-serif;color:#1d2230;font-size:13px;line-height:1.55;margin:0 12px}
-      h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin:26px 0 8px;padding-top:8px;border-top:1px solid #dde2ee;page-break-after:avoid}
+      h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin:26px 0 8px;padding-top:8px;border-top:1px solid #e3ddcc;page-break-after:avoid}
       h3{font-size:15px;margin:16px 0 6px}img{max-width:100%;border-radius:6px;border:1px solid #d5dbe8;margin:6px 0 4px;page-break-inside:avoid}
-      table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #d5dbe8;padding:4px 8px;text-align:left;vertical-align:top}th{background:#f1f3f9}
-      code{background:#f1f3f9;padding:1px 4px;border-radius:3px;font-size:12px}pre{background:#f1f3f9;padding:8px 10px;border-radius:6px;white-space:pre-wrap}
-      blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #7b5bd6;background:#f5f2fd;color:#333}em{color:#555}</style>
+      table{border-collapse:collapse;margin:8px 0;page-break-inside:avoid}td,th{border:1px solid #e3ddcc;padding:4px 8px;text-align:left;vertical-align:top}th{background:#f6f1e4}
+      code{background:#f4f1ea;padding:1px 4px;border-radius:3px;font-size:12px}pre{background:#f4f1ea;padding:8px 10px;border-radius:6px;white-space:pre-wrap}
+      em{color:#555}</style>
       <body>${marked.parse(md)}</body>`;
-    const tmp = path.join('E:/lumen-render-tmp', 'guide.html');
+    const tmp = path.join(TMP, 'guide.html');
     fs.writeFileSync(tmp, html);
     const win = new BrowserWindow({ show: false, width: 1000, height: 1400 });
     await win.loadFile(tmp);
     await new Promise((r) => setTimeout(r, 1500));
-    const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.5, bottom: 0.5, left: 0.4, right: 0.4 }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888">Lumen Notes — Hướng dẫn sử dụng · trang <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
+    const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.5, bottom: 0.5, left: 0.4, right: 0.4 }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888">Lumen Notes — User Guide · page <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
     fs.writeFileSync(guidePdf, pdf);
-    fs.rmSync(tmp);
     console.log('wrote', guidePdf);
   }
   app.quit();

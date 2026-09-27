@@ -351,7 +351,7 @@ select.tool { padding: 2px 4px; }
 .cc-source { color: var(--faint); font-size: 12px; margin-top: 6px; }
 .cc-source .link { font-size: 12px; }
 .cc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; max-width: 1500px; margin: 0 auto; }
-.cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; max-width: 1500px; margin: 0 auto; }
+.cc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; max-width: 1500px; margin: 0 auto; }
 .cc-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .cc-card { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; font-size: 13px; }
 .cc-view.space .cc-card { background: rgba(10,15,32,.78); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
