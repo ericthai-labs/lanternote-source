@@ -56,7 +56,11 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
-**Chưa phát hành (đưa vào CHANGELOG bản sau):** Command Center không chia cột: thẻ giãn chiếm cả chiều ngang (`.cc-grid` auto-fit thay auto-fill).
+**1.15.0 — Kết nối AI (MCP)**: `mcp/lumen-mcp.js` (stdio JSON-RPC, không phụ thuộc gói ngoài) dùng chính `indexer.js` + bộ nhớ đệm
+chỉ mục của app (`%APPDATA%\Lumen Notes\index-cache`), theo dõi file, 13 công cụ (8 đọc + 5 ghi). Ghi: kiểm tra đường dẫn, bỏ qua thư mục ẩn,
+luôn lưu bản cũ vào `recovery/` như app (nút Versions) + dòng trong `mcp.log`. Quyền ghi / thư mục: Settings → AI connection
+(`prefs.mcpWrite`, `prefs.mcpOnly`) hoặc `--read-only` / `--only`. Chạy từ bản exe bằng `ELECTRON_RUN_AS_NODE=1 "Lumen Notes.exe" <app.asar>\mcp\lumen-mcp.js`
+(bản portable không dùng được vì giải nén ra thư mục tạm mỗi lần). Kiểm thử: `node tests/mcp.js` 33/33 (Node, Electron-as-node, exe).
 
 ### ✅ VIỆC BẮT BUỘC MỖI LẦN RA BẢN MỚI (theo thứ tự)
 1. `CHANGELOG.md` mục `## x.y.z` (tiếng Anh, không ngày) + `package.json` version; hướng dẫn F1 `src/guide/huong-dan.md` (tiếng Việt).

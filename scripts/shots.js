@@ -72,6 +72,13 @@ await ev("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escap
 await panels(true);
 await ev("Prefs.open('Command Center')"); await sleep(600);
 await shot('g16-settings');
+// the AI connection page; this copy's folders are shown as a typical install folder
+await ev("Prefs.open('AI connection')"); await sleep(700);
+const mi = await ev('window.api.mcpInfo()');
+const FAKE = [[mi.command, 'C:\\Apps\\Lumen Notes\\Lumen Notes.exe'], [mi.script, 'C:\\Apps\\Lumen Notes\\resources\\app.asar\\mcp\\lumen-mcp.js']]
+  .flatMap(([a, b]) => [[a, b], [JSON.stringify(a).slice(1, -1), JSON.stringify(b).slice(1, -1)]]);
+await ev(`(() => { const P = ${JSON.stringify(FAKE)}; document.querySelectorAll('.set-code').forEach((c) => { let t = c.textContent; for (const [a, b] of P) t = t.split(a).join(b); c.textContent = t; }); })()`);
+await shot('g19-ai-connection');
 await ev("g('settings').hidden = true");
 await ev("Ed.palette(); g('palInput').value = 'command'; g('palInput').dispatchEvent(new Event('input'))"); await sleep(500);
 await shot('g17-command-palette');

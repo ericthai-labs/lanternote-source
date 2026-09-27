@@ -228,11 +228,25 @@ Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
 - **Still picture**: vẽ một lần, nhẹ nhất.
 - **Plain**: nền trơn theo giao diện sáng/tối.
 
-## 11. Command palette
+## 11. Kết nối AI (MCP)
+
+Trợ lý AI hỗ trợ **MCP** (Claude Code, Claude Desktop…) có thể làm việc với ghi chú của bạn qua Lumen Notes: tìm, đọc, chạy truy vấn, liệt kê việc — và nếu cho phép thì **tạo ghi chú, ghi thêm, sửa đoạn văn, tick việc, đặt thuộc tính**.
+
+1. Mở **Settings → AI connection**.
+2. Claude Code: bấm **Copy command**, dán vào terminal và chạy một lần. Claude Desktop: bấm **Copy config**, dán vào `claude_desktop_config.json` (Settings → Developer → Edit config) rồi khởi động lại Claude Desktop.
+3. Hỏi AI như bình thường, ví dụ: *"Tuần này dự án nào có việc trễ hạn? Tóm tắt và ghi vào note họp sáng mai."*
+
+- AI làm việc với **thư mục mở gần nhất** trong Lumen Notes.
+- **Let the AI edit notes**: tắt đi thì AI chỉ đọc. **Folders the AI may use**: giới hạn thư mục AI được thấy (ví dụ `03-Du-An, 02-Bao-Cao`).
+- Mỗi lần AI sửa, **bản cũ luôn được giữ** — mở ghi chú, bấm **🕘 Versions** để lấy lại. Danh sách thay đổi nằm ở `mcp.log` (Settings → Advanced → Open folder).
+- Khi AI đọc một ghi chú, nội dung đó được gửi tới nhà cung cấp AI. Chỉ bật với thư mục bạn chấp nhận chia sẻ.
+- Dùng bản giải nén (thư mục `win-unpacked` hoặc file `.zip`), không dùng bản portable `.exe` cho kết nối AI.
+
+## 12. Command palette
 
 **Ctrl+P** mở danh sách mọi lệnh. Gõ vài chữ để lọc (ví dụ `dark`, `daily`, `rename`), ↑↓ rồi Enter để chạy.
 
-## 12. Cài đặt
+## 13. Cài đặt
 
 **Ctrl+,** hoặc nút ⚙. Mọi thay đổi có hiệu lực ngay.
 
@@ -243,13 +257,14 @@ Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
 | Files & links | Nơi đặt ghi chú mới và ảnh dán vào, cập nhật liên kết khi đổi tên, hỏi trước khi xoá, **thư mục bỏ qua** |
 | Daily notes | Thư mục, cách đặt tên (`YYYY-MM-DD`, `ddd`…), nội dung mẫu (`{{date}}`, `{{time}}`) |
 | Command Center | Ghi chú dùng làm bố cục, kiểu nền, tốc độ quay của thiên hà |
+| AI connection | Cho AI sửa ghi chú hay chỉ đọc, thư mục AI được dùng, lệnh kết nối Claude |
 | Graph | Engine mặc định, ngưỡng hub links |
 | File recovery | Chu kỳ giữ bản sao, số ngày giữ (0 phút = tắt) |
 | Advanced | Mở thư mục chứa cài đặt, đặt lại mọi cài đặt |
 
 **Thư mục bỏ qua** (ví dụ `Archive, 99-Templates`): không đọc, không tìm, không vẽ. Có hiệu lực sau khi nạp lại thư mục (**Ctrl+R**).
 
-## 13. Toàn bộ phím tắt
+## 14. Toàn bộ phím tắt
 
 | Phím | Việc |
 |---|---|
@@ -271,7 +286,7 @@ Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
 | Esc | Đóng cửa sổ nổi / trình xem ảnh |
 | ← / → (trong trình xem ảnh) | Ảnh trước / sau |
 
-## 14. Câu hỏi thường gặp
+## 15. Câu hỏi thường gặp
 
 **Dữ liệu có bị gửi lên mạng không?**
 Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.

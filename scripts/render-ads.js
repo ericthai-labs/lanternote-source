@@ -44,8 +44,8 @@ const FEATURES = [
   ['▦', 'Live queries', 'Tables, lists and month calendars that update as notes change.'],
   ['⚹', 'Link graph', 'Hundreds of thousands of links, laid out once — no graphics card needed.'],
   ['⚡', 'Built for size', '≈ 200,000 notes: opens in 1–2 s, queries in ≈ 0.1 s.'],
-  ['✎', 'Markdown, wiki links, canvas', 'Plain .md files, [[links]], backlinks, tags, callouts, JSON Canvas.'],
-  ['◉', 'Private by design', 'No account, no cloud. Portable, no install, no admin rights.'],
+  ['◈', 'Works with your AI', 'Claude and other MCP assistants search, query and edit your notes — every change undoable.'],
+  ['◉', 'Your files, your PC', 'Plain Markdown, wiki links, canvas. No account, no cloud. Portable, no install.'],
 ];
 const COMPARE = [
   ['Notes stay on your PC, works offline', 'y', 'n', 'y'],
@@ -56,6 +56,7 @@ const COMPARE = [
   ['Tables, task lists, calendars from queries', 'y', 'v', 'v'],
   ['Tick tasks inside query results', 'y', 'v', 'v'],
   ['Portable — no install, no admin rights', 'y', 'n', 'v'],
+  ['AI assistant reads and edits notes, with undo', 'y', 'v', 'v'],
 ];
 const mark = (k) => (k === 'y' ? '<span class="y">✔</span>' : k === 'n' ? '<span class="n">✘</span>' : '<span class="v">varies</span>');
 const table = (rows, fs = 21) => `<table class="cmp" style="font-size:${fs}px"><thead><tr><th></th><th class="us">Lumen Notes</th><th>Typical cloud<br>note apps</th><th>Typical local<br>Markdown apps</th></tr></thead><tbody>${rows.map(([f, a, b, c]) => `<tr><td>${f}</td><td class="us">${mark(a)}</td><td>${mark(b)}</td><td>${mark(c)}</td></tr>`).join('')}</tbody></table>`;
@@ -118,8 +119,15 @@ const ADS = [
     <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
       <h1 style="font-size:58px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
     </div>
-    <div style="position:absolute;left:200px;right:200px;top:220px;--pad:19px">${table(COMPARE, 25)}</div>
+    <div style="position:absolute;left:200px;right:200px;top:210px;--pad:16px">${table(COMPARE, 24)}</div>
     <div style="position:absolute;left:230px;right:230px;bottom:48px;text-align:center">${cmpNote}</div>`],
+  ['ad-09-ai-1920x1080', 1920, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:100px;top:210px;width:700px">${brand}
+      <h1 style="font-size:60px;margin:40px 0 28px">Your notes,<br><em>ready for your AI.</em></h1>
+      <p class="sub" style="font-size:26px">Claude and other MCP assistants can search, run queries, tick tasks and write notes through Lumen Notes — on your PC, in your folder. Every change keeps the old text.</p>
+      <div style="margin-top:34px"><span class="chip">Read-only or read + write</span><span class="chip">Limit it to some folders</span><span class="chip">Every edit undoable</span></div>
+    </div>
+    <div class="shot" style="position:absolute;left:880px;top:140px;width:900px;height:760px"><img src="${url('g19-ai-connection.png')}" style="width:1500px;max-width:none;margin:-90px 0 0 -335px"></div>`],
   ['sq-01-galaxy-1080x1080', 1080, 1080, `
     ${bgImg('ad-raw-galaxy-square.png', '0 -40px', '1080px 1080px')}
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,15,.97) 0%,rgba(5,7,15,.75) 22%,rgba(5,7,15,0) 40%,rgba(5,7,15,0) 80%,rgba(5,7,15,.9) 100%)"></div>
@@ -141,7 +149,7 @@ const ADS = [
     <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
       <h1 style="font-size:52px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
     </div>
-    <div style="position:absolute;left:44px;right:44px;top:210px;--pad:21px">${table(COMPARE, 20)}</div>
+    <div style="position:absolute;left:44px;right:44px;top:200px;--pad:17px">${table(COMPARE, 19)}</div>
     <div style="position:absolute;left:50px;right:50px;bottom:34px;text-align:center">${cmpNote}</div>`],
 ];
 

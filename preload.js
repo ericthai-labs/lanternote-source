@@ -33,6 +33,8 @@ contextBridge.exposeInMainWorld('api', {
   doc: (kind) => ipcRenderer.invoke('app:doc', kind),
   licence: (which) => ipcRenderer.invoke('app:licence', which),
   openUserData: () => ipcRenderer.invoke('app:openUserData'),
+  mcpInfo: () => ipcRenderer.invoke('app:mcp'),
+  copy: (text) => ipcRenderer.invoke('app:copy', text),
   versions: (rel) => ipcRenderer.invoke('note:versions', rel),
   reveal: (rel) => ipcRenderer.invoke('file:reveal', rel),
   openExternal: (url) => ipcRenderer.invoke('shell:external', url),

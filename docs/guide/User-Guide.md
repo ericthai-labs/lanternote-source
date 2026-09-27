@@ -19,7 +19,8 @@ Lumen Notes is a Windows app for a **folder of Markdown notes**: wiki links, bac
 | **Tick tasks anywhere** | Check a task in any query result or on the Command Center: the note is updated on the spot. |
 | **Built for size** | ≈ 200,000 notes: opens in 1–2 s after the first time, queries in ≈ 0.1 s, the galaxy draws a frame in ≈ 1 ms. |
 | **Any PC** | Graph and galaxy are drawn without a graphics card. Portable: no installation, no admin rights. |
-| **Your files, your PC** | Plain `.md` files in your own folder. No account, no cloud, nothing uploaded. |
+| **Works with your AI assistant** | Claude and other MCP assistants can search, query and — if you allow it — edit your notes. Every AI change keeps the old text. |
+| **Your files, your PC** | Plain `.md` files in your own folder. No account, no cloud; nothing leaves your PC unless you connect an AI. |
 
 ## Why Lumen Notes
 
@@ -33,6 +34,7 @@ Lumen Notes is a Windows app for a **folder of Markdown notes**: wiki links, bac
 | Tables, task lists, calendars from queries | ✅ built in | ⚠️ some, inside their own databases | ⚠️ often through add-ons |
 | Tick tasks inside query results | ✅ | ⚠️ varies | ⚠️ varies |
 | Portable, no installation, no admin rights | ✅ | ❌ account and install / browser | ⚠️ varies |
+| AI assistant can read and edit notes (MCP), with undo | ✅ built in | ⚠️ varies | ⚠️ often through add-ons |
 
 *The comparison is general: features of other products differ from one product and version to the next. Figures for Lumen Notes were measured on a 203,000-note folder and on the made-up 139,000-note folder.*
 
@@ -174,21 +176,46 @@ Click **✦ Galaxy** to explore it:
 - **Background** — *Automatic* (moving; a still picture when drawing is slow or Windows animations are off), *Moving*, *Still picture*, *Plain* (follows light / dark). None of them needs a graphics card.
 - **Galaxy turning speed** — Off, Slow, Normal, Fast.
 
+**AI connection**: see section 13.
+
 Other sections: appearance (theme, text size, font, accent colour), editor, where new notes and pasted pictures go, daily notes, templates, query date formats, graph, file recovery.
 
-## 13. Command palette — Ctrl+P
+## 13. Connect an AI assistant (MCP)
+
+![AI connection](img/g19-ai-connection.png)
+
+An AI assistant that speaks **MCP** — Claude Code, Claude Desktop and others — can work with your notes through Lumen Notes: search, read, run queries, list tasks and, if you allow it, **create notes, add text, change a passage, tick tasks and set properties**.
+
+1. Open **Settings → AI connection**.
+2. **Claude Code**: *Copy command*, paste it in a terminal, run it once. **Claude Desktop**: *Copy config*, paste it into `claude_desktop_config.json` (Settings → Developer → Edit config), restart Claude Desktop.
+3. Ask as usual — *"Which projects have overdue tasks this week? Summarise them and add the list to tomorrow's meeting note."*
+
+| Tool | What the AI can do |
+|---|---|
+| `vault_info`, `find_notes`, `search`, `recent` | learn the folder, find notes by name or text |
+| `read_note`, `links` | read a note or one section; backlinks and outgoing links |
+| `query`, `list_tasks` | run TABLE / LIST / TASK / CALENDAR queries; tasks by due date |
+| `create_note`, `append_to_note`, `replace_in_note` | write notes (only when allowed) |
+| `set_task`, `set_property` | tick tasks, set front-matter properties (only when allowed) |
+
+- The AI works with the folder last opened in Lumen Notes. **Let the AI edit notes** off = read only; **Folders the AI may use** limits what it sees.
+- Every AI change keeps the previous text: open the note and click **🕘 Versions**. Changes are also listed in `mcp.log`.
+- When the AI reads a note, that text is sent to the AI provider — connect only folders you are happy to share.
+- Use the unzipped app (the `win-unpacked` folder or the `.zip`) for the AI connection, not the portable `.exe`.
+
+## 14. Command palette — Ctrl+P
 
 ![Command palette](img/g17-command-palette.png)
 
 Every command in one list: type a few letters, ↑↓, Enter.
 
-## 14. Light theme
+## 15. Light theme
 
 ![Light theme](img/g18-light-theme.png)
 
 **Ctrl+Shift+D** switches light / dark. With the *Plain* background the Command Center follows the theme.
 
-## 15. Keyboard shortcuts
+## 16. Keyboard shortcuts
 
 | Keys | Action |
 |---|---|
@@ -206,7 +233,7 @@ Every command in one list: type a few letters, ↑↓, Enter.
 | Ctrl+− / Ctrl+= / Ctrl+0 | Zoom the whole window out / in / reset |
 | Esc | Close a dialog, leave the galaxy |
 
-## 16. Taking Lumen Notes to another PC
+## 17. Taking Lumen Notes to another PC
 
 Copy **one file**: `Lumen-Notes-<version>-portable.exe`. It runs from anywhere (USB stick, Desktop, a network drive) with no installation and no admin rights; it unpacks itself on each start, so it opens a few seconds slower. Alternatively copy the whole `win-unpacked` folder (or unzip `Lumen-Notes-<version>-win.zip`) and run `Lumen Notes.exe` inside it — it starts faster. Copying only `Lumen Notes.exe` out of that folder does **not** work.
 

@@ -50,6 +50,10 @@ const Prefs = (() => {
       { key: 'ccBackground', label: 'Background', type: 'select', def: 'auto', options: [['auto', 'Automatic'], ['moving', 'Moving'], ['still', 'Still picture'], ['plain', 'Plain']], help: 'Drawn without a graphics card. Automatic moves, but uses the still picture when drawing is slow or Windows has animations turned off. Plain follows the light / dark theme.' },
       { key: 'ccMotion', label: 'Galaxy turning speed', type: 'select', def: 'normal', options: [['off', 'Off (stars still twinkle)'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], help: 'When the background moves. The galaxy also turns while you explore it; it holds still while you point at a star or drag.' },
     ]],
+    ['AI connection', [
+      { key: 'mcpWrite', label: 'Let the AI edit notes', type: 'toggle', def: true, help: 'Create notes, add text, tick tasks, set properties. The previous text is always kept (the note\'s Versions button); every change is listed in mcp.log. Takes effect when the AI app restarts the connection.' },
+      { key: 'mcpOnly', label: 'Folders the AI may use', type: 'text', def: '', placeholder: 'empty = the whole folder; e.g. Projects, Journal', help: 'Comma separated. Other folders are invisible to the AI.' },
+    ]],
     ['Graph', [
       { key: 'graphEngine', label: 'Engine', type: 'select', def: 'map', options: [['map', 'Map — any PC'], ['gpu', 'Live — needs a graphics card']] },
       { key: 'hubCap', label: 'Hub links (whole vault)', type: 'select', def: '1000', options: [['200', 'Hide above 200'], ['1000', 'Hide above 1,000'], ['5000', 'Hide above 5,000'], ['0', 'Show all (slow)']] },
@@ -142,8 +146,26 @@ const Prefs = (() => {
       return;
     }
     const fields = SCHEMA.find(([s]) => s === section)[1];
-    g('setBody').innerHTML = `<h3>${esc(section)}</h3>` + fields.map(field).join('');
+    g('setBody').innerHTML = `<h3>${esc(section)}</h3>` + fields.map(field).join('') + (section === 'AI connection' ? await mcpHelp() : '');
   }
+  // how to connect an AI assistant: the commands for this copy of the app
+  let mcp = null;
+  async function mcpHelp() {
+    const m = await window.api.mcpInfo();
+    const q = (s) => '"' + s.replace(/"/g, '\\"') + '"'; // always quoted: works in cmd, PowerShell and bash
+    const code = `claude mcp add lumen-notes -s user -e ELECTRON_RUN_AS_NODE=1 -- ${q(m.command)} ${q(m.script)}`;
+    const desktop = JSON.stringify({ mcpServers: { 'lumen-notes': { command: m.command, args: [m.script], env: { ELECTRON_RUN_AS_NODE: '1' } } } }, null, 2);
+    mcp = { code, desktop };
+    return `<div class="set-note">
+      <p>An AI assistant that speaks <b>MCP</b> (Claude Code, Claude Desktop…) can search, read, query and — if allowed above — edit your notes through Lumen Notes. It works with the folder last opened here. When the AI reads a note, that text is sent to the AI provider.</p>
+      ${m.portable ? '<p class="dv-error">This is the portable .exe, which unpacks itself to a different temporary folder on each start. For the AI connection use the unzipped version (the win-unpacked folder or the .zip) and open these settings from it.</p>' : ''}
+      <div class="set-row"><div class="set-label"><div>Claude Code</div><div class="muted small">Run once in a terminal.</div></div><div class="set-input"><button class="small-btn" data-mcp="code">Copy command</button></div></div>
+      <pre class="set-code">${esc(code)}</pre>
+      <div class="set-row"><div class="set-label"><div>Claude Desktop</div><div class="muted small">Settings → Developer → Edit config: add this to claude_desktop_config.json, then restart Claude Desktop.</div></div><div class="set-input"><button class="small-btn" data-mcp="desktop">Copy config</button></div></div>
+      <pre class="set-code">${esc(desktop)}</pre>
+    </div>`;
+  }
+
   function open(sec) {
     if (sec) section = sec;
     g('settings').hidden = false;
@@ -166,6 +188,8 @@ const Prefs = (() => {
     const r = e.target.closest('[data-reset]');
     if (r) { delete values[r.dataset.reset]; window.api.setSetting('prefs', values); apply(r.dataset.reset); draw(); return; }
     if (e.target.closest('[data-open]')) { window.api.openUserData(); return; }
+    const mc = e.target.closest('[data-mcp]');
+    if (mc && mcp) { await window.api.copy(mcp[mc.dataset.mcp]); mc.textContent = 'Copied ✓'; setTimeout(() => { mc.textContent = mc.dataset.mcp === 'code' ? 'Copy command' : 'Copy config'; }, 1500); return; }
     if (e.target.closest('[data-guide]')) { g('settings').hidden = true; openGuide(); return; }
     if (e.target.closest('[data-changelog]')) { g('settings').hidden = true; openDoc('changelog'); return; }
     const lic = e.target.closest('[data-lic]');

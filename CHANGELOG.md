@@ -2,6 +2,16 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.15.0
+
+### Added
+- **AI connection (MCP)**: an AI assistant that speaks the Model Context Protocol — Claude Code, Claude Desktop and others — can work with your notes through Lumen Notes: `vault_info`, `search`, `find_notes`, `read_note`, `links`, `recent`, `query` (TABLE / LIST / TASK / CALENDAR as JSON), `list_tasks`, and, when allowed, `create_note`, `append_to_note`, `replace_in_note`, `set_task`, `set_property`. It uses the app's index (fast on 200,000 notes) and follows edits made anywhere.
+- Every change made by the AI keeps the previous text as a recovery copy (the note's **Versions** button) and is listed in `mcp.log`; paths outside the folder and hidden folders are refused; a task is only ticked if its line still holds the expected text.
+- Settings → **AI connection**: let the AI edit notes (on by default), folders the AI may use, and the ready-made setup for Claude Code (a command) and Claude Desktop (a config), with copy buttons. Runs from the app itself — no other software to install.
+
+### Changed
+- A Command Center without columns lets its cards share the full width.
+
 ## 1.14.0
 
 ### Added

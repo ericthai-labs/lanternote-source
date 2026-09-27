@@ -2,7 +2,7 @@
 // Lumen Notes — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
-const { app, BrowserWindow, dialog, ipcMain, shell, protocol, net, Menu } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell, protocol, net, Menu, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -296,6 +296,14 @@ ipcMain.handle('note:create', async (_e, rel, text) => {
 });
 ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData'), copyright: COPYRIGHT, author: 'Eric Thai - Thai Ba Hoa' }));
 ipcMain.handle('app:openUserData', async () => shell.openPath(app.getPath('userData')));
+// the AI connection (MCP): this very exe runs mcp/lumen-mcp.js as plain Node
+ipcMain.handle('app:mcp', async () => ({
+  command: process.execPath,
+  script: app.isPackaged ? path.join(process.resourcesPath, 'app.asar', 'mcp', 'lumen-mcp.js') : path.join(__dirname, 'mcp', 'lumen-mcp.js'),
+  portable: !!process.env.PORTABLE_EXECUTABLE_FILE,
+  log: path.join(app.getPath('userData'), 'mcp.log'),
+}));
+ipcMain.handle('app:copy', async (_e, text) => { clipboard.writeText(String(text)); return true; });
 // folders the user chose to ignore (settings → Files & links)
 const excluded = () => String(prefs().exclude || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase()).filter(Boolean);
 ipcMain.on('window:close', () => { if (win && !win.isDestroyed()) win.close(); });

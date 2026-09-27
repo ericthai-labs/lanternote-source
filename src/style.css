@@ -407,6 +407,8 @@ select.tool { padding: 2px 4px; }
 .cc-lg:hover, .cc-lg.on { opacity: 1; text-decoration: underline; }
 .cc-lg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 @media print { .cc-view { display: none !important; } }
+.set-note p { margin: 10px 0; line-height: 1.5; }
+.set-code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; margin: 0 0 6px; user-select: text; }
 
 /* TASK and CALENDAR query results */
 .dv-task-group { margin: 0 0 .8em; }
