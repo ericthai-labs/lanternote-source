@@ -116,7 +116,8 @@ const Prefs = (() => {
         <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.
         Copying or redistributing requires the author's written permission.</p>
         <div class="set-row"><div class="set-label">Licence</div><div class="set-input"><button class="small-btn" data-lic="own">Licence</button><button class="small-btn" data-lic="third">Third-party licences</button></div></div>
-        <div class="set-row"><div class="set-label">User guide</div><div class="set-input"><button class="small-btn" data-guide>Open (F1)</button></div></div>`;
+        <div class="set-row"><div class="set-label">User guide</div><div class="set-input"><button class="small-btn" data-guide>Open (F1)</button></div></div>
+        <div class="set-row"><div class="set-label">What's new in each version</div><div class="set-input"><button class="small-btn" data-changelog>Changelog</button></div></div>`;
       return;
     }
     if (section === 'Advanced') {
@@ -151,6 +152,7 @@ const Prefs = (() => {
     if (r) { delete values[r.dataset.reset]; window.api.setSetting('prefs', values); apply(r.dataset.reset); draw(); return; }
     if (e.target.closest('[data-open]')) { window.api.openUserData(); return; }
     if (e.target.closest('[data-guide]')) { g('settings').hidden = true; openGuide(); return; }
+    if (e.target.closest('[data-changelog]')) { g('settings').hidden = true; openDoc('changelog'); return; }
     const lic = e.target.closest('[data-lic]');
     if (lic) { window.api.licence(lic.dataset.lic === 'third' ? 'third' : 'own'); return; }
     if (e.target.closest('[data-resetall]') && await Dialog.confirm('Put every setting back to its default?')) { values = {}; window.api.setSetting('prefs', values); apply(); applyTheme(); draw(); }

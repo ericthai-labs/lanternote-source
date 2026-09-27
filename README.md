@@ -101,6 +101,9 @@ chặn đường dẫn thoát ra ngoài vault), `indexer.js` (worker: đọc, ca
 (cầu nối IPC), `src/` (giao diện: `core.js` phân tích link dùng chung với worker, `app.js`,
 `graph.js`, `style.css`).
 
+Mỗi lần tăng `version` trong `package.json` phải thêm mục tương ứng vào **`CHANGELOG.md`**
+(Thêm / Thay đổi / Sửa lỗi); `npm run dist:*` tự kiểm tra và dừng nếu thiếu.
+
 Kiểm thử hiệu năng / tự động:
 ```
 node scripts/bench-index.js "<thư mục vault>" hydraulic pump   # đo index cold/warm + tìm kiếm

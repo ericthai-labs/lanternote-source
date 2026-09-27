@@ -361,11 +361,12 @@ function scrollToSub(sub) {
 }
 function flash(el) { el.animate([{ background: 'var(--accent-bg)' }, { background: 'transparent' }], { duration: 1400 }); }
 
-// ---------------- user guide ----------------
-// Shown in the note area like a note, but it is not part of the vault.
-async function openGuide() {
+// ---------------- user guide / changelog ----------------
+// Shown in the note area like a note, but they are not part of the vault.
+const openGuide = () => openDoc('guide');
+async function openDoc(kind) {
   let md;
-  try { md = await window.api.guide(); } catch (e) { toast('Guide not found: ' + e.message); return; }
+  try { md = await window.api.doc(kind); } catch (e) { toast('Not found: ' + e.message); return; }
   await Ed.flush();
   Ed.hide();
   showView('note');
@@ -378,7 +379,7 @@ async function openGuide() {
   g('welcome').hidden = true;
   postProcess(art);
   g('main').scrollTop = 0;
-  document.title = 'User guide — Lumen Notes';
+  document.title = (kind === 'changelog' ? "What's new" : 'User guide') + ' — Lumen Notes';
   const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id]')];
   g('outline').innerHTML = hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('');
   g('backlinks').innerHTML = g('outlinks').innerHTML = '<div class="muted small">—</div>';
@@ -781,7 +782,7 @@ window.api.onMenu((cmd) => {
     theme: () => setTheme(isDark() ? 'light' : 'dark'),
     'pending-open': async () => loadVault(await window.api.lastVault()),
     graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
-    guide: openGuide,
+    guide: openGuide, changelog: () => openDoc('changelog'),
     'new-note': () => Ed.newNote(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
     flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();

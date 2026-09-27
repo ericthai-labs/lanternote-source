@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   closeWindow: () => ipcRenderer.send('window:close'),
   appInfo: () => ipcRenderer.invoke('app:info'),
   about: () => ipcRenderer.invoke('app:about'),
-  guide: () => ipcRenderer.invoke('app:guide'),
+  doc: (kind) => ipcRenderer.invoke('app:doc', kind),
   licence: (which) => ipcRenderer.invoke('app:licence', which),
   openUserData: () => ipcRenderer.invoke('app:openUserData'),
   versions: (rel) => ipcRenderer.invoke('note:versions', rel),

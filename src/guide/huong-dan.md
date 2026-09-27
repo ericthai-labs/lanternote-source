@@ -156,6 +156,9 @@ Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nh
 **Đồ thị chậm?**
 Dùng engine **Map**, và để Hub links ở mức "hide above 1,000" hoặc "hide above 200".
 
+**Phiên bản này có gì mới?**
+Menu **Help → What's new** (hoặc trang About trong Cài đặt) mở nhật ký thay đổi của từng phiên bản.
+
 **Tìm mãi không ra một từ?**
 Tìm kiếm theo từ và đầu từ: hãy gõ từ đầu của từ đó. Ghi chú trong thư mục bị bỏ qua (Cài đặt → Files & links) không được tìm.
 

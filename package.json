@@ -14,7 +14,11 @@
     "dist:linux": "electron-builder --linux AppImage",
     "vendor": "node scripts/vendor.js && node scripts/notices.js",
     "bench": "node scripts/bench-index.js",
-    "postinstall": "node scripts/vendor.js && node scripts/notices.js"
+    "postinstall": "node scripts/vendor.js && node scripts/notices.js",
+    "predist:win": "node scripts/check-changelog.js",
+    "predist:mac": "node scripts/check-changelog.js",
+    "predist:linux": "node scripts/check-changelog.js",
+    "check-changelog": "node scripts/check-changelog.js"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.3",
@@ -44,7 +48,8 @@
       "layout-worker.js",
       "search-index.js",
       "src/**",
-      "package.json"
+      "package.json",
+      "CHANGELOG.md"
     ],
     "win": {
       "signAndEditExecutable": true
@@ -71,6 +76,10 @@
       {
         "from": "THIRD-PARTY-NOTICES.txt",
         "to": "THIRD-PARTY-NOTICES.txt"
+      },
+      {
+        "from": "CHANGELOG.md",
+        "to": "CHANGELOG.md"
       }
     ]
   },

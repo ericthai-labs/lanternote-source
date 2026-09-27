@@ -32,6 +32,10 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 - 1.8 (27/09): trình xem ảnh (`src/viewer.js`): bấm ảnh trong ghi chú / ảnh trong cây thư mục, Quick open;
   zoom tại con trỏ, kéo, xoay, 100%/Fit, ← → lướt ảnh, kích thước + dung lượng, Show in folder, Open with.
 
+- Nhật ký thay đổi: `CHANGELOG.md` (xem trong app: Help → What's new). **Quy ước:** mỗi lần tăng
+  `version` phải thêm mục vào CHANGELOG; `npm run dist:*` tự chặn nếu thiếu (`scripts/check-changelog.js`).
+  Git tag `v1.0.0` … `v1.8.0` đánh dấu từng bản.
+
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
 Bản mới nhất: **1.8.0**, exe ở `dist-1.8.0\win-unpacked\Lumen Notes.exe`
 (các thư mục `dist*` cũ hơn là bản trước; `dist\win-unpacked` từng bị khoá vì app đang chạy).
