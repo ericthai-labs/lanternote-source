@@ -68,6 +68,12 @@ luôn lưu bản cũ vào `recovery/` như app (nút Versions) + dòng trong `mc
 (`prefs.mcpWrite`, `prefs.mcpOnly`) hoặc `--read-only` / `--only`. Chạy từ bản exe bằng `ELECTRON_RUN_AS_NODE=1 "Lumen Notes.exe" <app.asar>\mcp\lumen-mcp.js`
 (bản portable không dùng được vì giải nén ra thư mục tạm mỗi lần). Kiểm thử: `node tests/mcp.js` 33/33 (Node, Electron-as-node, exe).
 
+### 💻 Làm ở máy khác (laptop công ty…)
+Một lệnh, chạy thẳng từ vault đã đồng bộ: `powershell -ExecutionPolicy Bypass -File "<vault>-Du-Anuild app cho cong ty\Lumen Notes\source\scripts\setup-new-pc.ps1"`
+(tuỳ chọn `-Target D:\Lumen-Notes`, `-Proxy http://host:port`, `-InstallTools` cài Git/Node bằng winget, `-NoBuild`, `-NoTest`).
+Clone ra ổ máy (mặc định `C:\dev\Lumen-Notes`, remote `origin` = repo trong vault), `npm ci`, build `dist-<version>`, chạy `tests/mcp.js`.
+Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong: `git push origin master --tags`.
+
 ### ✅ VIỆC BẮT BUỘC MỖI LẦN RA BẢN MỚI (theo thứ tự)
 1. `CHANGELOG.md` mục `## x.y.z` (tiếng Anh, không ngày) + `package.json` version; hướng dẫn F1 `src/guide/huong-dan.md` (tiếng Việt).
 2. Chạy mọi kịch bản trong `tests/` (bảng ở `tests/README.md`), cả **đường nâng cấp** (exe bản cũ rồi bản mới cùng hồ sơ).
