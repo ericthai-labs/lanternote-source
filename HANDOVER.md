@@ -39,16 +39,22 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
 - 1.9 (27/09): **Canvas** (`src/canvas.js`) — JSON Canvas 1.0, dùng chung với Obsidian; 17/17 test.
   Bộ test đầy đủ trên exe 1.9.0: 76/76 bước.
 
+- 1.10 (27/09): **Dataview** (`src/dataview.js` parser+evaluator, chạy trong indexer; `src/dvview.js` hiển thị)
+  + **mẫu ghi chú** (Alt+E, tp.file.title / tp.date.now / {{date}}). Plugin: quyết định KHÔNG chạy plugin
+  Obsidian trực tiếp (lý do: API nội bộ, bảo mật máy công ty) — làm sẵn tính năng theo mức dùng thật
+  (đo: Dataview 15 note, Templater 5, Excalidraw/Kanban 0). `node scripts/dv-run.js <vault>` chạy mọi
+  truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
+
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
-Bản mới nhất: **1.9.0**, exe ở `dist-1.9.0\win-unpacked\Lumen Notes.exe`
+Bản mới nhất: **1.10.0**, exe ở `dist-1.10.0\win-unpacked\Lumen Notes.exe`
 (các thư mục `dist*` cũ hơn là bản trước; `dist\win-unpacked` từng bị khoá vì app đang chạy).
 
 Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
 1. ~~Canvas~~ — xong ở 1.9.0. Chưa có: dán ảnh/kéo file vào canvas, căn chỉnh/lưới hút, xuất PNG,
    canvas trong đồ thị/backlinks.
-2. **Plugin** — cơ chế plugin riêng (lệnh palette, khung hiển thị, xử lý nội dung). Plugin Obsidian
-   không chạy trực tiếp. **Đang chờ Eric cho biết đang dùng plugin Obsidian nào** (Dataview, Templater,
-   Calendar, Kanban…) để làm tương đương trước.
+2. ~~Plugin bước 1 (Dataview + mẫu)~~ — xong ở 1.10.0. Bước 2 khi cần: Calendar, Kanban (đọc định dạng
+   file của plugin Kanban), TASK query. Bước 3: cơ chế plugin riêng có hỏi quyền. Plugin AI để sau
+   (cần xem chính sách an ninh thông tin công ty).
 3. Live preview (ẩn cú pháp khi con trỏ không ở dòng đó), nhiều tab / chia khung, templates.
 4. Đưa code về repo gốc `md-reader` + GitHub Actions (hiện chỉ ở `E:\MQA-Notes-source`, git local).
    Lưu ý `win.signAndEditExecutable = true` → build trên Linux cần wine.

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   recent: () => ipcRenderer.invoke('vault:recent'),
   readNote: (rel) => ipcRenderer.invoke('note:read', rel),
   search: (q, limit) => ipcRenderer.invoke('index:search', q, limit),
+  dvQuery: (q, origin) => ipcRenderer.invoke('index:dv', q, origin),
   snippets: (target, sources) => ipcRenderer.invoke('index:snippets', target, sources),
   graphLayout: (args) => ipcRenderer.invoke('graph:layout', args),
   graphRaster: (args) => ipcRenderer.invoke('graph:raster', args),

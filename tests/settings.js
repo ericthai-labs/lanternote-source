@@ -4,7 +4,7 @@ const ok = (name, cond, extra = '') => log((cond ? 'PASS ' : 'FAIL ') + name, ex
 await until("typeof V !== 'undefined' && V.notes.length === 4 && !!current", 30000);
 await ev("Prefs.open()"); await sleep(300);
 await shot('s1-settings');
-ok('settings page lists sections', (await ev("g('setNav').children.length")) === 8);
+ok('settings page lists sections', /Appearance.*Templates.*Dataview.*About/s.test(await ev("g('setNav').textContent")), await ev("g('setNav').children.length + ' sections'"));
 // appearance applies at once
 await ev("Prefs.set('fontSize', 20); Prefs.set('lineWidth', '960'); Prefs.set('theme', 'dark')");
 ok('text size / width / theme applied', (await ev("getComputedStyle(g('note')).fontSize")) === '20px' && (await ev("document.documentElement.dataset.theme")) === 'dark', await ev("getComputedStyle(g('note')).maxWidth"));

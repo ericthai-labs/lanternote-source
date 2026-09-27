@@ -49,6 +49,9 @@
   const TAG_RE = /(^|[\s(,;])#([\p{L}\p{N}_\-/]*[\p{L}_\-/][\p{L}\p{N}_\-/]*)/gu;
   const stripCode = (s) => s.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');
 
+  const INLINE_LINE = /^[ \t]*(?:[-*+][ \t]+)?([^\s:[\]()`][^:[\]()`\n]*?)::[ \t]*(.*)$/gm;
+  const INLINE_BRACKET = /[[(]([^\s:[\]()`][^:[\]()`\n]*?)::[ \t]*([^\])\n]*)[\])]/g;
+
   function linkTarget(inner) {
     const raw = inner.replace(/\\\|/g, '|').split('|')[0];
     const hash = raw.indexOf('#');
@@ -77,7 +80,15 @@
       if (Array.isArray(ft)) ft.forEach((t) => { t = String(t).replace(/^#/, '').trim(); if (t) tags.add(t); });
     }
     for (const m of clean.matchAll(TAG_RE)) tags.add(m[2]);
-    return { links: [...links], tags: [...tags] };
+    // fields for Dataview: frontmatter keys plus inline `key:: value`
+    // (on their own line, or inside [key:: value] / (key:: value))
+    let fields = null;
+    if (fm && Object.keys(fm).length) fields = { ...fm };
+    if (clean.includes('::')) {
+      for (const m of clean.matchAll(INLINE_LINE)) (fields || (fields = {}))[m[1].trim()] = m[2].trim();
+      for (const m of clean.matchAll(INLINE_BRACKET)) (fields || (fields = {}))[m[1].trim()] = m[2].trim();
+    }
+    return { links: [...links], tags: [...tags], fields };
   }
 
   // Obsidian-style link resolution: exact path, then relative to the note,

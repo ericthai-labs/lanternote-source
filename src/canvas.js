@@ -215,14 +215,14 @@ const CanvasView = (() => {
     }
     layer.innerHTML = `<svg class="cv-edges" width="1" height="1">${svg}</svg>${html}${labels}`;
     // Markdown inside cards: the same renderer as notes
-    layer.querySelectorAll('[data-md]').forEach((el) => { const n = byId(el.dataset.md); el.innerHTML = md(n.text || ''); postProcess(el); });
+    layer.querySelectorAll('[data-md]').forEach((el) => { const n = byId(el.dataset.md); el.innerHTML = md(n.text || ''); postProcess(el, path); });
     layer.querySelectorAll('[data-file]').forEach(async (el) => {
       const p = el.dataset.file;
       try { await ensureLoaded(p); } catch { el.textContent = 'Could not read ' + p; return; }
       if (!el.isConnected) return;
       stack.push({ from: p, depth: 1 });
       try { el.innerHTML = sanitize(renderMarkdown(p, 1, el.dataset.sub || '')); } finally { stack.pop(); }
-      postProcess(el);
+      postProcess(el, p);
     });
     layer.querySelectorAll('[data-vault-src]').forEach((el) => { el.src = vaultUrl(el.getAttribute('data-vault-src')); });
     const ta = layer.querySelector('.cv-edit');
@@ -478,13 +478,14 @@ const CanvasView = (() => {
 
 // A picker for vault files (reuses the quick-open box).
 const Picker = (() => {
-  let resolveFn = null;
-  function pick(placeholder) {
+  let resolveFn = null, filter = null;
+  // filter: optional (path) => boolean limiting the choice (e.g. a templates folder)
+  function pick(placeholder, f) {
     return new Promise((res) => {
-      resolveFn = res;
+      resolveFn = res; filter = f || null;
       openSwitcher({ picking: true, placeholder });
     });
   }
-  function done(p) { const r = resolveFn; resolveFn = null; if (r) r(p || null); }
-  return { pick, done, get active() { return !!resolveFn; } };
+  function done(p) { const r = resolveFn; resolveFn = null; filter = null; if (r) r(p || null); }
+  return { pick, done, get active() { return !!resolveFn; }, get filter() { return filter; } };
 })();

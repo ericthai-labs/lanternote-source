@@ -297,6 +297,7 @@ ipcMain.handle('file:attach', async (_e, dirRel, name, bytes) => {
   throw new Error('no free name for ' + safe);
 });
 ipcMain.handle('index:search', async (_e, q, limit) => ask('search', { q, limit }));
+ipcMain.handle('index:dv', async (_e, q, origin) => ask('dv', { q, origin }));
 ipcMain.handle('index:snippets', async (_e, target, sources) => ask('snippets', { target, sources }));
 ipcMain.handle('vault:last', async () => {
   if (pendingOpen) {
@@ -358,6 +359,8 @@ function buildMenu() {
       { type: 'separator' },
       { label: 'New note', accelerator: 'CmdOrCtrl+N', click: send('new-note') },
       { label: 'New canvas', click: send('new-canvas') },
+      { label: 'New note from template…', click: send('new-from-template') },
+      { label: 'Insert template', accelerator: 'Alt+E', click: send('insert-template') },
       { label: 'Toggle reading / editing', accelerator: 'CmdOrCtrl+E', click: send('toggle-edit') },
       { label: 'Command palette…', accelerator: 'CmdOrCtrl+P', click: send('palette') },
       { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: send('settings') },

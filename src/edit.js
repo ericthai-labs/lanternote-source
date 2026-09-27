@@ -251,7 +251,7 @@ const Ed = (() => {
     const folder = cleanDir(Prefs.get('dailyFolder'));
     const rel = (folder ? folder + '/' : '') + clean(day) + '.md';
     const body = String(Prefs.get('dailyTemplate')).replace(/\{\{date\}\}/g, day).replace(/\{\{time\}\}/g, `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
-    if (!(await window.api.exists(rel))) await window.api.createNote(rel, body);
+    if (!(await window.api.exists(rel))) await window.api.createNote(rel, Templates.expand(body, day, d).text);
     await openWhenIndexed(rel, true);
   }
   async function newFolder(dir) {
@@ -430,6 +430,8 @@ const Ed = (() => {
   const commands = () => [
     ['New note', 'Ctrl+N', () => newNote()],
     ['New canvas', '', () => CanvasView.create()],
+    ['Insert template', 'Alt+E', () => Templates.insert()],
+    ['New note from template…', '', () => Templates.newFromTemplate()],
     ['Toggle reading / editing', 'Ctrl+E', () => toggle()],
     ["Open today's daily note", '', () => dailyNote()],
     ['Rename current note…', '', () => current && renamePrompt(current)],
@@ -527,6 +529,21 @@ const Ed = (() => {
     active, show, hide, flush, initMode, externalChange, toggle, toggleTo, newNote, createFromLink, dailyNote, palette, toggleTaskAt,
     themeChanged() { if (cm) cm.setDark(document.documentElement.dataset.theme === 'dark'); },
     settingsChanged() { if (cm) cm.view.dispatch({}); },
+    // insert text at the cursor of the note being edited (templates)
+    // atEnd: append after the note's text (used when the user was reading, so the cursor means nothing)
+    insertText(t, atEnd) {
+      if (!cm || !active()) return;
+      const v = cm.view;
+      if (atEnd) {
+        const doc = v.state.doc.toString();
+        // leave one blank line between the note's text and the template
+        const sep = !doc.length || doc.endsWith('\n\n') ? '' : doc.endsWith('\n') ? '\n' : '\n\n';
+        const at = doc.length + sep.length + t.length;
+        v.dispatch({ changes: { from: doc.length, insert: sep + t }, selection: { anchor: at }, scrollIntoView: true });
+      }
+      else v.dispatch(v.state.replaceSelection(t));
+      v.focus();
+    },
     _cm: () => cm, // for the test driver
   };
 })();

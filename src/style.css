@@ -318,3 +318,16 @@ select.tool { padding: 2px 4px; }
 .cv-node:hover > .cv-resize, .cv-node.sel > .cv-resize { display: block; }
 .cv-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); pointer-events: none; }
 .tree .row.canvas .nm::before { content: "🧩 "; font-size: 11px; }
+
+/* dataview results */
+.dv { margin: 0 0 1em; }
+.dv-table-wrap { overflow-x: auto; }
+.dv-table { border-collapse: collapse; width: 100%; font-size: .95em; }
+.dv-table th { text-align: left; border-bottom: 2px solid var(--line); padding: 6px 10px; white-space: nowrap; }
+.dv-table td { border-bottom: 1px solid var(--line); padding: 5px 10px; vertical-align: top; }
+.dv-table tr:hover td { background: var(--bg2); }
+.dv-count { color: var(--muted); font-weight: normal; }
+.dv-null { color: var(--faint); }
+.dv-list { margin: 0; padding-left: 1.2em; }
+.dv-error { border: 1px solid var(--c-red); color: var(--c-red); border-radius: 6px; padding: 8px 12px; font-size: .9em; white-space: pre-wrap; }
+.dv-more { margin-top: 4px; }

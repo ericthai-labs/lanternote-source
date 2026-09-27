@@ -99,13 +99,30 @@ Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối 
 - **Hoàn tác**: **↶ / ↷** hoặc **Ctrl+Z / Ctrl+Y**. Canvas **tự lưu** như ghi chú, và cũng có bảo vệ khi file bị sửa ở nơi khác.
 - Đổi tên một ghi chú thì các canvas đang chứa thẻ của ghi chú đó cũng tự cập nhật.
 
-## 7. Khôi phục phiên bản cũ
+## 7. Truy vấn Dataview và mẫu ghi chú
+
+**Truy vấn Dataview** — các khối ` ```dataview ` viết cho plugin Dataview của Obsidian chạy luôn trong Lumen Notes, hiện thành bảng hoặc danh sách, **tự cập nhật** khi ghi chú thay đổi. Cùng một ghi chú mở bằng Obsidian hay Lumen Notes đều ra cùng kết quả.
+
+- Hỗ trợ: `TABLE`, `TABLE WITHOUT ID`, `LIST`, `FROM "thư mục"` (nối bằng `OR` / `AND`, loại trừ bằng `-`), `FROM #tag`, `FROM [[ghi chú]]`, `WHERE`, `SORT … ASC/DESC`, `GROUP BY`, `FLATTEN`, `LIMIT`.
+- Trường: thuộc tính đầu ghi chú (front matter), trường viết trong bài `khoa:: giá trị`, và `file.name`, `file.link`, `file.folder`, `file.mtime`, `file.ctime`, `file.tags`, `file.inlinks`, `file.outlinks`, `this.…`, `row["tên-có-gạch"]`.
+- Hàm thường dùng: `date(today)`, `dur(7 days)`, `dateformat(ngay, "dd/MM/yyyy")`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, `round`, `default`, `join`…
+- Chưa hỗ trợ: truy vấn `TASK`, `CALENDAR` và `dataviewjs` (mã JavaScript).
+- Ngày trong kết quả hiện theo kiểu mặc định của Dataview ("October 01, 2026"); đổi trong Cài đặt → Dataview (ví dụ `dd/MM/yyyy`).
+
+**Mẫu ghi chú** — đặt các ghi chú mẫu trong một thư mục (ứng dụng tự nhận `99-Templates`, `Templates`…; đổi trong Cài đặt → Templates).
+
+- **Alt+E** (hoặc Command palette → *Insert template*): chọn mẫu, nội dung được chèn tại con trỏ.
+- *New note from template…* (menu File): tạo ghi chú mới từ một mẫu.
+- Điền sẵn: `<% tp.file.title %>`, `<% tp.date.now("DD/MM/YYYY") %>`, `<% tp.date.now() %>`, `{{title}}`, `{{date}}`, `{{time}}`, `{{date:DD/MM/YYYY}}`. Lệnh Templater khác được giữ nguyên và có thông báo.
+- Mẫu cho ghi chú hằng ngày (Cài đặt → Daily notes) cũng dùng được các cú pháp trên.
+
+## 8. Khôi phục phiên bản cũ
 
 Mỗi khi một ghi chú bị ghi đè, bản trước đó được giữ lại (tối đa một bản mỗi 5 phút, giữ 14 ngày). Các bản này nằm trên máy của bạn, **ngoài** thư mục ghi chú, nên không bị OneDrive đồng bộ.
 
 Bấm **🕘 Versions** trên thanh soạn thảo (hoặc Command palette → *Restore a previous version*), chọn thời điểm. Nội dung cũ được đưa vào trình soạn thảo như một lần sửa bình thường — nhấn **Undo** nếu muốn quay lại.
 
-## 8. Đồ thị
+## 9. Đồ thị
 
 Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú đang mở), hoặc nút ⚹.
 
@@ -120,11 +137,11 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
   - **Live (GPU)** — bố cục chuyển động liên tục; cần card đồ hoạ tốt, với thư mục lớn có thể chậm.
 - Lần đầu mở đồ thị của một thư mục lớn, ứng dụng cần vài giây để sắp xếp ("Laying out the map…"); những lần sau mở ngay.
 
-## 9. Command palette
+## 10. Command palette
 
 **Ctrl+P** mở danh sách mọi lệnh. Gõ vài chữ để lọc (ví dụ `dark`, `daily`, `rename`), ↑↓ rồi Enter để chạy.
 
-## 10. Cài đặt
+## 11. Cài đặt
 
 **Ctrl+,** hoặc nút ⚙. Mọi thay đổi có hiệu lực ngay.
 
@@ -140,7 +157,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 
 **Thư mục bỏ qua** (ví dụ `Archive, 99-Templates`): không đọc, không tìm, không vẽ. Có hiệu lực sau khi nạp lại thư mục (**Ctrl+R**).
 
-## 11. Toàn bộ phím tắt
+## 12. Toàn bộ phím tắt
 
 | Phím | Việc |
 |---|---|
@@ -149,6 +166,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Ctrl+Shift+F | Tìm trong mọi ghi chú |
 | Ctrl+N | Ghi chú mới |
 | Ctrl+E | Đọc ⇄ sửa |
+| Alt+E | Chèn mẫu ghi chú |
 | Ctrl+P | Command palette |
 | Ctrl+, | Cài đặt |
 | Ctrl+G / Ctrl+Shift+G | Đồ thị toàn bộ / quanh ghi chú |
@@ -160,7 +178,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Esc | Đóng cửa sổ nổi / trình xem ảnh |
 | ← / → (trong trình xem ảnh) | Ảnh trước / sau |
 
-## 12. Câu hỏi thường gặp
+## 13. Câu hỏi thường gặp
 
 **Dữ liệu có bị gửi lên mạng không?**
 Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.

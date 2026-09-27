@@ -313,7 +313,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   if (matchMedia('(max-width: 900px)').matches) g('layout').classList.remove('show-left', 'show-right');
 }
 
-function postProcess(root) {
+function postProcess(root, origin = current) {
   // heading ids (top level only; embeds keep theirs out of the outline)
   const seen = {};
   root.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((h) => {
@@ -361,6 +361,8 @@ function postProcess(root) {
     });
     loadMermaid().then((m) => m.run({ nodes })).catch((e) => { console.error('Mermaid failed', e); toast('Could not draw a diagram: ' + e.message); });
   }
+  // ```dataview blocks become live tables / lists
+  DvView.mount(root, origin);
 }
 
 let mermaidP = null;
@@ -612,6 +614,12 @@ function openSwitcher(o = {}) {
 }
 function swFilter() {
   const q = g('swInput').value.trim().toLowerCase();
+  if (Picker.active && Picker.filter) {
+    const list = V.notes.filter(Picker.filter);
+    swItems = (q ? list.map((p) => { const r = fuzzy(q, stem(p).toLowerCase()); return r ? { p, score: r.score, pos: r.pos } : null; }).filter(Boolean).sort((a, b) => b.score - a.score)
+      : list.slice().sort((a, b) => cmpName(stem(a), stem(b))).map((p) => ({ p, pos: [] }))).slice(0, 100);
+    swSel = 0; drawSw(); return;
+  }
   const all = V.notes;
   if (!q) {
     const recentHist = [...new Set(hist.slice().reverse())];
@@ -707,7 +715,7 @@ function applyChange({ snapshot, changed }) {
     const y = g('main').scrollTop;
     current = null;
     openNote(keep, '', { push: false }).then(() => { g('main').scrollTop = y; });
-  } else renderSide();
+  } else { renderSide(); DvView.refresh(g('note')); } // other notes changed: queries may show new rows
 }
 
 async function pickVault() {
@@ -825,6 +833,7 @@ window.api.onMenu((cmd) => {
     'pending-open': async () => loadVault(await window.api.lastVault()),
     graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
     guide: openGuide, changelog: () => openDoc('changelog'),
+    'insert-template': () => Templates.insert(), 'new-from-template': () => Templates.newFromTemplate(),
     'new-note': () => Ed.newNote(), 'new-canvas': () => CanvasView.create(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
     flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();

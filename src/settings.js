@@ -38,6 +38,13 @@ const Prefs = (() => {
       { key: 'dailyFormat', label: 'File name', type: 'text', def: 'YYYY-MM-DD', help: 'YYYY year · MM month · DD day · ddd weekday' },
       { key: 'dailyTemplate', label: 'New daily note text', type: 'textarea', def: '# {{date}}\n\n', help: '{{date}} and {{time}} are filled in.' },
     ]],
+    ['Templates', [
+      { key: 'templatesFolder', label: 'Templates folder', type: 'text', def: '', placeholder: 'empty = find 99-Templates, Templates…', help: 'Alt+E inserts a template from this folder. <% tp.file.title %>, <% tp.date.now("DD/MM/YYYY") %>, {{title}}, {{date}} and {{time}} are filled in.' },
+    ]],
+    ['Dataview', [
+      { key: 'dvDateFormat', label: 'Dates in query results', type: 'text', def: 'MMMM dd, yyyy', help: 'Same tokens as Dataview: yyyy MM dd HH mm. "MMMM dd, yyyy" is the Obsidian default; "dd/MM/yyyy" shows 01/10/2026.' },
+      { key: 'dvDateTimeFormat', label: 'Date and time in query results', type: 'text', def: 'h:mm a - MMMM dd, yyyy' },
+    ]],
     ['Graph', [
       { key: 'graphEngine', label: 'Engine', type: 'select', def: 'map', options: [['map', 'Map — any PC'], ['gpu', 'Live — needs a graphics card']] },
       { key: 'hubCap', label: 'Hub links (whole vault)', type: 'select', def: '1000', options: [['200', 'Hide above 200'], ['1000', 'Hide above 1,000'], ['5000', 'Hide above 5,000'], ['0', 'Show all (slow)']] },
@@ -79,6 +86,7 @@ const Prefs = (() => {
     document.body.classList.toggle('no-active-line', !get('activeLine'));
     if (!changed || changed === 'theme') applyTheme();
     if (changed === 'spellcheck' && typeof Ed !== 'undefined') Ed.settingsChanged();
+    if ((changed === 'dvDateFormat' || changed === 'dvDateTimeFormat') && typeof DvView !== 'undefined') DvView.refresh();
     if (changed === 'showImages' && typeof renderTree === 'function') { T = null; renderTree(); }
     if ((changed === 'graphEngine' || changed === 'hubCap') && typeof Graph !== 'undefined') Graph.settingsChanged();
   }

@@ -16,11 +16,12 @@ const v8 = require('v8');
 const crypto = require('crypto');
 const Core = require('./src/core.js');
 const SI = require('./search-index.js');
+const DQL = require('./src/dataview.js');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
 const MAX_FILES = 1_000_000;
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4; // 4: fields (frontmatter + inline) and ctime for Dataview
 const IO = 64;                         // concurrent file operations
 const cacheDir = workerData.cacheDir;
 
@@ -127,8 +128,10 @@ function keepText(p, text) {
 async function readNote(p) {
   const abs = path.join(S.root, p);
   const [text, st] = await Promise.all([fs.promises.readFile(abs, 'utf8'), fs.promises.stat(abs)]);
-  const { links, tags } = Core.parseNote(text);
-  S.meta.set(p, { mtime: st.mtimeMs, size: st.size, links, tags });
+  const { links, tags, fields } = Core.parseNote(text);
+  const m = { mtime: st.mtimeMs, ctime: st.birthtimeMs || st.mtimeMs, size: st.size, links, tags };
+  if (fields) m.fields = fields;
+  S.meta.set(p, m);
   keepText(p, text);
 }
 
@@ -394,6 +397,117 @@ async function search(q, limit) {
   return { total: found.length, hits: top.map(({ p, s }) => ({ p, s })), partial: false, indexed: S.meta.size, notes: S.meta.size };
 }
 
+// ---------------- Dataview queries ----------------
+// Runs a ```dataview block over the whole index; the window only formats.
+const DV_MAX_ROWS = 2000;
+function dvAdjacency() {
+  if (S.dvAdj && S.dvAdj.snap === S.snap) return S.dvAdj;
+  const n = S.files.length, e = S.snap.edges;
+  const out = Array.from({ length: n }, () => []), inn = Array.from({ length: n }, () => []);
+  for (let k = 0; k < e.length; k += 2) { out[e[k]].push(e[k + 1]); inn[e[k + 1]].push(e[k]); }
+  S.dvAdj = { snap: S.snap, out, inn };
+  return S.dvAdj;
+}
+function dvQuery(src, origin) {
+  const t0 = now();
+  const q = DQL.parse(src);
+  const notes = S.files.filter(isMd);
+  const link = (p) => ({ t: 'link', path: p, display: Core.stem(p) });
+  function linkOf(text, from) {
+    const inner = String(text).replace(/^!?\[\[|\]\]$/g, '');
+    const bar = inner.indexOf('|');
+    const target = (bar < 0 ? inner : inner.slice(0, bar)).split('#')[0];
+    const alias = bar < 0 ? null : inner.slice(bar + 1);
+    const j = S.resolveIdx ? S.resolveIdx(target, from || '') : -1;
+    const p = j >= 0 ? S.files[j] : target;
+    return { t: 'link', path: p, display: alias || Core.stem(p) };
+  }
+  const fileObj = (p) => {
+    const m = S.meta.get(p) || {};
+    const i = S.index.get(p);
+    const day = /(\d{4}-\d{2}-\d{2})/.exec(Core.stem(p));
+    return {
+      name: Core.stem(p), path: p, folder: Core.dirOf(p), ext: path.extname(p).slice(1), link: link(p),
+      mtime: { t: 'date', ms: m.mtime || 0, time: true }, ctime: { t: 'date', ms: m.ctime || m.mtime || 0, time: true },
+      mday: { t: 'date', ms: new Date(m.mtime || 0).setHours(0, 0, 0, 0), time: false },
+      cday: { t: 'date', ms: new Date(m.ctime || m.mtime || 0).setHours(0, 0, 0, 0), time: false },
+      size: m.size || 0, tags: (m.tags || []).map((t) => '#' + t), etags: (m.tags || []).map((t) => '#' + t),
+      day: day ? DQL.parseDate(day[1]) : null, frontmatter: m.fields || {},
+      get outlinks() { return i === undefined ? [] : dvAdjacency().out[i].map((j) => link(S.files[j])); },
+      get inlinks() { return i === undefined ? [] : dvAdjacency().inn[i].map((j) => link(S.files[j])); },
+    };
+  };
+  const pageRow = (p) => ({ __page: true, p });
+  function field(fields, name) {
+    if (!fields) return undefined;
+    if (name in fields) return fields[name];
+    const low = name.toLowerCase();
+    for (const k in fields) if (k.toLowerCase() === low || DQL.sanitise(k) === low) return fields[k];
+    return undefined;
+  }
+  function get(row, name) {
+    if (row == null) return null;
+    if (row.__group) return name === 'rows' ? row.rows : name === 'key' ? row.key : (name in row ? row[name] : null);
+    if (row.__flat) return name === row.name ? row.value : get(row.base, name);
+    if (row.__page) {
+      if (name === 'file') return fileObj(row.p);
+      const raw = field((S.meta.get(row.p) || {}).fields, name);
+      return raw === undefined ? null : DQL.fromRaw(raw, (t) => linkOf(t, row.p));
+    }
+    if (typeof row === 'object') { const v = row[name]; return v === undefined ? null : v; }
+    return null;
+  }
+  // FROM: folders, #tags, [[links]] combined with AND / OR / -
+  function from(src) {
+    if (!src) return notes;
+    if (src.or) { const a = new Set(from(src.or[0])); for (const p of from(src.or[1])) a.add(p); return [...a]; }
+    if (src.and) { const b = new Set(from(src.and[1])); return from(src.and[0]).filter((p) => b.has(p)); }
+    if (src.not) { const x = new Set(from(src.not)); return notes.filter((p) => !x.has(p)); }
+    if (src.folder != null) {
+      const f = src.folder.replace(/^\/+|\/+$/g, '');
+      if (!f) return notes;
+      const fl = f.toLowerCase(), pre = fl + '/';
+      return notes.filter((p) => { const pl = p.toLowerCase(); return pl.startsWith(pre) || pl === fl + '.md' || pl === fl; });
+    }
+    if (src.tag) {
+      const tg = src.tag.toLowerCase();
+      return notes.filter((p) => ((S.meta.get(p) || {}).tags || []).some((t) => { const tl = t.toLowerCase(); return tl === tg || tl.startsWith(tg + '/'); }));
+    }
+    const target = linkOf(src.linksTo || src.linkedFrom, origin).path;
+    const i = S.index.get(target);
+    if (i === undefined) return [];
+    const adj = dvAdjacency();
+    return (src.linksTo ? adj.inn[i] : adj.out[i]).map((j) => S.files[j]).filter(isMd);
+  }
+  const res = DQL.run(q, {
+    rows: (src) => from(src).map(pageRow),
+    get,
+    page: (p) => (S.meta.has(p) ? pageRow(p) : null),
+    linkOf: (t) => linkOf(t, origin),
+    idOf: (row) => link(row.p),
+    thisRow: origin && S.meta.has(origin) ? pageRow(origin) : null,
+    now: Date.now(),
+  });
+  // only plain values cross to the window
+  const plain = (v) => {
+    if (v == null) return null;
+    if (Array.isArray(v)) return v.map(plain);
+    if (typeof v === 'object') {
+      if (v.t) return { t: v.t, ms: v.ms, time: v.time, path: v.path, display: v.display };
+      if (v.__page) return link(v.p);
+      if (v.__group) return plain(v.key);
+      const o = {};
+      for (const k of Object.keys(v)) { if (k === 'outlinks' || k === 'inlinks') continue; o[k] = plain(v[k]); }
+      return o;
+    }
+    return v;
+  };
+  res.truncated = res.rows.length > DV_MAX_ROWS;
+  res.rows = res.rows.slice(0, DV_MAX_ROWS).map((r) => r.map(plain));
+  res.ms = now() - t0;
+  return res;
+}
+
 // First line in each source note that mentions the target (for backlinks).
 async function snippets(target, sources) {
   const names = [Core.stem(target).toLowerCase(), target.toLowerCase()];
@@ -414,6 +528,7 @@ const handlers = {
   update: ({ changed }) => update(changed),
   search: ({ q, limit }) => search(q, limit || 300),
   snippets: ({ target, sources }) => snippets(target, sources),
+  dv: ({ q, origin }) => { try { return dvQuery(q, origin); } catch (e) { return { error: e.message }; } },
   flush: () => { saveCache(); saveSearch(); return true; },
   mem: () => { if (global.gc) global.gc(); const h = v8.getHeapStatistics(); return `${(h.used_heap_size / 2 ** 20).toFixed(0)} MB used`; },
 };

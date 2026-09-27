@@ -2,6 +2,16 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.10.0
+
+### Added
+- **Dataview queries**: ```` ```dataview ```` blocks written for the Obsidian Dataview plugin run in Lumen Notes and show as live tables and lists — `TABLE` / `TABLE WITHOUT ID` / `LIST`, `FROM` folders, tags and links, `WHERE`, `SORT`, `GROUP BY`, `FLATTEN`, `LIMIT`, frontmatter and inline `key:: value` fields, `file.*`, `this`, and the common functions (`date`, `dur`, `dateformat`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, …). Queries run over the whole index in the background (≈ 20 ms for a folder, under 2 s across 200,000 notes). `TASK`, `CALENDAR` and `dataviewjs` are not supported.
+- **Templates**: Alt+E inserts a template at the cursor; *New note from template…*; `<% tp.file.title %>`, `<% tp.date.now("…") %>`, `{{title}}`, `{{date}}`, `{{time}}` are filled in (Templater and core-templates syntax). The templates folder is found automatically or set in Settings.
+- Settings → Templates and → Dataview (date formats in query results).
+
+### Changed
+- The index now keeps each note's fields and creation time; the first start after updating re-reads the vault once.
+
 ## 1.9.0
 
 ### Added
