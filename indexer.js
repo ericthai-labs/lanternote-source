@@ -19,7 +19,7 @@ const SI = require('./search-index.js');
 const DQL = require('./src/dataview.js');
 
 const MD_EXT = new Set(['.md', '.markdown']);
-const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
+const SKIP_DIRS = new Set(['node_modules']); // folders starting with '.' are skipped anyway
 const MAX_FILES = 1_000_000;
 const CACHE_VERSION = 4; // 4: fields (frontmatter + inline) and ctime for Dataview
 const IO = 64;                         // concurrent file operations
@@ -155,7 +155,7 @@ async function open(root) {
   const cache = loadCache(root);
 
   // Fast path: same file list as last time → show the cached graph at once,
-  // then look for edits in the background (like Obsidian's metadata cache).
+  // then look for edits in the background.
   const cs = cache.snap;
   if (cs && cs.files.length === S.files.length && cs.files.every((f, i) => f === S.files[i]) && md.every((p) => cache.meta.has(p))) {
     S.meta = cache.meta;

@@ -15,7 +15,7 @@ const Prefs = (() => {
       { key: 'fontSize', label: 'Text size', type: 'range', def: 16, min: 12, max: 22, unit: 'px' },
       { key: 'lineWidth', label: 'Line width', type: 'select', def: '780', options: [['640', 'Narrow'], ['780', 'Normal'], ['960', 'Wide'], ['none', 'Full window']] },
       { key: 'fontFamily', label: 'Font', type: 'select', def: 'system', options: [['system', 'System (Segoe UI)'], ['serif', 'Serif (Georgia)'], ['mono', 'Monospace']] },
-      { key: 'accent', label: 'Accent colour', type: 'color', def: '#7b5bd6' },
+      { key: 'accent', label: 'Accent colour', type: 'color', def: '#c27a12', help: 'Default: Lumen amber.' },
     ]],
     ['Editor', [
       { key: 'defaultMode', label: 'Notes open in', type: 'select', def: 'remember', options: [['remember', 'The mode used last'], ['read', 'Reading view'], ['edit', 'Editing view']] },
@@ -42,7 +42,7 @@ const Prefs = (() => {
       { key: 'templatesFolder', label: 'Templates folder', type: 'text', def: '', placeholder: 'empty = find 99-Templates, Templates…', help: 'Alt+E inserts a template from this folder. <% tp.file.title %>, <% tp.date.now("DD/MM/YYYY") %>, {{title}}, {{date}} and {{time}} are filled in.' },
     ]],
     ['Dataview', [
-      { key: 'dvDateFormat', label: 'Dates in query results', type: 'text', def: 'MMMM dd, yyyy', help: 'Same tokens as Dataview: yyyy MM dd HH mm. "MMMM dd, yyyy" is the Obsidian default; "dd/MM/yyyy" shows 01/10/2026.' },
+      { key: 'dvDateFormat', label: 'Dates in query results', type: 'text', def: 'MMMM dd, yyyy', help: 'Same tokens as Dataview: yyyy MM dd HH mm. "MMMM dd, yyyy" is the usual default; "dd/MM/yyyy" shows 01/10/2026.' },
       { key: 'dvDateTimeFormat', label: 'Date and time in query results', type: 'text', def: 'h:mm a - MMMM dd, yyyy' },
     ]],
     ['Command Center', [
@@ -86,7 +86,7 @@ const Prefs = (() => {
     r.setProperty('--note-width', get('lineWidth') === 'none' ? 'none' : get('lineWidth') + 'px');
     r.setProperty('--note-font', { system: '-apple-system, "Segoe UI", Inter, Roboto, Arial, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }[get('fontFamily')]);
     const acc = get('accent');
-    if (acc && acc !== '#7b5bd6') { r.setProperty('--accent', acc); r.setProperty('--link', acc); } else { r.removeProperty('--accent'); r.removeProperty('--link'); }
+    if (acc && acc !== '#c27a12' && acc !== '#7b5bd6') { r.setProperty('--accent', acc); r.setProperty('--link', acc); } else { r.removeProperty('--accent'); r.removeProperty('--link'); }
     document.body.classList.toggle('no-active-line', !get('activeLine'));
     if (!changed || changed === 'theme') applyTheme();
     if (changed === 'spellcheck' && typeof Ed !== 'undefined') Ed.settingsChanged();
@@ -126,7 +126,7 @@ const Prefs = (() => {
       const info = await window.api.appInfo();
       g('setBody').innerHTML = `<h3>Lumen Notes ${esc(info.version)}</h3>
         <p><b>${esc(info.copyright)}</b><br>Author: ${esc(info.author)}</p>
-        <p class="muted">Reads and edits a folder of Markdown notes, like Obsidian. Nothing leaves this PC.
+        <p class="muted">Reads and edits a folder of Markdown notes. Nothing leaves this PC.
         Copying or redistributing requires the author's written permission.</p>
         <div class="set-row"><div class="set-label">Licence</div><div class="set-input"><button class="small-btn" data-lic="own">Licence</button><button class="small-btn" data-lic="third">Third-party licences</button></div></div>
         <div class="set-row"><div class="set-label">User guide</div><div class="set-input"><button class="small-btn" data-guide>Open (F1)</button></div></div>

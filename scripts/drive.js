@@ -23,7 +23,7 @@ const port = 9333;
 // APP_EXE=dist/win-unpacked/"Lumen Notes.exe" tests the packaged build instead of the sources
 const exe = process.env.APP_EXE ? path.resolve(process.env.APP_EXE) : electron;
 // WEAK=1 imitates a low-end PC: no GPU (WebGL falls back to software) and a 4x slower CPU
-const args = [...(process.env.APP_EXE ? [] : ['.']), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, ...(process.env.WEAK ? ['--disable-gpu'] : [])];
+const args = [...(process.env.APP_EXE ? [] : ['.']), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', ...(process.env.WEAK ? ['--disable-gpu'] : [])];
 const child = spawn(exe, args, { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'pipe'] });
 const logs = [];
 child.stdout.on('data', (d) => logs.push(String(d)));
@@ -69,6 +69,8 @@ async function until(expr, ms = 60000) {
   if (process.env.WEAK) await send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await send('Runtime.enable');
   await send('Page.enable');
+  await send('Page.bringToFront').catch(() => {});
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
   const log = (...a) => console.log(...a);
   const body = fs.readFileSync(scriptFile, 'utf8');
   const fn = new Function('ev', 'shot', 'sleep', 'until', 'log', 'consoleLines', 'require', 'send', `return (async () => { ${body} })();`);

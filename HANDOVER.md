@@ -28,7 +28,7 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   (497 MB text → 50 MB, tìm không dấu, lưu đĩa). Máy yếu giả lập (không GPU, CPU chậm 4×):
   kéo bản đồ 90–164 FPS (GPU cũ 0,5 FPS); tổng RAM app 1,13 GB; tìm kiếm sẵn sàng 3,4 s sau khi mở.
 
-- 1.3/1.4 (27/09): soạn thảo như Obsidian + trang Cài đặt. Kiểm thử tự động 18 + 7 bước đạt
+- 1.3/1.4 (27/09): soạn thảo (CodeMirror 6) + trang Cài đặt. Kiểm thử tự động 18 + 7 bước đạt
   (`scripts/drive.js`, vault tạm): tự lưu, gợi ý [[, xung đột, đổi tên sửa link, checkbox, xoá,
   hoàn tác riêng từng note, khôi phục bản cũ, lưu khi đóng cửa sổ, các cài đặt.
 
@@ -46,16 +46,27 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   `version` phải thêm mục `## x.y.z` vào CHANGELOG (tiếng Anh, không ghi ngày); `npm run dist:*` tự chặn nếu thiếu (`scripts/check-changelog.js`).
   Git tag `v1.0.0` … `v1.8.0` đánh dấu từng bản.
 
-- 1.9 (27/09): **Canvas** (`src/canvas.js`) — JSON Canvas 1.0, dùng chung với Obsidian; 17/17 test.
+- 1.9 (27/09): **Canvas** (`src/canvas.js`) — JSON Canvas 1.0 (chuẩn mở); 17/17 test.
   Bộ test đầy đủ trên exe 1.9.0: 76/76 bước.
 
 - 1.10 (27/09): **Dataview** (`src/dataview.js` parser+evaluator, chạy trong indexer; `src/dvview.js` hiển thị)
   + **mẫu ghi chú** (Alt+E, tp.file.title / tp.date.now / {{date}}). Plugin: quyết định KHÔNG chạy plugin
-  Obsidian trực tiếp (lý do: API nội bộ, bảo mật máy công ty) — làm sẵn tính năng theo mức dùng thật
+  của ứng dụng ghi chú khác trực tiếp (lý do: API nội bộ, bảo mật máy công ty) — làm sẵn tính năng theo mức dùng thật
   (đo: Dataview 15 note, Templater 5, Excalidraw/Kanban 0). `node scripts/dv-run.js <vault>` chạy mọi
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+**1.13.0 (mới nhất, `dist-1.13.0\win-unpacked\Lumen Notes.exe`)**: nhận diện riêng — Eric yêu cầu tránh vi phạm bản quyền/nhãn hiệu:
+KHÔNG còn chữ tên ứng dụng ghi chú khác ở đâu cả (mã, tài liệu, test, cả trong app.asar — kiểm bằng grep, phải ra 0);
+bảng màu riêng (dark: navy #0f1422 + hổ phách #f0b541; light: giấy ấm #fcfbf8 + hổ phách #c27a12), tab Files/Search/Tags dạng
+segmented, callout dạng thẻ viền + thanh nhãn. Tính tương thích chỉ nói bằng chuẩn chung (Markdown, wiki link, JSON Canvas,
+"ngôn ngữ truy vấn Dataview"). 105 bước kiểm thử đạt.
+**Ảnh hướng dẫn / quảng cáo**: chỉ chụp trên vault GIẢ — `node scripts/make-demo-vault.js E:/lumen-demo-vault` (~139k note bịa)
+rồi `THEME=dark node scripts/drive.js E:/lumen-demo-vault scripts/shots.js E:/lumen-shots`. Kết quả nằm trong vault:
+`Lumen Notes/Huong-dan-co-hinh/` (md + PDF + img) và `Lumen Notes/Quang-cao/` (5 ảnh 1920×1080, 3 ảnh 1080×1080).
+Trang quảng cáo dựng bằng một script Electron ngoài repo (ghép ảnh + chữ). drive.js giờ chạy với cờ không-dừng-vẽ-khi-bị-che
+(trước đó chụp ảnh bị treo khi cửa sổ bị che).
+
 1.12.0: nền Command Center = **thiên hà các note thật** (mỗi sao 1 note, nhánh = thư mục, thư mục chiếm >60% tự tách xuống thư mục con, hub gần lõi, sửa trong 7 ngày = sao trắng) + chế độ **Galaxy** (cuộn/kéo/rê/bấm mở note, tên hiện khi phóng to, chú giải tô sáng nhánh) — Eric yêu cầu 27/09 ("thiên hà phải tượng trưng cho các node"). Kiểm thử 38/38 (nguồn, WEAK). Vault thật 203k note: khung hình ~1 ms, vẽ lại khi phóng 15 ms.
 Bản mới nhất: **1.12.0**, exe ở `dist-1.12.0\win-unpacked\Lumen Notes.exe`. Trước đó 1.11.0 ở `dist-1.11.0\win-unpacked\Lumen Notes.exe` (portable: `dist-1.11.0\Lumen-Notes-1.11.0-portable.exe`).
 1.11.0 thêm **Command Center** (`src/command.js`): trang tổng quan dựng từ một note thường (`Command Center.md`,

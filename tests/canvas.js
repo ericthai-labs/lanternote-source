@@ -27,7 +27,7 @@ await sleep(1500);
 const moved = rd().nodes.find((n) => n.id === 't1');
 ok('dragging a card moves it and saves', moved.x !== 0 && moved.y !== 0, `x=${moved.x} y=${moved.y}`);
 ok('unknown fields kept', moved['x-extra'] === 'keep me' && rd()['x-top'] === 'also keep');
-ok('saved with tab indentation (Obsidian style)', fs.readFileSync(path.join(dir, 'Board.canvas'), 'utf8').includes('\n\t"nodes"'));
+ok('saved with tab indentation (usual JSON Canvas layout)', fs.readFileSync(path.join(dir, 'Board.canvas'), 'utf8').includes('\n\t"nodes"'));
 await ev("g('cvUndo').click()"); await sleep(1500);
 ok('undo puts it back', rd().nodes.find((n) => n.id === 't1').x === 0);
 

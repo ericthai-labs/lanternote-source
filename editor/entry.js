@@ -1,7 +1,7 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — Markdown editor (bundled by scripts/vendor.js into
 // src/vendor/editor.js, exposed as window.LumenEditor).
-// CodeMirror 6, the editor Obsidian is built on, with:
+// CodeMirror 6, with:
 //   • Markdown + GFM highlighting, headings drawn larger;
 //   • [[ completion of note names and #headings, # completion of tags;
 //   • history, search (Ctrl+F), Tab indent, soft wrapping;

@@ -1,7 +1,7 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Runs every ```dataview block found in a vault through the indexer, without
 // the window, and prints what each returns — a check that queries written for
-// Obsidian work here. Read-only.
+// other note apps work here. Read-only.
 //   node scripts/dv-run.js "<vault>" [cache dir]
 const { Worker } = require('worker_threads');
 const path = require('path'), fs = require('fs'), os = require('os');

@@ -1,9 +1,9 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
-// Lumen Notes — editing, like Obsidian.
+// Lumen Notes — editing.
 //   • Ctrl+E switches the open note between reading and editing (CodeMirror 6);
 //     edits are saved on their own ~0.8 s after typing stops, and before
 //     leaving the note or closing the window.
-//   • If the file changes on disk meanwhile (OneDrive, Obsidian…), an unedited
+//   • If the file changes on disk meanwhile (OneDrive, another editor…), an unedited
 //     note just reloads; an edited one shows a choice instead of overwriting.
 //   • New / rename / move / delete (to the recycle bin), new folder, daily
 //     note; renaming rewrites every [[link]] and [](link) that pointed to it.

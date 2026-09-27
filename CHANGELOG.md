@@ -2,6 +2,15 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.13.0
+
+### Changed
+- **A look of its own**: a new palette — deep navy with amber in dark mode, warm paper with amber in light mode (the accent colour can still be changed in Settings; the old default purple now follows the new one); the Files / Search / Tags switch is a segmented control; callouts are outlined cards with a label bar.
+- Texts in the app, the guide and the changelog describe what Lumen Notes does in its own words; other products are no longer named.
+
+### Fixed
+- Screenshots and tests no longer stall when the test window is covered by other windows.
+
 ## 1.12.0
 
 ### Added
@@ -33,7 +42,7 @@ All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Version
 ## 1.10.0
 
 ### Added
-- **Dataview queries**: ```` ```dataview ```` blocks written for the Obsidian Dataview plugin run in Lumen Notes and show as live tables and lists — `TABLE` / `TABLE WITHOUT ID` / `LIST`, `FROM` folders, tags and links, `WHERE`, `SORT`, `GROUP BY`, `FLATTEN`, `LIMIT`, frontmatter and inline `key:: value` fields, `file.*`, `this`, and the common functions (`date`, `dur`, `dateformat`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, …). Queries run over the whole index in the background (≈ 20 ms for a folder, under 2 s across 200,000 notes). `TASK`, `CALENDAR` and `dataviewjs` are not supported.
+- **Dataview queries**: ```` ```dataview ```` blocks written in the Dataview query language run in Lumen Notes and show as live tables and lists — `TABLE` / `TABLE WITHOUT ID` / `LIST`, `FROM` folders, tags and links, `WHERE`, `SORT`, `GROUP BY`, `FLATTEN`, `LIMIT`, frontmatter and inline `key:: value` fields, `file.*`, `this`, and the common functions (`date`, `dur`, `dateformat`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, …). Queries run over the whole index in the background (≈ 20 ms for a folder, under 2 s across 200,000 notes). `TASK`, `CALENDAR` and `dataviewjs` are not supported.
 - **Templates**: Alt+E inserts a template at the cursor; *New note from template…*; `<% tp.file.title %>`, `<% tp.date.now("…") %>`, `{{title}}`, `{{date}}`, `{{time}}` are filled in (Templater and core-templates syntax). The templates folder is found automatically or set in Settings.
 - Settings → Templates and → Dataview (date formats in query results).
 
@@ -43,7 +52,7 @@ All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Version
 ## 1.9.0
 
 ### Added
-- **Canvas**: open and edit `.canvas` files in the JSON Canvas 1.0 format — **interchangeable with Obsidian**. Text cards (Markdown), note / picture / file cards, web-page cards and groups; arrows with labels between card sides; colours; multi-select; drag, resize, zoom; undo / redo; autosave with protection against changes made elsewhere. Fields the app does not know are kept untouched.
+- **Canvas**: open and edit `.canvas` files in the open JSON Canvas 1.0 format — **interchangeable with other apps that use it**. Text cards (Markdown), note / picture / file cards, web-page cards and groups; arrows with labels between card sides; colours; multi-select; drag, resize, zoom; undo / redo; autosave with protection against changes made elsewhere. Fields the app does not know are kept untouched.
 - New canvas from the File menu, the command palette or the file tree context menu. Canvases appear in the file tree and quick open (🧩).
 - Renaming a note updates the canvases that show it.
 
@@ -89,11 +98,11 @@ All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Version
 ## 1.3.0
 
 ### Added
-- **Editing like Obsidian** (CodeMirror 6 editor): **Ctrl+E** read ⇄ edit, **autosave**, `[[` and `#` completion, Ctrl+B / I / K, Ctrl+Enter for tasks, pasted pictures stored as attachments.
+- **Editing** (CodeMirror 6 editor): **Ctrl+E** read ⇄ edit, **autosave**, `[[` and `#` completion, Ctrl+B / I / K, Ctrl+Enter for tasks, pasted pictures stored as attachments.
 - New note (**Ctrl+N**), click an unresolved link to create it, daily note, new folder.
 - **Rename / move rewrites every link** pointing to the note; delete only moves to the recycle bin.
 - Task checkboxes clickable in reading view; context menus; **command palette (Ctrl+P)**.
-- **No silent overwrite** when a file is changed elsewhere (OneDrive, Obsidian): the app asks which version to keep.
+- **No silent overwrite** when a file is changed elsewhere (OneDrive, another editor): the app asks which version to keep.
 - **Per-note undo history**; **restore an earlier version** (copies at most every 5 minutes, kept 14 days).
 - Pending edits are saved before the window closes.
 
@@ -124,4 +133,4 @@ All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Version
 
 ## 1.0.0
 
-- Original *MQA Notes*: an Obsidian-style **reader** for a folder of Markdown notes (`[[links]]`, backlinks, tags, callouts, embedded notes and pictures, mermaid diagrams, search, quick open). Read-only, up to 50,000 files.
+- Original *MQA Notes*: a **reader** for a folder of Markdown notes (`[[links]]`, backlinks, tags, callouts, embedded notes and pictures, mermaid diagrams, search, quick open). Read-only, up to 50,000 files.

@@ -91,7 +91,7 @@
     return { links: [...links], tags: [...tags], fields };
   }
 
-  // Obsidian-style link resolution: exact path, then relative to the note,
+  // Wiki-link resolution: exact path, then relative to the note,
   // then any file with that name (shortest path wins).
   // `has(path)` answers whether a vault file exists; `byBase` maps a
   // lower-case basename to the paths carrying it.

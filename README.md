@@ -1,11 +1,11 @@
-# Lumen Notes — ghi chú Markdown kiểu Obsidian (desktop)
+# Lumen Notes — ghi chú Markdown cho thư mục rất lớn (desktop)
 
 © 2026 Eric Thai - Thai Ba Hoa. Mọi quyền được bảo lưu — xem `LICENSE.txt`. Không sao chép / phân phối khi chưa có
 sự đồng ý bằng văn bản của tác giả. Thư viện mã nguồn mở đi kèm: `THIRD-PARTY-NOTICES.txt`
 (tự sinh bởi `scripts/notices.js`, phải đi kèm mọi bản phân phối).
 
 App desktop độc lập, **không liên quan tới dashboard** (`index.html` / `classic.html`, `APP_REV`).
-Mở một thư mục ghi chú `.md` (ví dụ vault Obsidian) và đọc như Obsidian. Chỉ đọc, không sửa file.
+Mở một thư mục ghi chú `.md` và đọc, sửa, tìm, vẽ đồ thị.
 Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình, thư viện đóng gói sẵn, chạy không cần mạng.
 
 ## Dùng
@@ -13,7 +13,7 @@ Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình
 - **Windows:** tải `Lumen-Notes-x.y.z-portable.exe` (GitHub → Actions → "Lumen Notes (desktop build)"
   → Artifacts), chạy trực tiếp, không cần cài, không cần quyền admin.
 - Lần đầu: **Open a folder** → chọn thư mục vault. Lần sau app tự mở lại thư mục + ghi chú cuối.
-- Sửa file bằng Obsidian / VS Code / OneDrive đồng bộ → app tự nạp lại trong ~1 giây.
+- Sửa file bằng app khác / VS Code / OneDrive đồng bộ → app tự nạp lại trong ~1 giây.
 
 | Phím | Việc |
 |---|---|
@@ -26,7 +26,7 @@ Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình
 | Ctrl+P | In / lưu PDF ghi chú đang mở |
 | Ctrl+R | Nạp lại thư mục |
 
-## Hỗ trợ cú pháp Obsidian
+## Cú pháp Markdown hỗ trợ (wiki link, nhúng, callout, front matter…)
 
 `[[Ghi chú]]`, `[[Ghi chú|tên hiển thị]]`, `[[Ghi chú#Mục]]`, `[[Ghi chú#^block]]`; nhúng
 `![[Ghi chú]]`, `![[Ghi chú#Mục]]`, `![[ảnh.png|300]]`, audio/video; link Markdown thường
@@ -73,7 +73,7 @@ Chưa có: công thức toán (LaTeX), Dataview, canvas, plugin, xem trực ti�
 | Dựng đồ thị toàn bộ | ~0,15 s (bố cục tiếp tục trên GPU) |
 | Đồ thị khi bố cục đang chạy | ~120 FPS (RTX 5070 Ti, hub links ẩn); ~19 FPS nếu hiện tất cả |
 
-Cách làm (học từ Obsidian, cosmos.gl/Cosmograph, sigma.js):
+Cách làm (tham khảo cosmos.gl/Cosmograph, sigma.js):
 - **Worker index** (`indexer.js`, worker thread): đọc, phân tích link/tag, giữ bản chữ thường của mọi
   ghi chú để tìm kiếm (`Buffer.indexOf`), trả lời tìm kiếm/snippet. Cửa sổ chỉ nhận chỉ mục gọn
   (danh sách đường dẫn + mảng link `Uint32Array`), nội dung ghi chú đọc khi mở.

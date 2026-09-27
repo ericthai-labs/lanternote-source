@@ -161,7 +161,7 @@ const Atlas = (() => {
   // ---------------- overview picture ----------------
   function composeOverview(r) {
     const dark = document.documentElement.dataset.theme === 'dark';
-    const bg = rgb(css('--bg') || (dark ? '#1e1e1e' : '#ffffff'));
+    const bg = rgb(css('--bg') || (dark ? '#0f1422' : '#fcfbf8'));
     const ec = dark ? [150, 155, 165] : [110, 115, 125];
     let mx = 0;
     for (let p = 0; p < r.dens.length; p += 7) if (r.dens[p] > mx) mx = r.dens[p];
@@ -236,7 +236,7 @@ const Atlas = (() => {
     const t0 = performance.now();
     const w = W(), h = H(), dpr = dprNow();
     const dark = document.documentElement.dataset.theme === 'dark';
-    const bg = css('--bg') || '#fff', fg = css('--text') || '#222', accent = css('--accent') || '#7b5bd6';
+    const bg = css('--bg') || '#fff', fg = css('--text') || '#222', accent = css('--accent') || '#c27a12';
     const pos = M.pos, k = view.k, ox = w / 2 - view.x * k, oy = h / 2 - view.y * k;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);

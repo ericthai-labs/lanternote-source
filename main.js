@@ -10,7 +10,7 @@ const { Worker } = require('worker_threads');
 const crypto = require('crypto');
 
 const MD_EXT = new Set(['.md', '.markdown']);
-const SKIP_DIRS = new Set(['node_modules', '.git', '.obsidian', '.trash']);
+const SKIP_DIRS = new Set(['node_modules']); // folders starting with '.' are skipped anyway
 
 // The app was called "MQA Notes" before 1.5. Its settings, caches and
 // recovery copies are carried over once, so a renamed build starts where the
@@ -241,7 +241,7 @@ ipcMain.handle('note:load', async (_e, rel) => {
   const [text, st] = await Promise.all([fs.promises.readFile(abs, 'utf8'), fs.promises.stat(abs)]);
   return { text, mtime: st.mtimeMs };
 });
-// File recovery (like Obsidian's core plugin): before a note is overwritten,
+// File recovery: before a note is overwritten,
 // its previous text is kept in userData/recovery — at most one copy per note
 // every 5 minutes, for 14 days. Never inside the vault, never synced.
 const prefs = () => readSettings().prefs || {};
@@ -269,7 +269,7 @@ ipcMain.handle('note:versions', async (_e, rel) => {
   } catch { return []; }
 });
 
-// Save. If the file changed on disk since `baseMtime` (OneDrive, Obsidian,
+// Save. If the file changed on disk since `baseMtime` (OneDrive, another editor,
 // another program), nothing is written and the other version is returned.
 ipcMain.handle('note:save', async (_e, rel, text, baseMtime, force) => {
   const abs = target(rel);

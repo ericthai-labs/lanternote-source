@@ -1,6 +1,6 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
-// Lumen Notes — Dataview query language (DQL), compatible with the Obsidian
-// Dataview plugin, so ```dataview blocks written for Obsidian give the same
+// Lumen Notes — query language compatible with the Dataview query
+// language (DQL), so ```dataview blocks written for it elsewhere give the same
 // result here. Loaded by the indexer (require) which runs queries over the
 // whole vault index, and by the window (<script>) which formats results.
 //

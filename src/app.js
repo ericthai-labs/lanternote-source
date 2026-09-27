@@ -164,7 +164,7 @@ marked.use({
       renderer(t) { return `<a class="tag" data-tag="${esc(t.tag)}">#${esc(t.tag)}</a>`; },
     },
     {
-      // %% Obsidian comments %% are hidden in reading view
+      // %% comments %% are hidden in reading view
       name: 'comment', level: 'inline',
       start(src) { const i = src.indexOf('%%'); return i < 0 ? undefined : i; },
       tokenizer(src) { const m = /^%%[\s\S]*?%%/.exec(src); if (m) return { type: 'comment', raw: m[0] }; },
@@ -852,7 +852,7 @@ window.api.onMenu((cmd) => {
     flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();
 });
-// files changed on disk (edited in Obsidian, VS Code, synced by OneDrive…)
+// files changed on disk (edited in another app, VS Code, synced by OneDrive…)
 // the indexer already re-read only the changed files; this just swaps the index in
 window.api.onChanged((res) => applyChange(res));
 // progress of a long open / background indexing

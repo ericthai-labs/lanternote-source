@@ -132,7 +132,7 @@ const GpuGraph = (() => {
     const dark = document.documentElement.dataset.theme === 'dark';
     const big = n > 20000;
     return {
-      backgroundColor: css('--bg') || (dark ? '#1e1e1e' : '#ffffff'),
+      backgroundColor: css('--bg') || (dark ? '#0f1422' : '#fcfbf8'),
       spaceSize: big ? 8192 : 4096,
       pointDefaultSize: 3,
       pointSizeScale: big ? 0.6 : 1,

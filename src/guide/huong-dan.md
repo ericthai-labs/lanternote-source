@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng Lumen Notes
 
-Lumen Notes đọc và sửa một **thư mục ghi chú Markdown** (`.md`) — ví dụ một vault Obsidian — ngay trên máy của bạn. Không cần mạng, không gửi dữ liệu đi đâu. Ứng dụng được làm để chạy mượt cả với thư mục rất lớn (đã thử với khoảng 190.000 ghi chú).
+Lumen Notes đọc và sửa một **thư mục ghi chú Markdown** (`.md`) ngay trên máy của bạn. Không cần mạng, không gửi dữ liệu đi đâu. Ứng dụng được làm để chạy mượt cả với thư mục rất lớn (đã thử với khoảng 190.000 ghi chú).
 
 > [!tip] Mở lại hướng dẫn này bất cứ lúc nào
 > Nhấn **F1**, hoặc menu **Help → User guide**, hoặc gõ "guide" trong Command palette (**Ctrl+P**).
@@ -25,7 +25,7 @@ Màn hình gồm ba cột:
 
 - Bấm một liên kết `[[Tên ghi chú]]` để mở ghi chú đó. **Alt+←** / **Alt+→** để lùi / tiến.
 - Liên kết màu nhạt là ghi chú **chưa tồn tại** — bấm vào để tạo mới.
-- Các cú pháp kiểu Obsidian đều hiển thị được: `[[Ghi chú#Mục]]`, `![[Ghi chú]]` (nhúng), `![[ảnh.png]]`, `#tag`, callout `> [!warning]`, `==tô sáng==`, `%%ghi chú ẩn%%`, bảng, danh sách việc, sơ đồ ` ```mermaid `, và phần thuộc tính (front matter) ở đầu ghi chú.
+- Các cú pháp Markdown mở rộng đều hiển thị được: `[[Ghi chú#Mục]]`, `![[Ghi chú]]` (nhúng), `![[ảnh.png]]`, `#tag`, callout `> [!warning]`, `==tô sáng==`, `%%ghi chú ẩn%%`, bảng, danh sách việc, sơ đồ ` ```mermaid `, và phần thuộc tính (front matter) ở đầu ghi chú.
 - **Checkbox** trong danh sách việc bấm được ngay ở chế độ đọc — thay đổi được ghi vào file.
 - **Show in folder** ở đầu ghi chú mở vị trí file trong File Explorer.
 
@@ -73,7 +73,7 @@ Nhấn **Ctrl+E** (hoặc nút ✎) để chuyển giữa **đọc** và **sửa
 | Tab / Shift+Tab | Thụt / bỏ thụt dòng |
 
 > [!warning] Khi file bị sửa ở nơi khác
-> Nếu trong lúc bạn đang sửa, file bị thay đổi bởi OneDrive, Obsidian hay người khác, Lumen Notes **không ghi đè** mà hiện thông báo: chọn **Keep my version** (giữ bản của bạn) hoặc **Load the other version** (lấy bản kia). Nếu bạn chưa gõ gì, bản mới được nạp tự động.
+> Nếu trong lúc bạn đang sửa, file bị thay đổi bởi OneDrive, một ứng dụng khác hay người khác, Lumen Notes **không ghi đè** mà hiện thông báo: chọn **Keep my version** (giữ bản của bạn) hoặc **Load the other version** (lấy bản kia). Nếu bạn chưa gõ gì, bản mới được nạp tự động.
 
 ## 5. Quản lý ghi chú và thư mục
 
@@ -86,7 +86,7 @@ Nhấn **Ctrl+E** (hoặc nút ✎) để chuyển giữa **đọc** và **sửa
 
 ## 6. Canvas
 
-Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối chúng bằng **mũi tên** — dùng file `.canvas` chuẩn JSON Canvas, **mở được cả trong Obsidian** và ngược lại.
+Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối chúng bằng **mũi tên** — dùng file `.canvas` theo chuẩn mở JSON Canvas, **mở được trong các ứng dụng khác hỗ trợ chuẩn này** và ngược lại.
 
 - **Tạo**: menu File → *New canvas*, Command palette, hoặc chuột phải trên cây thư mục → *New canvas here*. Canvas hiện trong cây thư mục với biểu tượng 🧩.
 - **Loại thẻ**: *Card* (chữ Markdown), *Note / file* (hiện nội dung ghi chú, ảnh hoặc tên file), *Link* (trang web), *Group* (khung nhóm các thẻ).
@@ -101,7 +101,7 @@ Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối 
 
 ## 7. Truy vấn Dataview và mẫu ghi chú
 
-**Truy vấn Dataview** — các khối ` ```dataview ` viết cho plugin Dataview của Obsidian chạy luôn trong Lumen Notes, hiện thành bảng hoặc danh sách, **tự cập nhật** khi ghi chú thay đổi. Cùng một ghi chú mở bằng Obsidian hay Lumen Notes đều ra cùng kết quả.
+**Truy vấn Dataview** — các khối ` ```dataview ` viết theo ngôn ngữ truy vấn Dataview chạy luôn trong Lumen Notes, hiện thành bảng hoặc danh sách, **tự cập nhật** khi ghi chú thay đổi.
 
 - Hỗ trợ: `TABLE`, `TABLE WITHOUT ID`, `LIST`, `FROM "thư mục"` (nối bằng `OR` / `AND`, loại trừ bằng `-`), `FROM #tag`, `FROM [[ghi chú]]`, `WHERE`, `SORT … ASC/DESC`, `GROUP BY`, `FLATTEN`, `LIMIT`.
 - Trường: thuộc tính đầu ghi chú (front matter), trường viết trong bài `khoa:: giá trị`, và `file.name`, `file.link`, `file.folder`, `file.mtime`, `file.ctime`, `file.tags`, `file.inlinks`, `file.outlinks`, `this.…`, `row["tên-có-gạch"]`.
@@ -143,7 +143,7 @@ Trang tổng quan của cả thư mục: bấm nút **⌂** trên thanh công c�
 
 Chưa làm gì thì trang hiện **bố cục có sẵn**: số ghi chú, liên kết, tag, số ghi chú sửa hôm nay / 7 ngày; các thư mục cấp 1 (bấm để mở thư mục đó ở cột trái); ghi chú sửa gần đây; tag dùng nhiều; và các ghi chú có trường `due` trong 14 ngày tới.
 
-**Tự thiết kế trang**: bấm **Layout** ở thanh dưới. Ứng dụng tạo ghi chú `Command Center.md` ở gốc thư mục (đổi tên/đường dẫn trong **Settings → Command Center**) và mở ra để sửa. Đó là một ghi chú Markdown bình thường, mở bằng Obsidian cũng đọc được:
+**Tự thiết kế trang**: bấm **Layout** ở thanh dưới. Ứng dụng tạo ghi chú `Command Center.md` ở gốc thư mục (đổi tên/đường dẫn trong **Settings → Command Center**) và mở ra để sửa. Đó là một ghi chú Markdown bình thường, mở bằng ứng dụng nào cũng đọc được:
 
 - `# Left`, `# Center`, `# Right` (hoặc `# Trái`, `# Giữa`, `# Phải`) chọn cột. Không có các tiêu đề này thì thẻ xếp thành lưới.
 - Tiêu đề `#` đầu tiên không phải tên cột là **tên trang** (ví dụ `# Command Center`).
@@ -170,7 +170,7 @@ SORT han_chot ASC
 ```
 ~~~
 
-Trang tự cập nhật khi ghi chú thay đổi (kể cả sửa bằng Obsidian hay đồng bộ OneDrive). Ô đánh dấu `- [ ]` trên trang chỉ để xem; muốn tick thì mở ghi chú.
+Trang tự cập nhật khi ghi chú thay đổi (kể cả sửa bằng ứng dụng khác hay đồng bộ OneDrive). Ô đánh dấu `- [ ]` trên trang chỉ để xem; muốn tick thì mở ghi chú.
 
 **Thiên hà là chính thư mục ghi chú của bạn**: mỗi ngôi sao là một ghi chú.
 
@@ -248,7 +248,7 @@ Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
 **Dữ liệu có bị gửi lên mạng không?**
 Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.
 
-**Sửa file bằng Obsidian / VS Code cùng lúc có sao không?**
+**Sửa file bằng ứng dụng khác / VS Code cùng lúc có sao không?**
 Được. Lumen Notes tự nhận thay đổi trong khoảng 1 giây. Nếu cả hai bên cùng sửa một ghi chú, xem mục *Khi file bị sửa ở nơi khác* ở phần 4.
 
 **Đồ thị chậm?**

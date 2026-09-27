@@ -1,6 +1,6 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
 // Lumen Notes — Canvas: open and edit `.canvas` files in the JSON Canvas 1.0
-// format (jsoncanvas.org), the format Obsidian uses, so a canvas made in
+// format (jsoncanvas.org), an open format shared by several note apps, so a canvas made in
 // either app opens in the other.
 //   Cards: text (Markdown), file (a note, an image or any file), link (web
 //   address) and group. Arrows between card sides, with labels and colours.
@@ -36,7 +36,7 @@ const CanvasView = (() => {
     if (!Array.isArray(d.edges)) d.edges = [];
     return d;
   }
-  const serialise = () => JSON.stringify(data, null, '\t'); // Obsidian writes tabs
+  const serialise = () => JSON.stringify(data, null, '\t'); // the usual JSON Canvas layout
 
   async function open(p) {
     await flush();
