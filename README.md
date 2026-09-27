@@ -101,8 +101,8 @@ chặn đường dẫn thoát ra ngoài vault), `indexer.js` (worker: đọc, ca
 (cầu nối IPC), `src/` (giao diện: `core.js` phân tích link dùng chung với worker, `app.js`,
 `graph.js`, `style.css`).
 
-Mỗi lần tăng `version` trong `package.json` phải thêm mục tương ứng vào **`CHANGELOG.md`**
-(Thêm / Thay đổi / Sửa lỗi); `npm run dist:*` tự kiểm tra và dừng nếu thiếu.
+Mỗi lần tăng `version` trong `package.json` phải thêm mục `## x.y.z` vào **`CHANGELOG.md`**
+(tiếng Anh, không ghi ngày; Added / Changed / Fixed); `npm run dist:*` tự kiểm tra và dừng nếu thiếu.
 
 Kiểm thử hiệu năng / tự động:
 ```

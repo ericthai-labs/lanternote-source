@@ -1,89 +1,89 @@
-# Nhật ký thay đổi — Lumen Notes
+# Changelog — Lumen Notes
 
-Mọi thay đổi đáng chú ý của Lumen Notes (trước là *MQA Notes*) được ghi ở đây, bản mới nhất ở trên cùng. Cách đánh số phiên bản: `CHÍNH.PHỤ.SỬA` — tăng số **PHỤ** khi thêm tính năng, số **SỬA** khi chỉ sửa lỗi.
+All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
-## 1.9.0 — 27/09/2026
+## 1.9.0
 
-### Thêm
-- **Canvas**: mở và sửa file `.canvas` theo chuẩn JSON Canvas 1.0 — **dùng chung được với Obsidian**. Thẻ chữ (Markdown), thẻ ghi chú / ảnh / file, thẻ trang web, khung nhóm; nối thẻ bằng mũi tên có nhãn; tô màu; chọn nhiều; kéo, đổi kích thước, phóng to/thu nhỏ; hoàn tác / làm lại; tự lưu và bảo vệ khi file bị sửa ở nơi khác. Các trường lạ trong file được giữ nguyên.
-- Tạo canvas mới: menu File, Command palette, chuột phải trên cây thư mục. Canvas hiện trong cây thư mục và Quick open (🧩).
-- Đổi tên ghi chú thì các canvas chứa thẻ của ghi chú đó cũng tự cập nhật.
+### Added
+- **Canvas**: open and edit `.canvas` files in the JSON Canvas 1.0 format — **interchangeable with Obsidian**. Text cards (Markdown), note / picture / file cards, web-page cards and groups; arrows with labels between card sides; colours; multi-select; drag, resize, zoom; undo / redo; autosave with protection against changes made elsewhere. Fields the app does not know are kept untouched.
+- New canvas from the File menu, the command palette or the file tree context menu. Canvases appear in the file tree and quick open (🧩).
+- Renaming a note updates the canvases that show it.
 
-### Sửa lỗi
-- Canvas và file ảnh bị sửa bởi chương trình khác nay được nhận ra và nạp lại (trước đây chỉ ghi chú `.md` được theo dõi).
-- Tên mới gõ vào tiêu đề ghi chú không còn bị mất nếu chuyển sang ghi chú khác mà ô tiêu đề chưa kịp "rời" (xảy ra khi cửa sổ không được chọn).
+### Fixed
+- Canvases and pictures changed by another program are now noticed and reloaded (only `.md` notes were watched before).
+- A new name typed into a note's title is no longer lost when switching notes before the field loses focus (happened when the window was not focused).
 
-## 1.8.0 — 27/09/2026
+## 1.8.0
 
-### Thêm
-- **Trình xem ảnh** toàn màn hình: bấm vào ảnh trong ghi chú, hoặc file ảnh trong cây thư mục / Quick open. Phóng to tại con trỏ, kéo, xoay, *Fit* / *100%*, ← → chuyển ảnh, hiện kích thước và dung lượng, *Show in folder*, *Open with…*. Hỗ trợ PNG, JPG, GIF, WebP, SVG, BMP, AVIF, ICO.
-- File ảnh hiện trong cây thư mục và Quick open (biểu tượng 🖼); tắt được trong Cài đặt → Files & links.
-- Nhật ký thay đổi này, xem trong app tại **Help → What's new**.
+### Added
+- **Image viewer**: full-window viewer for pictures in notes, the file tree and quick open. Zoom at the pointer, drag, rotate, *Fit* / *100%*, ← → to move between pictures, size and file size, *Show in folder*, *Open with…*. PNG, JPG, GIF, WebP, SVG, BMP, AVIF, ICO.
+- Pictures listed in the file tree and quick open (🖼); can be hidden in Settings → Files & links.
+- This changelog, shown in the app under **Help → What's new**.
 
-## 1.7.0 — 27/09/2026
+## 1.7.0
 
-### Thêm
-- **Hướng dẫn sử dụng tiếng Việt** ngay trong app: **F1**, Help → User guide, Command palette, màn hình chào.
+### Added
+- **User guide (Vietnamese)** inside the app: **F1**, Help → User guide, command palette, welcome screen.
 
-### Thay đổi
-- Trang About chỉ còn tên, phiên bản, bản quyền, tác giả và giấy phép; mở thư mục cài đặt và đặt lại cài đặt chuyển sang mục mới **Advanced**.
-- Menu **Help** đặt sau **View** (đúng quy ước Windows).
+### Changed
+- The About page shows only the product, version, copyright, author and licences; opening the data folder and resetting settings moved to a new **Advanced** section.
+- The **Help** menu sits after **View** (Windows convention).
 
-## 1.6.0 — 27/09/2026
+## 1.6.0
 
-### Thêm
-- Ghi nhận **bản quyền tác giả Eric Thai - Thai Ba Hoa**: `LICENSE.txt`, thuộc tính file exe (Company, Copyright), Help → About / Licence, trang About, dòng bản quyền đầu mỗi file mã nguồn.
-- `THIRD-PARTY-NOTICES.txt`: giấy phép của 34 thư viện mã nguồn mở đi kèm (bắt buộc khi phân phối).
+### Added
+- **Authorship and copyright of Eric Thai - Thai Ba Hoa**: `LICENSE.txt`, exe properties (Company, Copyright), Help → About / Licence, About page, copyright line at the top of every source file.
+- `THIRD-PARTY-NOTICES.txt`: licences of the 34 bundled open-source packages (required when distributing).
 
-## 1.5.0 — 27/09/2026
+## 1.5.0
 
-### Thay đổi
-- **Đổi tên MQA Notes → Lumen Notes** (ứng dụng không dành riêng cho MQA). File exe: `Lumen-Notes-x.y.z-portable.exe`. Cài đặt, bộ nhớ đệm và bản sao khôi phục của bản cũ được tự chuyển sang ở lần mở đầu tiên.
+### Changed
+- **Renamed MQA Notes → Lumen Notes** (the app is not specific to MQA). Exe: `Lumen-Notes-x.y.z-portable.exe`. Settings, caches and recovery copies of the old version are carried over on first start.
 
-### Thêm
-- Nút **↶ Undo**, **↷ Redo** và **🕘 Versions** trên thanh soạn thảo.
+### Added
+- **↶ Undo**, **↷ Redo** and **🕘 Versions** buttons on the editor toolbar.
 
-## 1.4.0 — 27/09/2026
+## 1.4.0
 
-### Thêm
-- **Trang Cài đặt** (**Ctrl+,** hoặc nút ⚙): giao diện (sáng / tối / theo Windows, cỡ chữ, độ rộng dòng, font, màu nhấn), trình soạn thảo (chế độ mở, thời gian tự lưu, chính tả), vị trí ghi chú mới và ảnh dán, cập nhật liên kết khi đổi tên, hỏi trước khi xoá, **thư mục bỏ qua**, ghi chú hằng ngày (thư mục, tên, mẫu), đồ thị, khôi phục phiên bản.
+### Added
+- **Settings page** (**Ctrl+,** or ⚙): appearance (light / dark / follow Windows, text size, line width, font, accent colour), editor (default view, autosave delay, spell check), where new notes and pasted pictures go, link updates on rename, delete confirmation, **folders to ignore**, daily notes (folder, name format, template), graph, file recovery.
 
-## 1.3.0 — 27/09/2026
+## 1.3.0
 
-### Thêm
-- **Sửa ghi chú** như Obsidian (trình soạn thảo CodeMirror 6): **Ctrl+E** đọc ⇄ sửa, **tự lưu**, gợi ý `[[` và `#`, Ctrl+B / I / K, Ctrl+Enter cho checkbox, dán ảnh thành file đính kèm.
-- Tạo ghi chú (**Ctrl+N**), bấm link chưa có để tạo, ghi chú hằng ngày, thư mục mới.
-- **Đổi tên / di chuyển tự sửa mọi liên kết** trỏ tới ghi chú; xoá chỉ chuyển vào Thùng rác.
-- Bấm checkbox ở chế độ đọc để đánh dấu việc; menu chuột phải; **Command palette (Ctrl+P)**.
-- **Không ghi đè** khi file bị sửa ở nơi khác (OneDrive, Obsidian): hỏi giữ bản nào.
-- **Hoàn tác riêng cho từng ghi chú**; **khôi phục phiên bản cũ** (bản sao ≤ 5 phút/lần, giữ 14 ngày).
-- Lưu nội dung đang sửa trước khi đóng cửa sổ.
+### Added
+- **Editing like Obsidian** (CodeMirror 6 editor): **Ctrl+E** read ⇄ edit, **autosave**, `[[` and `#` completion, Ctrl+B / I / K, Ctrl+Enter for tasks, pasted pictures stored as attachments.
+- New note (**Ctrl+N**), click an unresolved link to create it, daily note, new folder.
+- **Rename / move rewrites every link** pointing to the note; delete only moves to the recycle bin.
+- Task checkboxes clickable in reading view; context menus; **command palette (Ctrl+P)**.
+- **No silent overwrite** when a file is changed elsewhere (OneDrive, Obsidian): the app asks which version to keep.
+- **Per-note undo history**; **restore an earlier version** (copies at most every 5 minutes, kept 14 days).
+- Pending edits are saved before the window closes.
 
-### Thay đổi
-- In / lưu PDF chuyển vào menu File (Ctrl+P giờ là Command palette).
+### Changed
+- Print / save as PDF moved to the File menu (Ctrl+P is now the command palette).
 
-## 1.2.0 — 27/09/2026
+## 1.2.0
 
-### Thêm
-- **Đồ thị kiểu "Bản đồ"** (mặc định): bố cục tính một lần rồi lưu lại, vẽ theo mức chi tiết như bản đồ số — **chạy mượt cả trên máy không có card đồ hoạ** (máy yếu giả lập: 90–164 khung hình/giây, bản cũ 0,5).
-- **Tìm không dấu** ("tau bay" ra "tàu bay"), tìm theo đoạn mã tài liệu ("29-11", "801-a").
+### Added
+- **"Map" graph engine** (default): the layout is computed once and cached, then drawn by level of detail like a web map — **smooth even without a graphics card** (simulated low-end PC: 90–164 fps, previously 0.5).
+- **Search without Vietnamese diacritics** ("tau bay" finds "tàu bay"); search by document-code parts ("29-11", "801-a").
 
-### Thay đổi
-- Chỉ mục tìm kiếm nén lưu trên đĩa: bộ nhớ cho tìm kiếm giảm từ ~500 MB xuống 50 MB; mở lại app không phải đọc lại toàn bộ ghi chú. Tìm theo từ và đầu từ (không còn tìm chuỗi nằm giữa từ).
+### Changed
+- Compact on-disk search index: search memory down from ~500 MB to 50 MB; reopening no longer re-reads every note. Search matches words and word beginnings (no longer text inside a word).
 
-## 1.1.0 — 26/09/2026
+## 1.1.0
 
-### Thêm
-- **Chịu được thư mục ~200.000 ghi chú** (thử trên thư viện 190.522 ghi chú, 2,49 triệu liên kết): đọc và lập chỉ mục trong luồng riêng, bộ nhớ đệm trên đĩa — mở lại ~1–2 giây thay vì đọc lại từ đầu.
-- **Đồ thị (graph view)**: toàn bộ ghi chú hoặc quanh ghi chú đang mở, màu theo thư mục, tô sáng theo tên.
-- Cập nhật tăng dần khi file thay đổi trên đĩa; phát hiện cả thay đổi xảy ra lúc app đang tắt.
+### Added
+- **Vaults of ~200,000 notes** (tested on 190,522 notes, 2.49 million links): reading and indexing on a background thread, on-disk cache — reopening in ~1–2 s instead of re-reading everything.
+- **Graph view**: whole vault or around the open note, coloured by folder, highlight by name.
+- Incremental updates when files change on disk, including changes made while the app was closed.
 
-### Sửa lỗi
-- Đồ thị lag trên thư viện lớn (19 → 120 khung hình/giây): bỏ đọc ngược dữ liệu từ card đồ hoạ khi vẽ nhãn, mặc định ẩn liên kết của các ghi chú "trung tâm" có hơn 1.000 liên kết (tuỳ chọn **Hub links**).
+### Fixed
+- Graph lag on large vaults (19 → 120 fps): no GPU read-backs while drawing labels; links of "hub" notes with more than 1,000 links hidden by default (**Hub links** option).
 
-### Thay đổi
-- Giới hạn số file tăng từ 50.000 lên 1.000.000.
+### Changed
+- File limit raised from 50,000 to 1,000,000.
 
-## 1.0.0 — trước 26/09/2026
+## 1.0.0
 
-- Bản gốc *MQA Notes*: trình **đọc** thư mục Markdown kiểu Obsidian (liên kết `[[...]]`, backlinks, tag, callout, nhúng ghi chú và ảnh, sơ đồ mermaid, tìm kiếm, mở nhanh). Chỉ đọc, giới hạn 50.000 file.
+- Original *MQA Notes*: an Obsidian-style **reader** for a folder of Markdown notes (`[[links]]`, backlinks, tags, callouts, embedded notes and pictures, mermaid diagrams, search, quick open). Read-only, up to 50,000 files.

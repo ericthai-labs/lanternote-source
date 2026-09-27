@@ -6,9 +6,10 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const log = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
-const re = new RegExp('^## \\[?' + version.replace(/\./g, '\\.') + '\\]?\\s', 'm');
+// a heading "## x.y.z" — English, no date (the author's convention)
+const re = new RegExp('^## \\[?' + version.replace(/\./g, '\\.') + '\\]?[ \\t]*$', 'm');
 if (!re.test(log)) {
-  console.error(`CHANGELOG.md has no entry for version ${version}.\nAdd a "## ${version} — dd/mm/yyyy" section (Thêm / Thay đổi / Sửa lỗi) before building.`);
+  console.error(`CHANGELOG.md has no entry for version ${version}.\nAdd a "## ${version}" section (Added / Changed / Fixed, in English, without a date) before building.`);
   process.exit(1);
 }
 console.log(`changelog: entry for ${version} found`);

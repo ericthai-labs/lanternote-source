@@ -33,7 +33,7 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   zoom tại con trỏ, kéo, xoay, 100%/Fit, ← → lướt ảnh, kích thước + dung lượng, Show in folder, Open with.
 
 - Nhật ký thay đổi: `CHANGELOG.md` (xem trong app: Help → What's new). **Quy ước:** mỗi lần tăng
-  `version` phải thêm mục vào CHANGELOG; `npm run dist:*` tự chặn nếu thiếu (`scripts/check-changelog.js`).
+  `version` phải thêm mục `## x.y.z` vào CHANGELOG (tiếng Anh, không ghi ngày); `npm run dist:*` tự chặn nếu thiếu (`scripts/check-changelog.js`).
   Git tag `v1.0.0` … `v1.8.0` đánh dấu từng bản.
 
 - 1.9 (27/09): **Canvas** (`src/canvas.js`) — JSON Canvas 1.0, dùng chung với Obsidian; 17/17 test.
