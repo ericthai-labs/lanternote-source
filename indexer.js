@@ -21,7 +21,7 @@ const DQL = require('./src/dataview.js');
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules']); // folders starting with '.' are skipped anyway
 const MAX_FILES = 1_000_000;
-const CACHE_VERSION = 4; // 4: fields (frontmatter + inline) and ctime for Dataview
+const CACHE_VERSION = 5; // 4: fields (frontmatter + inline) and ctime for Dataview; 5: tasks
 const IO = 64;                         // concurrent file operations
 const cacheDir = workerData.cacheDir;
 
@@ -133,9 +133,10 @@ function keepText(p, text) {
 async function readNote(p) {
   const abs = path.join(S.root, p);
   const [text, st] = await Promise.all([fs.promises.readFile(abs, 'utf8'), fs.promises.stat(abs)]);
-  const { links, tags, fields } = Core.parseNote(text);
+  const { links, tags, fields, tasks } = Core.parseNote(text);
   const m = { mtime: st.mtimeMs, ctime: st.birthtimeMs || st.mtimeMs, size: st.size, links, tags };
   if (fields) m.fields = fields;
+  if (tasks) m.tasks = tasks;
   S.meta.set(p, m);
   keepText(p, text);
 }
@@ -447,11 +448,55 @@ function dvQuery(src, origin) {
       cday: { t: 'date', ms: new Date(m.ctime || m.mtime || 0).setHours(0, 0, 0, 0), time: false },
       size: m.size || 0, tags: (m.tags || []).map((t) => '#' + t), etags: (m.tags || []).map((t) => '#' + t),
       day: day ? DQL.parseDate(day[1]) : null, frontmatter: m.fields || {},
+      tasks: (m.tasks || []).map((_, k) => taskRow(p, k)),
       get outlinks() { return i === undefined ? [] : dvAdjacency().out[i].map((j) => link(S.files[j])); },
       get inlinks() { return i === undefined ? [] : dvAdjacency().inn[i].map((j) => link(S.files[j])); },
     };
   };
   const pageRow = (p) => ({ __page: true, p });
+  // a task row: the k-th task line of note p (see Core.parseTasks)
+  const taskRow = (p, k) => ({ __task: true, p, k });
+  const TASK_EMOJI = { due: '📅', scheduled: '⏳', start: '🛫', completion: '✅', created: '➕' };
+  function taskInfo(row) {
+    if (row.info) return row.info;
+    const all = (S.meta.get(row.p) || {}).tasks || [];
+    const [line, status, text, indent] = all[row.k];
+    const fields = {};
+    for (const m of text.matchAll(/[[(]([^\s:[\]()`][^:[\]()`\n]*?)::[ \t]*([^\])\n]*)[\])]/g)) fields[m[1].trim()] = m[2].trim();
+    for (const [name, e] of Object.entries(TASK_EMOJI)) {
+      if (fields[name] != null) continue;
+      const m = new RegExp(e + '\\uFE0F?\\s*(\\d{4}-\\d{2}-\\d{2})').exec(text);
+      if (m) fields[name] = m[1];
+    }
+    const children = [];
+    for (let j = row.k + 1; j < all.length && all[j][3] > indent; j++) if (children.length === 0 || all[j][3] <= all[children[0]][3]) children.push(j);
+    row.info = { line, status, text, indent, fields, children, all };
+    return row.info;
+  }
+  function taskField(row, name) {
+    const t = taskInfo(row);
+    const done = (s) => s === 'x' || s === 'X';
+    switch (name) {
+      case 'text': return t.text;
+      case 'status': return t.status;
+      case 'completed': return done(t.status);
+      case 'checked': return t.status !== ' ';
+      case 'fullyCompleted': { const all = (k) => done(t.all[k][1]) && taskInfo(taskRow(row.p, k)).children.every(all); return all(row.k); }
+      case 'line': return t.line;
+      case 'path': return row.p;
+      case 'task': return true;
+      case 'link': return link(row.p);
+      case 'file': return fileObj(row.p);
+      case 'children': case 'subtasks': return t.children.map((k) => taskRow(row.p, k));
+      case 'tags': return [...t.text.matchAll(Core.TAG_RE)].map((m) => '#' + m[2]);
+      case 'outlinks': return [...t.text.matchAll(/\[\[([^[\]\n]+?)\]\]/g)].map((m) => linkOf(m[1], row.p));
+    }
+    const own = field(t.fields, name);
+    if (own !== undefined) return DQL.fromRaw(own, (x) => linkOf(x, row.p));
+    if (name in TASK_EMOJI) return null; // a task's dates come only from its own line
+    return get(pageRow(row.p), name); // other fields: the note's
+  }
+  const taskOut = (row) => { const t = taskInfo(row); return { path: row.p, line: t.line, status: t.status, text: t.text, indent: t.indent }; };
   function field(fields, name) {
     if (!fields) return undefined;
     if (name in fields) return fields[name];
@@ -463,6 +508,7 @@ function dvQuery(src, origin) {
     if (row == null) return null;
     if (row.__group) return name === 'rows' ? row.rows : name === 'key' ? row.key : (name in row ? row[name] : null);
     if (row.__flat) return name === row.name ? row.value : get(row.base, name);
+    if (row.__task) return taskField(row, name);
     if (row.__page) {
       if (name === 'file') return fileObj(row.p);
       const raw = field((S.meta.get(row.p) || {}).fields, name);
@@ -494,7 +540,8 @@ function dvQuery(src, origin) {
     return (src.linksTo ? adj.inn[i] : adj.out[i]).map((j) => S.files[j]).filter(isMd);
   }
   const res = DQL.run(q, {
-    rows: (src) => from(src).map(pageRow),
+    rows: (src) => (q.type === 'TASK' ? from(src).flatMap((p) => ((S.meta.get(p) || {}).tasks || []).map((_, k) => taskRow(p, k))) : from(src).map(pageRow)),
+    taskOut,
     get,
     page: (p) => (S.meta.has(p) ? pageRow(p) : null),
     linkOf: (t) => linkOf(t, origin),
@@ -509,6 +556,7 @@ function dvQuery(src, origin) {
     if (typeof v === 'object') {
       if (v.t) return { t: v.t, ms: v.ms, time: v.time, path: v.path, display: v.display };
       if (v.__page) return link(v.p);
+      if (v.__task) return taskInfo(v).text;
       if (v.__group) return plain(v.key);
       const o = {};
       for (const k of Object.keys(v)) { if (k === 'outlinks' || k === 'inlinks') continue; o[k] = plain(v[k]); }
@@ -516,6 +564,15 @@ function dvQuery(src, origin) {
     }
     return v;
   };
+  if (res.type === 'TASK') {
+    // at most DV_MAX_ROWS tasks cross to the window
+    let left = DV_MAX_ROWS;
+    res.groups = res.groups.map((gr) => { const tasks = gr.tasks.slice(0, Math.max(0, left)); left -= tasks.length; return { key: plain(gr.key), tasks }; }).filter((gr) => gr.tasks.length);
+    res.truncated = res.total > DV_MAX_ROWS;
+    res.ms = now() - t0;
+    return res;
+  }
+  if (res.type === 'CALENDAR') { res.days = res.days.map((d) => ({ ms: d.ms, n: d.n, items: d.items.map(plain) })); res.ms = now() - t0; return res; }
   res.truncated = res.rows.length > DV_MAX_ROWS;
   res.rows = res.rows.slice(0, DV_MAX_ROWS).map((r) => r.map(plain));
   res.ms = now() - t0;

@@ -101,12 +101,40 @@ Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối 
 
 ## 7. Truy vấn Dataview và mẫu ghi chú
 
-**Truy vấn Dataview** — các khối ` ```dataview ` viết theo ngôn ngữ truy vấn Dataview chạy luôn trong Lumen Notes, hiện thành bảng hoặc danh sách, **tự cập nhật** khi ghi chú thay đổi.
+**Truy vấn Dataview** — các khối ` ```dataview ` viết theo ngôn ngữ truy vấn Dataview chạy luôn trong Lumen Notes, hiện thành bảng, danh sách, danh sách việc hoặc lịch tháng, **tự cập nhật** khi ghi chú thay đổi.
 
-- Hỗ trợ: `TABLE`, `TABLE WITHOUT ID`, `LIST`, `FROM "thư mục"` (nối bằng `OR` / `AND`, loại trừ bằng `-`), `FROM #tag`, `FROM [[ghi chú]]`, `WHERE`, `SORT … ASC/DESC`, `GROUP BY`, `FLATTEN`, `LIMIT`.
+- Hỗ trợ: `TABLE`, `TABLE WITHOUT ID`, `LIST`, `TASK`, `CALENDAR`, `FROM "thư mục"` (nối bằng `OR` / `AND`, loại trừ bằng `-`), `FROM #tag`, `FROM [[ghi chú]]`, `WHERE`, `SORT … ASC/DESC`, `GROUP BY`, `FLATTEN`, `LIMIT`.
 - Trường: thuộc tính đầu ghi chú (front matter), trường viết trong bài `khoa:: giá trị`, và `file.name`, `file.link`, `file.folder`, `file.mtime`, `file.ctime`, `file.tags`, `file.inlinks`, `file.outlinks`, `this.…`, `row["tên-có-gạch"]`.
 - Hàm thường dùng: `date(today)`, `dur(7 days)`, `dateformat(ngay, "dd/MM/yyyy")`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, `round`, `default`, `join`…
-- Chưa hỗ trợ: truy vấn `TASK`, `CALENDAR` và `dataviewjs` (mã JavaScript).
+- Chưa hỗ trợ: `dataviewjs` (mã JavaScript) và hàm có mũi tên (`filter(x => …)`).
+
+**Truy vấn việc — `TASK`**: liệt kê các dòng việc `- [ ] …` trong ghi chú, gom theo ghi chú (hoặc theo `GROUP BY`).
+
+~~~
+TASK FROM "03-Du-An" WHERE !completed AND due <= date(today) + dur(7 days) SORT due ASC
+~~~
+
+| Trường của việc | Ý nghĩa |
+|---|---|
+| `text`, `status` | nội dung; ký tự trong ngoặc: `" "` chưa làm, `"x"` xong, `"-"` huỷ… |
+| `completed` / `checked` | đã xong (`x`) / đã đánh dấu bất kỳ (khác trống) |
+| `fullyCompleted` | xong cả việc con |
+| `due`, `scheduled`, `start`, `completion`, `created` | ngày ghi trong dòng việc: `📅 2026-10-01`, `⏳ …`, `🛫 …`, `✅ …`, `➕ …` hoặc `[due:: 2026-10-01]` |
+| `tags`, `outlinks`, `children`, `line`, `path`, `file.…` | tag, liên kết trong dòng việc, việc con, số dòng, ghi chú chứa việc |
+
+Việc cũng dùng được các trường của ghi chú chứa nó (ví dụ `GROUP BY owner`), trừ các ngày ở trên (ngày chỉ lấy từ chính dòng việc). `file.tasks` cho biết các việc của một ghi chú (ví dụ `TABLE length(file.tasks)`).
+
+**Đánh dấu việc ngay trong kết quả**: bấm ô vuông cạnh một việc (trong ghi chú hay trên Command Center) là ghi `[x]` / `[ ]` vào đúng dòng đó trong file. Nếu dòng đã bị sửa ở nơi khác, ứng dụng không ghi mà làm mới danh sách.
+
+**Lịch — `CALENDAR`**: một tháng, mỗi ghi chú là một chấm trên ngày của nó.
+
+~~~
+CALENDAR file.day FROM "Nhat-ky"
+CALENDAR han_chot FROM "03-Du-An"
+CALENDAR file.mday
+~~~
+
+‹ › đổi tháng, **Today** về tháng này; bấm một ngày có chấm để xem danh sách ghi chú của ngày đó. `file.day` là ngày trong tên file (`2026-09-27.md`), `file.mday` là ngày sửa.
 - Ngày trong kết quả hiện theo kiểu mặc định của Dataview ("October 01, 2026"); đổi trong Cài đặt → Dataview (ví dụ `dd/MM/yyyy`).
 
 **Mẫu ghi chú** — đặt các ghi chú mẫu trong một thư mục (ứng dụng tự nhận `99-Templates`, `Templates`…; đổi trong Cài đặt → Templates).
@@ -214,7 +242,7 @@ Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
 | Editor | Ghi chú mở ở chế độ nào, thời gian chờ tự lưu, kiểm tra chính tả, tô dòng đang sửa |
 | Files & links | Nơi đặt ghi chú mới và ảnh dán vào, cập nhật liên kết khi đổi tên, hỏi trước khi xoá, **thư mục bỏ qua** |
 | Daily notes | Thư mục, cách đặt tên (`YYYY-MM-DD`, `ddd`…), nội dung mẫu (`{{date}}`, `{{time}}`) |
-| Command Center | Ghi chú dùng làm bố cục, kiểu nền |
+| Command Center | Ghi chú dùng làm bố cục, kiểu nền, tốc độ quay của thiên hà |
 | Graph | Engine mặc định, ngưỡng hub links |
 | File recovery | Chu kỳ giữ bản sao, số ngày giữ (0 phút = tắt) |
 | Advanced | Mở thư mục chứa cài đặt, đặt lại mọi cài đặt |

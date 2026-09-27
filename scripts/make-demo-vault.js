@@ -164,6 +164,16 @@ WHERE due AND status != "done" AND due >= date(today) AND due <= date(today) + d
 SORT due ASC
 \`\`\`
 
+## Open tasks
+\`\`\`dataview
+TASK FROM "01-Projects" WHERE !completed SORT due ASC LIMIT 8
+\`\`\`
+
+## Calendar
+\`\`\`dataview
+CALENDAR file.day FROM "03-Journal" OR "05-Meetings"
+\`\`\`
+
 ## Recently edited
 \`\`\`lumen
 recent 8

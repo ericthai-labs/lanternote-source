@@ -2,6 +2,20 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.14.0
+
+### Added
+- **TASK queries**: task lines (`- [ ] …`) as a list grouped by note (or by `GROUP BY`), with `WHERE` / `SORT` / `LIMIT` on task fields — `text`, `status`, `completed`, `checked`, `fullyCompleted`, `due`, `scheduled`, `start`, `completion`, `created` (from `📅 ⏳ 🛫 ✅ ➕ date` or `[due:: date]`), `tags`, `outlinks`, `children`, `line`, `path`, `file.*` — and the fields of the note the task is in. `file.tasks` lists a note's tasks.
+- **Tick tasks in query results**, in notes and on the Command Center: the checkbox writes `[x]` / `[ ]` to that line of the note; if the line was changed elsewhere meanwhile, nothing is written and the list is refreshed.
+- **CALENDAR queries**: a month with a dot per note on its date; ‹ › and Today to change month; click a day to list its notes.
+- Command Center: **Open tasks** and **Calendar** cards in the built-in layout; setting **Galaxy turning speed** (off / slow / normal / fast); the galaxy now also turns while you explore it, and holds still while you point at a star or drag.
+
+### Changed
+- The first start after updating reads the folder once more, to index the tasks.
+
+### Fixed
+- The settings page no longer scrolls sideways in a narrow window.
+
 ## 1.13.0
 
 ### Changed

@@ -47,7 +47,8 @@ const Prefs = (() => {
     ]],
     ['Command Center', [
       { key: 'ccNote', label: 'Built from the note', type: 'text', def: 'Command Center.md', help: 'Path of the note, from the vault root. If it does not exist a built-in layout is shown; "Layout" on the page creates it.' },
-      { key: 'ccBackground', label: 'Background', type: 'select', def: 'auto', options: [['auto', 'Automatic — moving stars, a still picture on slow PCs'], ['moving', 'Moving stars'], ['still', 'Still picture (lightest)'], ['plain', 'Plain, follows the theme']], help: 'Drawn without a graphics card. Automatic uses the still picture when drawing is slow or Windows has animations turned off.' },
+      { key: 'ccBackground', label: 'Background', type: 'select', def: 'auto', options: [['auto', 'Automatic'], ['moving', 'Moving'], ['still', 'Still picture'], ['plain', 'Plain']], help: 'Drawn without a graphics card. Automatic moves, but uses the still picture when drawing is slow or Windows has animations turned off. Plain follows the light / dark theme.' },
+      { key: 'ccMotion', label: 'Galaxy turning speed', type: 'select', def: 'normal', options: [['off', 'Off (stars still twinkle)'], ['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], help: 'When the background moves. The galaxy also turns while you explore it; it holds still while you point at a star or drag.' },
     ]],
     ['Graph', [
       { key: 'graphEngine', label: 'Engine', type: 'select', def: 'map', options: [['map', 'Map — any PC'], ['gpu', 'Live — needs a graphics card']] },

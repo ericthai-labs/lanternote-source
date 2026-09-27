@@ -1,7 +1,7 @@
 {
   "name": "lumen-notes",
   "productName": "Lumen Notes",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "description": "Lumen Notes — Markdown notes with links, graph and editing, for very large vaults",
   "main": "main.js",
   "author": "Eric Thai - Thai Ba Hoa",

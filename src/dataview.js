@@ -11,7 +11,10 @@
 // file.*), row["key"], this, a.b / a[i], + - * / %, comparisons, AND OR !,
 // and the common functions (date, dur, dateformat, choice, contains,
 // startswith, regexmatch, length, round, string, default, join, …).
-// Not supported: TASK and CALENDAR queries, dataviewjs, lambdas.
+// TASK lists task lines (fields: text, status, completed, checked, due,
+// scheduled, start, completion, created, line, path, children, … and the
+// page's fields); CALENDAR <date> gives the notes per day.
+// Not supported: dataviewjs, lambdas.
 (function (root) {
   'use strict';
 
@@ -282,8 +285,7 @@
     const q = { type: null, fields: [], withoutId: false, from: null, steps: [] };
     const head = eat('id');
     q.type = head.value.toUpperCase();
-    if (q.type === 'TASK' || q.type === 'CALENDAR') throw new Error(`${q.type} queries are not supported yet — TABLE and LIST are`);
-    if (q.type !== 'TABLE' && q.type !== 'LIST') throw new Error(`A query starts with TABLE or LIST, not "${head.value}"`);
+    if (!['TABLE', 'LIST', 'TASK', 'CALENDAR'].includes(q.type)) throw new Error(`A query starts with TABLE, LIST, TASK or CALENDAR, not "${head.value}"`);
     if (isKw(peek(), 'WITHOUT')) { k++; eatKw('ID'); q.withoutId = true; }
     const atClause = () => peek().type === 'eof' || (peek().type === 'id' && KW.has(peek().value.toUpperCase()));
     if (q.type === 'TABLE') {
@@ -294,7 +296,10 @@
         q.fields.push({ e, name: name ?? exprText(e) });
         if (peek().type === 'op' && peek().value === ',') k++; else break;
       }
-    } else if (!atClause()) q.fields.push({ e: expr(), name: 'value' });
+    } else if (q.type === 'CALENDAR') {
+      if (atClause()) throw new Error('CALENDAR needs a date, e.g. CALENDAR file.mday');
+      q.fields.push({ e: expr(), name: 'date' });
+    } else if (q.type === 'LIST' && !atClause()) q.fields.push({ e: expr(), name: 'value' });
     while (peek().type !== 'eof') {
       const w = eat('id').value.toUpperCase();
       if (w === 'FROM') { if (q.from || q.steps.length) throw new Error('FROM must come right after the fields'); q.from = sourceExpr(); }
@@ -531,6 +536,37 @@
     }
     const idOf = (r) => (r.__group ? r.key : r.__flat ? ctx.idOf(r.base) : ctx.idOf(r));
     const result = { type: q.type, grouped, total: rows.length, ms: 0 };
+    if (q.type === 'TASK') {
+      // grouped by the note they are in, unless GROUP BY said otherwise
+      if (grouped) result.groups = rows.map((gr) => ({ key: gr.key, tasks: gr.rows.map(ctx.taskOut) }));
+      else {
+        const by = new Map();
+        for (const r of rows) { const o = ctx.taskOut(r); if (!by.has(o.path)) by.set(o.path, { key: idOf(r), tasks: [] }); by.get(o.path).tasks.push(o); }
+        result.groups = [...by.values()];
+      }
+      result.ms = Date.now() - t0;
+      return result;
+    }
+    if (q.type === 'CALENDAR') {
+      // one entry per day: how many notes, and the first ones
+      const days = new Map();
+      let n = 0;
+      for (const r of rows) {
+        env.row = r;
+        let v = ev(q.fields[0].e, env);
+        if (typeof v === 'string') v = parseDate(v);
+        if (!isDate(v)) continue;
+        const key = startOfDay(v.ms);
+        let d = days.get(key);
+        if (!d) days.set(key, (d = { ms: key, n: 0, items: [] }));
+        d.n++; n++;
+        if (d.items.length < 30) d.items.push(idOf(r));
+      }
+      result.days = [...days.values()].sort((a, b) => a.ms - b.ms);
+      result.total = n;
+      result.ms = Date.now() - t0;
+      return result;
+    }
     if (q.type === 'TABLE') {
       result.idColumn = !q.withoutId;
       result.headers = [...(q.withoutId ? [] : [grouped ? 'Group' : 'File']), ...q.fields.map((f) => f.name)];

@@ -17,7 +17,7 @@ const CC = (() => {
     '',
     '%% Lumen Notes shows this note as the Command Center (⌂, Ctrl+Shift+H).',
     '   "# Left", "# Center" and "# Right" choose the column; every "## Heading" is a card.',
-    '   Cards take any Markdown: ```dataview queries, [[links]], lists, and ```lumen blocks:',
+    '   Cards take any Markdown: ```dataview queries (TABLE, LIST, TASK, CALENDAR), [[links]], lists, and ```lumen blocks:',
     '   stats · recent 10 · recent 10 Some/Folder · folders · folders A, B/C · tags 12 %%',
     '',
     '# Left',
@@ -53,6 +53,17 @@ const CC = (() => {
     'WHERE due AND due >= date(today) AND due <= date(today) + dur(14 days)',
     'SORT due ASC',
     'LIMIT 8',
+    '```',
+    '',
+    '## Open tasks',
+    '```dataview',
+    'TASK WHERE !completed AND status != "-" SORT file.mtime DESC LIMIT 12',
+    '```',
+    '',
+    '## Calendar',
+    '%% A dot for each note on the day it was last edited. %%',
+    '```dataview',
+    'CALENDAR file.mday',
     '```',
     '',
   ].join('\n');
@@ -261,6 +272,7 @@ const CC = (() => {
     const cv = g('ccSky'), cx = cv.getContext('2d', { alpha: false });
     const PALETTE = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#86bcb6', '#d37295'];
     const TILT = 0.42;
+    const SPEED = { off: 0, slow: 0.000012, normal: 0.00004, fast: 0.00012 }; // radians per ms: one turn in ~9 min, ~2.6 min, ~53 s
     let mode = 'plain', layer = null, W = 0, H = 0, dpr = 1, raf = 0, last = 0, angle = 0.6, cost = 0, frames = 0, slow = false;
     let G = null, explore = false, zoom = 1, panX = 0, panY = 0, hover = -1, hl = -1, pending = 0;
 
@@ -435,7 +447,7 @@ const CC = (() => {
         const i = G.recent[k];
         const [sx, sy] = project(i, R, ox, oy, ca, sa, tl);
         if (sx < -4 || sy < -4 || sx > W + 4 || sy > H + 4) continue;
-        const a = mode === 'moving' && !explore ? 0.55 + 0.45 * Math.sin(t / 700 + k * 1.7) : 0.95;
+        const a = mode === 'moving' ? 0.55 + 0.45 * Math.sin(t / 700 + k * 1.7) : 0.95;
         cx.fillStyle = `rgba(255,248,230,${a.toFixed(2)})`;
         const s = 1.6 + G.size[i] * 0.6;
         cx.fillRect(sx - s / 2, sy - s / 2, s, s);
@@ -457,14 +469,15 @@ const CC = (() => {
 
     function loop(t) {
       raf = 0;
-      if (!visible || mode !== 'moving' || explore) return;
+      if (!visible || mode !== 'moving') return;
       raf = requestAnimationFrame(loop);
       if (t - last < 33) return;
       const dt = last ? Math.min(t - last, 100) : 0; last = t;
-      angle += dt * 0.000012;
+      // turn at the chosen speed; hold still while a star is pointed at or the galaxy is dragged
+      if (!(explore && (drag || hover >= 0))) angle += dt * SPEED[Prefs.get('ccMotion')] || 0;
       const t0 = performance.now(); draw(t); const c = performance.now() - t0;
       cost = frames ? cost * 0.9 + c * 0.1 : c; frames++;
-      if (Prefs.get('ccBackground') === 'auto' && frames > 45 && cost > 9) {
+      if (Prefs.get('ccBackground') === 'auto' && !explore && frames > 45 && cost > 9) {
         slow = true; console.log('Command Center: background frames cost', cost.toFixed(1), 'ms — switching to a still picture');
         start();
       }
@@ -476,7 +489,7 @@ const CC = (() => {
       cv.hidden = mode === 'plain';
       if (mode === 'plain') { layer = null; if (G) G.disc = null; return; }
       build(); draw(performance.now());
-      if (mode === 'moving' && !explore) { last = 0; frames = 0; raf = requestAnimationFrame(loop); }
+      if (mode === 'moving') { last = 0; frames = 0; raf = requestAnimationFrame(loop); }
     }
     function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
     function dataChanged() { G = null; if (visible && layer) redraw(); }
@@ -546,11 +559,11 @@ const CC = (() => {
 
     let rT = 0;
     new ResizeObserver(() => { if (!visible || mode === 'plain') return; clearTimeout(rT); rT = setTimeout(() => { build(); draw(performance.now()); }, 120); }).observe(cv.parentElement);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && mode === 'moving' && !explore && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && mode === 'moving' && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
     return {
       start, stop, dataChanged, setExplore, redraw,
       get mode() { return mode; }, get cost() { return cost; }, get explore() { return explore; }, get data() { return G; },
-      get zoom() { return zoom; }, set zoom(z) { zoom = z; redraw(); }, get hover() { return hover; },
+      get angle() { return angle; }, get zoom() { return zoom; }, set zoom(z) { zoom = z; redraw(); }, get hover() { return hover; },
       zoomAt(z, sx, sy) { const [ox, oy] = centre(), k = z / zoom; panX += (sx - ox) * (1 - k); panY += (sy - oy) * (1 - k); zoom = z; redraw(); },
       screenOf(i) { const R = radius(), [ox, oy] = centre(); return project(i, R, ox, oy, Math.cos(angle), Math.sin(angle), tilt()); },
     };

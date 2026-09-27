@@ -88,7 +88,30 @@
       for (const m of clean.matchAll(INLINE_LINE)) (fields || (fields = {}))[m[1].trim()] = m[2].trim();
       for (const m of clean.matchAll(INLINE_BRACKET)) (fields || (fields = {}))[m[1].trim()] = m[2].trim();
     }
-    return { links: [...links], tags: [...tags], fields };
+    return { links: [...links], tags: [...tags], fields, tasks: parseTasks(text, text.length - body.length) };
+  }
+
+  // Task lines (- [ ] …, 1. [x] …) outside code blocks, for TASK queries:
+  // [line (0-based, in the whole file), status character, text, indent].
+  // null when the note has none, so notes without tasks cost nothing.
+  const TASK_LINE = /^([ \t]*)(?:[-*+]|\d+[.)])[ \t]+\[(.)\][ \t]*(.*)$/;
+  function parseTasks(text, bodyAt) {
+    if (!text.includes('[')) return null;
+    let out = null, fence = null, line = 0, at = 0;
+    for (const raw of text.split('\n')) {
+      const ln = raw.replace(/\r$/, '');
+      if (at >= bodyAt) {
+        const f = /^\s*(`{3,}|~{3,})/.exec(ln);
+        if (fence) { if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null; }
+        else if (f) fence = f[1];
+        else {
+          const m = TASK_LINE.exec(ln);
+          if (m) (out || (out = [])).push([line, m[2], m[3], m[1].replace(/\t/g, '    ').length]);
+        }
+      }
+      at += raw.length + 1; line++;
+    }
+    return out;
   }
 
   // Wiki-link resolution: exact path, then relative to the note,
@@ -137,7 +160,7 @@
     return byBase;
   }
 
-  const api = { MD_EXT, baseOf, dirOf, stem, norm, safeDecode, splitFm, parseYaml, TAG_RE, stripCode, linkTarget, parseNote, makeResolver, buildByBase };
+  const api = { MD_EXT, baseOf, dirOf, stem, norm, safeDecode, splitFm, parseYaml, TAG_RE, stripCode, linkTarget, parseNote, parseTasks, makeResolver, buildByBase };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Core = api;
 })(typeof self !== 'undefined' ? self : this);

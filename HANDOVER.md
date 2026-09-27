@@ -56,6 +56,14 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+**1.14.0 (mới nhất, `dist-1.14.0\win-unpacked\Lumen Notes.exe`)**: truy vấn **TASK** và **CALENDAR** (xong mục "Bước 2" của plugin trừ Kanban).
+Việc được lập chỉ mục trong indexer (`Core.parseTasks` → `meta.tasks` = [dòng, trạng thái, chữ, thụt lề]; CACHE_VERSION 5 ⇒ lần mở
+đầu sau nâng cấp đọc lại thư mục). Dòng việc: `indexer.js` taskRow/taskField (ngày của việc KHÔNG thừa hưởng từ ghi chú — trường
+`[due:: …]` trong dòng việc cũng là trường của ghi chú, thừa hưởng sẽ gán nhầm hạn cho mọi việc); hiển thị + tick ghi file:
+`src/dvview.js` (kiểm tra dòng còn đúng trạng thái trước khi ghi). Lịch: `dvview.js` calendar(). Command Center có thẻ việc + lịch;
+cài đặt tốc độ quay thiên hà; thiên hà quay cả khi khám phá. Kiểm thử: tasks-calendar 19/19, command-center 42/42.
+Vault thật 203k note: TASK / CALENDAR ≈ 95 ms.
+
 **1.13.0 (mới nhất, `dist-1.13.0\win-unpacked\Lumen Notes.exe`)**: nhận diện riêng — Eric yêu cầu tránh vi phạm bản quyền/nhãn hiệu:
 KHÔNG còn chữ tên ứng dụng ghi chú khác ở đâu cả (mã, tài liệu, test, cả trong app.asar — kiểm bằng grep, phải ra 0);
 bảng màu riêng (dark: navy #0f1422 + hổ phách #f0b541; light: giấy ấm #fcfbf8 + hổ phách #c27a12), tab Files/Search/Tags dạng
