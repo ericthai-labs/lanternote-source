@@ -131,6 +131,7 @@ const Prefs = (() => {
     if (section === 'Advanced') {
       g('setBody').innerHTML = `<h3>Advanced</h3>
         <div class="set-row"><div class="set-label"><div>Settings, caches and recovery copies</div><div class="muted small">Stored on this PC only, outside your notes folder.</div></div><div class="set-input"><button class="small-btn" data-open="userData">Open folder</button></div></div>
+        <div class="set-row"><div class="set-label"><div>Problem log</div><div class="muted small">lumen.log in the settings folder — send it along when reporting a problem.</div></div><div class="set-input"><button class="small-btn" data-open="userData">Open folder</button></div></div>
         <div class="set-row"><div class="set-label"><div>Reset all settings</div><div class="muted small">Your notes are not touched.</div></div><div class="set-input"><button class="small-btn" data-resetall>Reset</button></div></div>`;
       return;
     }

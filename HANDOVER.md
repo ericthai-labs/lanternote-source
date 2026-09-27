@@ -46,7 +46,9 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
-Bản mới nhất: **1.10.0**, exe ở `dist-1.10.0\win-unpacked\Lumen Notes.exe`
+Bản mới nhất: **1.10.1**, exe ở `dist-1.10.1\win-unpacked\Lumen Notes.exe`
+(1.10.1 sửa lỗi hết bộ nhớ khi nâng cấp từ 1.9.0 — "Dataview: Cannot read properties of null (reading 'files')";
+tái hiện được bằng cách chạy exe 1.9.0 rồi 1.10.0 trên cùng hồ sơ; log lỗi luồng nền ở `userData/lumen.log`).
 (các thư mục `dist*` cũ hơn là bản trước; `dist\win-unpacked` từng bị khoá vì app đang chạy).
 
 Việc tiếp theo, theo thứ tự Eric đã yêu cầu:

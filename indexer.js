@@ -27,6 +27,11 @@ const cacheDir = workerData.cacheDir;
 
 let S = null; // state of the open vault
 
+// Background tasks (search index, verification) are not awaited by anyone:
+// report their errors instead of letting an unhandled rejection end the worker.
+function logError(e) { parentPort.postMessage({ type: 'log', level: 'error', message: String(e && e.stack || e) }); }
+process.on('unhandledRejection', logError);
+
 const isMd = (f) => MD_EXT.has(path.extname(f).toLowerCase());
 const now = () => Number(process.hrtime.bigint() / 1000000n);
 const progress = (phase, done, total) => parentPort.postMessage({ type: 'progress', phase, done, total });
@@ -158,7 +163,7 @@ async function open(root) {
     S.snap = cs;
     S.timing = { walk: t1 - t0, cached: true, files: S.files.length, notes: md.length };
     cs.timing = S.timing;
-    verify(gen, md).then(() => fillSearch(gen));
+    verify(gen, md).then(() => fillSearch(gen)).catch(logError);
     return cs;
   }
 
@@ -176,6 +181,11 @@ async function open(root) {
     if (++done % 2000 === 0) progress('check', done, md.length);
   });
   const t2 = now();
+  // Many notes to re-read (first start after an update, a big OneDrive
+  // sync): feeding each into the saved search index as a change keeps every
+  // note's words in memory and ran the worker out of memory on 200k notes.
+  // Rebuilding the index from scratch afterwards is cheaper.
+  if (S.sidx && stale.length > Math.max(2000, md.length * 0.03)) startSearchRebuild();
   done = 0;
   await pool(stale, IO, async (p) => {
     try { await readNote(p); } catch (e) { console.warn('Could not read', p, e.message); }
@@ -191,7 +201,7 @@ async function open(root) {
   if (stale.length) saveCache(2000);
   // Without a saved search index, the notes that came from the cache are
   // read once more in the background to build it.
-  fillSearch(gen);
+  fillSearch(gen).catch(logError);
   return snap;
 }
 
@@ -218,6 +228,8 @@ async function verify(gen, md) {
     if (res && S.gen === gen) parentPort.postMessage({ type: 'changed', result: res });
   }
 }
+
+function startSearchRebuild() { S.sidx = null; S.builder = new SI.Builder(); S.added = new Set(); S.later = new Set(); }
 
 async function fillSearch(gen) {
   const t0 = now();
@@ -365,6 +377,8 @@ async function update(changed) {
     return others.length ? { snapshot: null, changed: others } : null;
   }
   if (setChanged) { S.files.sort(); resolveAll(); }
+  // a big batch of edits (e.g. a sync) → rebuild the search index instead of growing its delta
+  if (S.sidx && S.searchReady && S.sidx.delta.size > Math.max(5000, S.meta.size * 0.05)) { startSearchRebuild(); S.searchReady = false; fillSearch(gen).catch(logError); }
   saveCache(10000);
   return { snapshot: snapshot(), changed: touched.concat(others) };
 }
@@ -526,9 +540,12 @@ async function snippets(target, sources) {
 const handlers = {
   open: ({ root, exclude }) => { EXCLUDE = exclude || []; return open(root); },
   update: ({ changed }) => update(changed),
-  search: ({ q, limit }) => search(q, limit || 300),
-  snippets: ({ target, sources }) => snippets(target, sources),
-  dv: ({ q, origin }) => { try { return dvQuery(q, origin); } catch (e) { return { error: e.message }; } },
+  search: ({ q, limit }) => (S ? search(q, limit || 300) : { total: 0, hits: [], partial: true, indexed: 0, notes: 0 }),
+  snippets: ({ target, sources }) => (S ? snippets(target, sources) : {}),
+  dv: ({ q, origin }) => {
+    if (!S || !S.snap) return { error: 'The folder is still loading — the query runs as soon as it is ready.', loading: true };
+    try { return dvQuery(q, origin); } catch (e) { return { error: e.message }; }
+  },
   flush: () => { saveCache(); saveSearch(); return true; },
   mem: () => { if (global.gc) global.gc(); const h = v8.getHeapStatistics(); return `${(h.used_heap_size / 2 ** 20).toFixed(0)} MB used`; },
 };

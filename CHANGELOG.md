@@ -2,6 +2,15 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.10.1
+
+### Fixed
+- **"Dataview: Cannot read properties of null (reading 'files')"** after updating from 1.9.0: the first start re-reads the vault, and every note was fed into the saved search index one by one, which ran the background indexer out of memory on large vaults (≈ 200,000 notes). The search index is now rebuilt from scratch in that case (and after large syncs), which is faster and uses far less memory.
+- If the background indexer ever stops, it is started again and the folder reopened automatically; queries run while the folder is loading wait and retry instead of showing an error.
+
+### Added
+- Problems of the background threads are written to `lumen.log` in the settings folder (Settings → Advanced).
+
 ## 1.10.0
 
 ### Added

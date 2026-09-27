@@ -23,6 +23,7 @@ const DvView = (() => {
     let r;
     try { r = await window.api.dvQuery(box.dataset.q, box.dataset.origin || null); } catch (e) { r = { error: e.message }; }
     if (!box.isConnected) return;
+    if (r.loading) { box.innerHTML = `<div class="muted small">${esc(r.error)}</div>`; setTimeout(() => { if (box.isConnected) run(box); }, 2000); return; }
     box.innerHTML = r.error ? `<div class="dv-error">Dataview: ${esc(r.error)}</div>` : render(r, box.dataset.origin || null);
     box.querySelectorAll('[data-vault-src]').forEach((el) => { el.src = vaultUrl(el.getAttribute('data-vault-src')); });
   }

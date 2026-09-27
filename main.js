@@ -52,19 +52,47 @@ const toPosix = (p) => p.split(path.sep).join('/');
 let indexer = null;
 let seq = 0;
 const waits = new Map();
+// Errors of the background threads go to userData/lumen.log (kept small),
+// so a problem on another PC can be looked at afterwards.
+function logLine(msg) {
+  try {
+    const f = path.join(app.getPath('userData'), 'lumen.log');
+    try { if (fs.statSync(f).size > 1024 * 1024) fs.renameSync(f, f + '.1'); } catch { /* no log yet */ }
+    fs.appendFileSync(f, `${new Date().toISOString()} ${msg}\n`);
+  } catch { /* logging must never break the app */ }
+  console.error(msg);
+}
+let quitting = false, restarts = 0;
 function startIndexer() {
-  indexer = new Worker(path.join(__dirname, 'indexer.js'), { workerData: { cacheDir: path.join(app.getPath('userData'), 'index-cache') } });
+  indexer = new Worker(path.join(__dirname, 'indexer.js'), {
+    workerData: { cacheDir: path.join(app.getPath('userData'), 'index-cache') },
+    resourceLimits: { maxOldGenerationSizeMb: 4096 },
+  });
   indexer.on('message', (m) => {
+    if (m.type === 'log') { logLine('indexer: ' + m.message); return; }
     if (m.type) { if (win && !win.isDestroyed()) win.webContents.send('index:event', m); return; }
     const w = waits.get(m.id); if (!w) return;
     waits.delete(m.id);
     if (m.error) w.rej(new Error(m.error)); else w.res(m.result);
   });
-  indexer.on('error', (e) => console.error('Indexer crashed:', e));
+  indexer.on('error', (e) => logLine('indexer crashed: ' + (e && e.stack || e)));
   indexer.on('exit', (code) => {
+    const self = indexer;
     for (const w of waits.values()) w.rej(new Error('indexer stopped (' + code + ')'));
     waits.clear();
-    indexer = null;
+    if (indexer === self) indexer = null;
+    if (quitting) return;
+    logLine('indexer exited with code ' + code);
+    // start again and reopen the folder, so the window never talks to an empty index
+    if (vaultRoot && restarts < 3) {
+      restarts++;
+      setTimeout(async () => {
+        try {
+          const data = await ask('open', { root: vaultRoot, exclude: excluded() });
+          if (win && !win.isDestroyed()) win.webContents.send('index:event', { type: 'reopened', data });
+        } catch (e) { logLine('reopen after crash failed: ' + e.message); }
+      }, 500);
+    }
   });
 }
 function ask(cmd, args) {
@@ -297,6 +325,8 @@ ipcMain.handle('file:attach', async (_e, dirRel, name, bytes) => {
   throw new Error('no free name for ' + safe);
 });
 ipcMain.handle('index:search', async (_e, q, limit) => ask('search', { q, limit }));
+// test hook (only with LUMEN_TEST=1): end the indexer as a crash would
+if (process.env.LUMEN_TEST) ipcMain.handle('test:crash-indexer', async () => { if (indexer) await indexer.terminate(); });
 ipcMain.handle('index:dv', async (_e, q, origin) => ask('dv', { q, origin }));
 ipcMain.handle('index:snippets', async (_e, target, sources) => ask('snippets', { target, sources }));
 ipcMain.handle('vault:last', async () => {
@@ -459,6 +489,7 @@ if (!app.requestSingleInstanceLock()) {
   // let the indexer write its cache before the process goes away
   let flushed = false;
   app.on('before-quit', (e) => {
+    quitting = true;
     if (flushed || !indexer) return;
     e.preventDefault(); flushed = true;
     Promise.race([ask('flush'), new Promise((r) => setTimeout(r, 4000))]).catch(() => {}).finally(() => app.quit());

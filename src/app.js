@@ -854,6 +854,10 @@ window.api.onIndexEvent((m) => {
     }
     if (m.phase === 'search-index') { if (m.done < m.total) setStatus(txt); else setStatus(`${V.notes.length.toLocaleString()} notes · ${(V.edges.length / 2).toLocaleString()} links`); }
     else { setStatus(txt); if (!V.name) g('loading').textContent = txt; }
+  } else if (m.type === 'reopened') {
+    // the indexer had to restart; it reopened the folder — take its index again
+    loadVault(m.data, current);
+    toast('The index was rebuilt after a problem; everything is up to date again.');
   } else if (m.type === 'changed') {
     applyChange(m.result); // edits made while the app was closed
   } else if (m.type === 'search-ready') {
