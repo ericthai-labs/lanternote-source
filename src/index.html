@@ -62,6 +62,30 @@
       <div id="recent"></div>
     </div>
     <article id="note" class="note" hidden></article>
+    <section id="canvasPane" class="canvas-pane" hidden>
+      <div class="cv-bar">
+        <span class="cv-title" id="canvasTitle"></span><span id="canvasState" class="muted small"></span>
+        <span class="grow"></span>
+        <button class="tool" id="cvText" title="New text card (or double-click the board)">+ Card</button>
+        <button class="tool" id="cvFile" title="Add a note, picture or file">+ Note / file</button>
+        <button class="tool" id="cvLink" title="Add a web page">+ Link</button>
+        <button class="tool" id="cvGroup" title="Put the selected cards in a group">Group</button>
+        <select id="cvColour" class="tool" title="Colour of the selected cards or arrow">
+          <option value="">Colour…</option><option value="1">Red</option><option value="2">Orange</option><option value="3">Yellow</option>
+          <option value="4">Green</option><option value="5">Cyan</option><option value="6">Purple</option><option value="0">No colour</option>
+        </select>
+        <button class="tool" id="cvDelete" title="Delete the selection (Delete)">Delete</button>
+        <button class="tool" id="cvUndo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button class="tool" id="cvRedo" title="Redo (Ctrl+Y)" disabled>↷</button>
+        <span id="cvZoom" class="muted small cv-zoom"></span>
+        <button class="tool" id="cvFit" title="Show everything (Shift+1)">Fit</button>
+      </div>
+      <div class="cv-viewport" id="cvViewport" tabindex="0">
+        <div class="cv-layer" id="cvLayer"></div>
+        <div class="cv-layer cv-temp-layer" id="cvTempLayer"><svg class="cv-edges" width="1" height="1"><g id="cvTemp"></g></svg></div>
+        <div class="cv-empty muted" id="cvEmpty" hidden>Empty canvas — double-click anywhere to add a card, or use the buttons above.</div>
+      </div>
+    </section>
     <section id="editPane" class="edit-pane" hidden>
       <div class="edit-head">
         <div class="crumbs edit-bar">
@@ -161,6 +185,7 @@
 <script src="vendor/editor.js"></script>
 <script src="settings.js"></script>
 <script src="viewer.js"></script>
+<script src="canvas.js"></script>
 <script src="edit.js"></script>
 <script src="app.js"></script>
 </body>

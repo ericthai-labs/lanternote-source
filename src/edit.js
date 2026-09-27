@@ -43,7 +43,21 @@ const Ed = (() => {
     g('btnRedo').disabled = !cm || !cm.canRedo();
   }
 
+  // A new name typed in the title is applied when the field is left — and,
+  // as a safety net, before another note is shown (blur does not always fire
+  // when the window is not focused).
+  let titleBusy = null;
+  function commitTitle() {
+    if (titleBusy) return titleBusy; // a rename from this title is already running
+    if (!path || renaming) return Promise.resolve();
+    const v = clean(g('editTitle').value);
+    if (v && v !== stem(path)) { const from = path; g('editTitle').value = v; titleBusy = rename(from, (dirOf(from) ? dirOf(from) + '/' : '') + v + '.md').finally(() => { titleBusy = null; }); return titleBusy; }
+    g('editTitle').value = stem(path);
+    return titleBusy || Promise.resolve();
+  }
+
   async function show(p) {
+    if (path && path !== p && !renaming) await commitTitle();
     await flush();
     ensureEditor();
     const res = await window.api.loadNote(p);
@@ -60,6 +74,7 @@ const Ed = (() => {
     renderOutline();
   }
   function hide() {
+    if (path && !renaming && clean(g('editTitle').value) !== stem(path)) commitTitle();
     g('editPane').hidden = true;
     g('main').classList.remove('editing');
     path = null;
@@ -281,6 +296,7 @@ const Ed = (() => {
     if (policy === 'never') sources = [];
     else if (sources.length && (policy === 'ask' || sources.length > 50) && !(await Dialog.confirm(`Update links in ${sources.length.toLocaleString()} note${sources.length === 1 ? '' : 's'} that point to "${stem(from)}"?`))) sources = [];
     const wasOpen = current === from;
+    if (CANVAS_EXT.test(from)) await CanvasView.flush();
     renaming = from;
     try { await window.api.rename(from, to); } catch (e) { renaming = null; toast('Could not rename: ' + e.message); return; }
     // links are rewritten with the old index, which still resolves to `from`
@@ -294,8 +310,8 @@ const Ed = (() => {
       } catch { failed++; }
       if (i % 25 === 0) setStatus(`Updating links ${i + 1} / ${sources.length}`);
     }
-    // links inside the renamed note itself (relative [](…) paths move with it)
-    toast(`Renamed. ${links} link${links === 1 ? '' : 's'} updated in ${notes} note${notes === 1 ? '' : 's'}` + (failed ? ` · ${failed} could not be updated` : ''));
+    const canvases = policy === 'never' ? 0 : await CanvasView.renameFileIn(from, to);
+    toast(`Renamed. ${links} link${links === 1 ? '' : 's'} updated in ${notes} note${notes === 1 ? '' : 's'}` + (canvases ? ` and ${canvases} canvas${canvases === 1 ? '' : 'es'}` : '') + (failed ? ` · ${failed} could not be updated` : ''));
     if (wasOpen) { if (path === from) path = to; await openWhenIndexed(to, mode === 'edit'); }
     renaming = null;
   }
@@ -386,6 +402,7 @@ const Ed = (() => {
       { label: 'Edit', run: () => { mode = 'edit'; current = null; openNote(p); } },
       '-',
       { label: 'New note in this folder', run: () => newNote(dirOf(p)) },
+      { label: 'New canvas in this folder', run: () => CanvasView.create(dirOf(p)) },
       { label: 'Rename…', run: () => renamePrompt(p) },
       { label: 'Move to folder…', run: () => movePrompt(p) },
       { label: 'Show in Explorer', run: () => window.api.reveal(p) },
@@ -396,6 +413,7 @@ const Ed = (() => {
   function dirMenu(d, x, y) {
     menu(x, y, [
       { label: 'New note here', run: () => newNote(d) },
+      { label: 'New canvas here', run: () => CanvasView.create(d) },
       { label: 'New folder here…', run: () => newFolder(d) },
       { label: 'Show in Explorer', run: () => window.api.reveal(d) },
     ]);
@@ -411,6 +429,7 @@ const Ed = (() => {
   // ---------------- command palette ----------------
   const commands = () => [
     ['New note', 'Ctrl+N', () => newNote()],
+    ['New canvas', '', () => CanvasView.create()],
     ['Toggle reading / editing', 'Ctrl+E', () => toggle()],
     ["Open today's daily note", '', () => dailyNote()],
     ['Rename current note…', '', () => current && renamePrompt(current)],
@@ -483,7 +502,7 @@ const Ed = (() => {
   g('keepMine').onclick = () => { hideConflict(); save(true); };
   g('loadTheirs').onclick = () => { if (!conflict) return; const c = conflict; hideConflict(); dirty = false; base = { mtime: c.mtime, text: c.theirs }; cm.setValue(c.theirs); dirty = false; setState('Loaded the version on disk'); };
   g('editTitle').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); g('editTitle').blur(); } if (e.key === 'Escape') { g('editTitle').value = stem(path); g('editTitle').blur(); } };
-  g('editTitle').onblur = () => { const v = clean(g('editTitle').value); if (path && v && v !== stem(path)) rename(path, (dirOf(path) ? dirOf(path) + '/' : '') + v + '.md'); else if (path) g('editTitle').value = stem(path); };
+  g('editTitle').onblur = () => { commitTitle(); };
   g('outline').addEventListener('click', (e) => { const a = e.target.closest('[data-line]'); if (a && cm && active()) { cm.scrollToLine(+a.dataset.line); cm.focus(); } });
   // a close started by the page itself (not the X button) also waits for the save
   let closing = false;

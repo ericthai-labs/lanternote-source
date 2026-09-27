@@ -357,6 +357,7 @@ function buildMenu() {
       { label: 'Reload folder', accelerator: 'CmdOrCtrl+R', click: send('reload') },
       { type: 'separator' },
       { label: 'New note', accelerator: 'CmdOrCtrl+N', click: send('new-note') },
+      { label: 'New canvas', click: send('new-canvas') },
       { label: 'Toggle reading / editing', accelerator: 'CmdOrCtrl+E', click: send('toggle-edit') },
       { label: 'Command palette…', accelerator: 'CmdOrCtrl+P', click: send('palette') },
       { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: send('settings') },

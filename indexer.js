@@ -319,6 +319,7 @@ async function update(changed) {
   const gen = S.gen;
   let setChanged = false;
   const touched = [];
+  const others = [];   // existing files that are not notes (canvas, pictures)
   await pool([...new Set(changed)], IO, async (p) => {
     const abs = path.join(S.root, p);
     let st = null;
@@ -348,6 +349,7 @@ async function update(changed) {
       return;
     }
     if (!S.index.has(p)) { S.files.push(p); setChanged = true; }
+    else if (!isMd(p)) { others.push(p); return; } // a canvas or picture was rewritten
     if (isMd(p)) {
       const m = S.meta.get(p);
       if (m && m.mtime === st.mtimeMs && m.size === st.size) return;
@@ -355,10 +357,13 @@ async function update(changed) {
     }
   });
   if (S.gen !== gen) return null;
-  if (!touched.length && !setChanged) return null;
+  if (!touched.length && !setChanged) {
+    // only non-note files changed: the index is the same, just say which files
+    return others.length ? { snapshot: null, changed: others } : null;
+  }
   if (setChanged) { S.files.sort(); resolveAll(); }
   saveCache(10000);
-  return { snapshot: snapshot(), changed: touched };
+  return { snapshot: snapshot(), changed: touched.concat(others) };
 }
 
 // ---------------- search ----------------

@@ -2,6 +2,17 @@
 
 Mọi thay đổi đáng chú ý của Lumen Notes (trước là *MQA Notes*) được ghi ở đây, bản mới nhất ở trên cùng. Cách đánh số phiên bản: `CHÍNH.PHỤ.SỬA` — tăng số **PHỤ** khi thêm tính năng, số **SỬA** khi chỉ sửa lỗi.
 
+## 1.9.0 — 27/09/2026
+
+### Thêm
+- **Canvas**: mở và sửa file `.canvas` theo chuẩn JSON Canvas 1.0 — **dùng chung được với Obsidian**. Thẻ chữ (Markdown), thẻ ghi chú / ảnh / file, thẻ trang web, khung nhóm; nối thẻ bằng mũi tên có nhãn; tô màu; chọn nhiều; kéo, đổi kích thước, phóng to/thu nhỏ; hoàn tác / làm lại; tự lưu và bảo vệ khi file bị sửa ở nơi khác. Các trường lạ trong file được giữ nguyên.
+- Tạo canvas mới: menu File, Command palette, chuột phải trên cây thư mục. Canvas hiện trong cây thư mục và Quick open (🧩).
+- Đổi tên ghi chú thì các canvas chứa thẻ của ghi chú đó cũng tự cập nhật.
+
+### Sửa lỗi
+- Canvas và file ảnh bị sửa bởi chương trình khác nay được nhận ra và nạp lại (trước đây chỉ ghi chú `.md` được theo dõi).
+- Tên mới gõ vào tiêu đề ghi chú không còn bị mất nếu chuyển sang ghi chú khác mà ô tiêu đề chưa kịp "rời" (xảy ra khi cửa sổ không được chọn).
+
 ## 1.8.0 — 27/09/2026
 
 ### Thêm

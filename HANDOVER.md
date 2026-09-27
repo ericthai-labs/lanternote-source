@@ -36,12 +36,16 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   `version` phải thêm mục vào CHANGELOG; `npm run dist:*` tự chặn nếu thiếu (`scripts/check-changelog.js`).
   Git tag `v1.0.0` … `v1.8.0` đánh dấu từng bản.
 
+- 1.9 (27/09): **Canvas** (`src/canvas.js`) — JSON Canvas 1.0, dùng chung với Obsidian; 17/17 test.
+  Bộ test đầy đủ trên exe 1.9.0: 76/76 bước.
+
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
-Bản mới nhất: **1.8.0**, exe ở `dist-1.8.0\win-unpacked\Lumen Notes.exe`
+Bản mới nhất: **1.9.0**, exe ở `dist-1.9.0\win-unpacked\Lumen Notes.exe`
 (các thư mục `dist*` cũ hơn là bản trước; `dist\win-unpacked` từng bị khoá vì app đang chạy).
 
 Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
-1. **Canvas** — đọc/sửa file `.canvas` theo chuẩn JSON Canvas (tương thích Obsidian).
+1. ~~Canvas~~ — xong ở 1.9.0. Chưa có: dán ảnh/kéo file vào canvas, căn chỉnh/lưới hút, xuất PNG,
+   canvas trong đồ thị/backlinks.
 2. **Plugin** — cơ chế plugin riêng (lệnh palette, khung hiển thị, xử lý nội dung). Plugin Obsidian
    không chạy trực tiếp. **Đang chờ Eric cho biết đang dùng plugin Obsidian nào** (Dataview, Templater,
    Calendar, Kanban…) để làm tương đương trước.

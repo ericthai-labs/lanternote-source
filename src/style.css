@@ -274,3 +274,47 @@ body.no-active-line .cm-activeLine { background: transparent !important; }
 .view-stage img { max-width: none; max-height: none; transform-origin: center center; transition: opacity .12s; user-select: none; -webkit-user-drag: none; image-rendering: auto; background: repeating-conic-gradient(#3a3a3a 0 25%, #2c2c2c 0 50%) 0 0 / 16px 16px; }
 .note img { cursor: zoom-in; }
 .tree .row.img .nm::before { content: "🖼 "; font-size: 11px; }
+
+/* canvas */
+.main.canvas-mode { overflow: hidden; display: flex; flex-direction: column; }
+.canvas-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; --cv-edge: var(--faint); }
+.cv-bar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--bg2); flex-wrap: wrap; }
+.cv-title { font-weight: 600; margin-right: 8px; }
+.cv-zoom { min-width: 42px; text-align: right; }
+select.tool { padding: 2px 4px; }
+.cv-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: default; outline: none;
+  background-color: var(--bg); background-image: radial-gradient(var(--line) 1px, transparent 1px); }
+.cv-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.cv-temp-layer { pointer-events: none; }
+.cv-edges { position: absolute; left: 0; top: 0; overflow: visible; }
+.cv-edge { fill: none; stroke-width: 2.5; }
+.cv-edge.sel { stroke-width: 4; filter: drop-shadow(0 0 3px var(--accent)); }
+.cv-edge.temp { stroke: var(--accent); stroke-dasharray: 6 4; }
+.cv-edge-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
+.cv-box { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-dasharray: 4 3; }
+.cv-edge-label { position: absolute; transform: translate(-50%, -50%); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.cv-node { position: absolute; box-sizing: border-box; border: 2px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.cv-node.coloured { border-color: var(--cv-c); background: color-mix(in srgb, var(--cv-c) 10%, var(--bg)); }
+.cv-node.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cv-group { background: color-mix(in srgb, var(--faint) 8%, transparent); border-style: solid; box-shadow: none; }
+.cv-group.coloured { background: color-mix(in srgb, var(--cv-c) 12%, transparent); }
+.cv-group-label { position: absolute; left: 0; top: -30px; font-size: 18px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.cv-body { position: absolute; inset: 0; overflow: auto; padding: 10px 14px; font-size: 15px; line-height: 1.5; border-radius: 6px; }
+.cv-group > .cv-body { overflow: hidden; }
+.cv-body > .cv-md > :first-child { margin-top: 0; }
+.cv-body > .cv-md > :last-child { margin-bottom: 0; }
+.cv-body a { color: var(--link); text-decoration: none; }
+.cv-file-title { font-weight: 600; margin-bottom: 6px; color: var(--link); word-break: break-all; }
+.cv-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cv-file .cv-body:has(.cv-img) { padding: 0; }
+.cv-missing { color: var(--c-red); }
+.cv-edit { width: 100%; height: 100%; border: 0; outline: none; resize: none; background: transparent; color: var(--text); font: 14px/1.5 ui-monospace, Consolas, monospace; }
+.cv-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); display: none; cursor: crosshair; z-index: 2; }
+.cv-node:hover > .cv-dot, .cv-node.sel > .cv-dot { display: block; }
+.cv-group > .cv-dot { display: none !important; }
+.cv-dot-top { left: calc(50% - 6px); top: -8px; } .cv-dot-bottom { left: calc(50% - 6px); bottom: -8px; }
+.cv-dot-left { top: calc(50% - 6px); left: -8px; } .cv-dot-right { top: calc(50% - 6px); right: -8px; }
+.cv-resize { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; cursor: nwse-resize; display: none; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); border-bottom-right-radius: 6px; }
+.cv-node:hover > .cv-resize, .cv-node.sel > .cv-resize { display: block; }
+.cv-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); pointer-events: none; }
+.tree .row.canvas .nm::before { content: "🧩 "; font-size: 11px; }

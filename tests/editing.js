@@ -31,7 +31,7 @@ await ev("g('keepMine').click()"); await sleep(1200);
 ok('keep my version saves mine', rd('Home.md').startsWith('MINE ') && !rd('Home.md').includes('THEIRS'));
 // 5. rename A → Alpha via the title; links in Home and sub/B follow
 await ev("openNote('A.md')"); await until("Ed.path === 'A.md'", 5000);
-await ev("(() => { g('editTitle').focus(); g('editTitle').value = 'Alpha'; g('editTitle').blur(); })()");
+await ev("(() => { g('editTitle').focus(); g('editTitle').value = 'Alpha'; g('editTitle').blur(); g('editTitle').dispatchEvent(new Event('blur')); })()");
 await until("V.notes.includes('Alpha.md')", 10000);
 await sleep(800);
 ok('rename moved the file', fs.existsSync(path.join(dir, 'Alpha.md')) && !fs.existsSync(path.join(dir, 'A.md')));

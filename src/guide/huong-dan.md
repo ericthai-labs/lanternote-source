@@ -84,13 +84,28 @@ Nhấn **Ctrl+E** (hoặc nút ✎) để chuyển giữa **đọc** và **sửa
 - **Ghi chú hằng ngày**: Command palette → *Open today's daily note*. Thư mục, cách đặt tên và nội dung mẫu chỉnh trong Cài đặt → Daily notes.
 - Thư mục mới chỉ hiện trên cây khi đã có ít nhất một ghi chú bên trong.
 
-## 6. Khôi phục phiên bản cũ
+## 6. Canvas
+
+Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối chúng bằng **mũi tên** — dùng file `.canvas` chuẩn JSON Canvas, **mở được cả trong Obsidian** và ngược lại.
+
+- **Tạo**: menu File → *New canvas*, Command palette, hoặc chuột phải trên cây thư mục → *New canvas here*. Canvas hiện trong cây thư mục với biểu tượng 🧩.
+- **Loại thẻ**: *Card* (chữ Markdown), *Note / file* (hiện nội dung ghi chú, ảnh hoặc tên file), *Link* (trang web), *Group* (khung nhóm các thẻ).
+- **Thêm thẻ chữ**: bấm đúp vào chỗ trống, hoặc nút **+ Card**. Bấm đúp vào thẻ để viết; bấm ra ngoài hoặc **Esc** để xong.
+- **Thêm ghi chú / ảnh**: nút **+ Note / file**, gõ tên để chọn. Bấm đúp vào thẻ ghi chú để mở ghi chú đó.
+- **Di chuyển**: kéo thẻ. Kéo **góc dưới phải** để đổi kích thước. Kéo khung nhóm thì các thẻ bên trong đi theo.
+- **Nối**: rê chuột lên thẻ, kéo từ **chấm tròn** ở cạnh thẻ sang thẻ khác. Bấm đúp vào mũi tên để ghi nhãn.
+- **Chọn nhiều**: **Shift+kéo** trên chỗ trống, hoặc **Shift+bấm** từng thẻ; **Ctrl+A** chọn tất cả. Nút **Group** tạo khung quanh các thẻ đã chọn; **Colour…** tô màu; **Delete** (hoặc phím Delete) xoá.
+- **Xem**: kéo chỗ trống để di chuyển bảng, cuộn chuột để lướt, **Ctrl+cuộn** để phóng to/thu nhỏ, **Fit** (Shift+1) để xem toàn bộ.
+- **Hoàn tác**: **↶ / ↷** hoặc **Ctrl+Z / Ctrl+Y**. Canvas **tự lưu** như ghi chú, và cũng có bảo vệ khi file bị sửa ở nơi khác.
+- Đổi tên một ghi chú thì các canvas đang chứa thẻ của ghi chú đó cũng tự cập nhật.
+
+## 7. Khôi phục phiên bản cũ
 
 Mỗi khi một ghi chú bị ghi đè, bản trước đó được giữ lại (tối đa một bản mỗi 5 phút, giữ 14 ngày). Các bản này nằm trên máy của bạn, **ngoài** thư mục ghi chú, nên không bị OneDrive đồng bộ.
 
 Bấm **🕘 Versions** trên thanh soạn thảo (hoặc Command palette → *Restore a previous version*), chọn thời điểm. Nội dung cũ được đưa vào trình soạn thảo như một lần sửa bình thường — nhấn **Undo** nếu muốn quay lại.
 
-## 7. Đồ thị
+## 8. Đồ thị
 
 Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú đang mở), hoặc nút ⚹.
 
@@ -105,11 +120,11 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
   - **Live (GPU)** — bố cục chuyển động liên tục; cần card đồ hoạ tốt, với thư mục lớn có thể chậm.
 - Lần đầu mở đồ thị của một thư mục lớn, ứng dụng cần vài giây để sắp xếp ("Laying out the map…"); những lần sau mở ngay.
 
-## 8. Command palette
+## 9. Command palette
 
 **Ctrl+P** mở danh sách mọi lệnh. Gõ vài chữ để lọc (ví dụ `dark`, `daily`, `rename`), ↑↓ rồi Enter để chạy.
 
-## 9. Cài đặt
+## 10. Cài đặt
 
 **Ctrl+,** hoặc nút ⚙. Mọi thay đổi có hiệu lực ngay.
 
@@ -125,7 +140,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 
 **Thư mục bỏ qua** (ví dụ `Archive, 99-Templates`): không đọc, không tìm, không vẽ. Có hiệu lực sau khi nạp lại thư mục (**Ctrl+R**).
 
-## 10. Toàn bộ phím tắt
+## 11. Toàn bộ phím tắt
 
 | Phím | Việc |
 |---|---|
@@ -145,7 +160,7 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Esc | Đóng cửa sổ nổi / trình xem ảnh |
 | ← / → (trong trình xem ảnh) | Ảnh trước / sau |
 
-## 11. Câu hỏi thường gặp
+## 12. Câu hỏi thường gặp
 
 **Dữ liệu có bị gửi lên mạng không?**
 Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.

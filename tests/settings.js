@@ -4,7 +4,7 @@ const ok = (name, cond, extra = '') => log((cond ? 'PASS ' : 'FAIL ') + name, ex
 await until("typeof V !== 'undefined' && V.notes.length === 4 && !!current", 30000);
 await ev("Prefs.open()"); await sleep(300);
 await shot('s1-settings');
-ok('settings page lists sections', (await ev("g('setNav').children.length")) === 7);
+ok('settings page lists sections', (await ev("g('setNav').children.length")) === 8);
 // appearance applies at once
 await ev("Prefs.set('fontSize', 20); Prefs.set('lineWidth', '960'); Prefs.set('theme', 'dark')");
 ok('text size / width / theme applied', (await ev("getComputedStyle(g('note')).fontSize")) === '20px' && (await ev("document.documentElement.dataset.theme")) === 'dark', await ev("getComputedStyle(g('note')).maxWidth"));
@@ -22,8 +22,9 @@ ok('new note goes to the chosen folder', fs.existsSync(path.join(dir, 'Inbox', '
 await ev("Prefs.set('renameLinks', 'never')");
 await ev("openNote('A.md')"); await sleep(400);
 await ev("Ed.toggleTo('edit')"); await until("Ed.path === 'A.md'", 5000);
-await ev("(() => { g('editTitle').focus(); g('editTitle').value = 'A2'; g('editTitle').blur(); })()");
-await until("V.notes.includes('A2.md')", 10000); await sleep(500);
+await ev("(() => { g('editTitle').focus(); g('editTitle').value = 'A2'; g('editTitle').blur(); g('editTitle').dispatchEvent(new Event('blur')); })()");
+try { await until("V.notes.includes('A2.md')", 10000); } catch (e) { log('DEBUG', await ev("JSON.stringify({ notes: V.notes, current, edPath: Ed.path, title: g('editTitle').value, toast: g('toast').textContent, focused: document.activeElement && document.activeElement.id })")); throw e; }
+await sleep(500);
 ok('"leave links" keeps [[A]] in Home', fs.readFileSync(path.join(dir, 'Home.md'), 'utf8').includes('[[A]]'));
 // excluded folder disappears after reload
 await ev("Prefs.set('exclude', 'Archive')");

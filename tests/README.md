@@ -11,6 +11,7 @@ Luôn chạy trên **vault tạm**, không chạy trên thư mục ghi chú th�
 | `undo-migration.js` | `Home.md`; cần thư mục `%TEMP%\MQA Notes\settings.json` giả lập bản cũ | `FRESH_PROFILE=1 node scripts/drive.js <vault> tests/undo-migration.js` |
 | `image-viewer.js` (10 bước) | `Home.md` nhúng `![[sunset.png\|400]]`, `![[logo.svg]]`; thư mục `pics/` có sunset.png, small.png, logo.svg | `node scripts/drive.js <vault> tests/image-viewer.js` |
 | `changelog.js` (4 bước) | có `Home.md` | `node scripts/drive.js <vault> tests/changelog.js` |
+| `canvas.js` (17 bước) | tạo bằng `node tests/make-canvas-vault.js <thư mục trống>` | `TV=<vault> node scripts/drive.js <vault> tests/canvas.js` |
 | `map-weak-pc.js` | thư viện lớn (ví dụ Thu-vien-ATA — chỉ đọc, không ghi) | `WEAK=1 node scripts/drive.js <thư mục> tests/map-weak-pc.js` |
 
 Thêm `APP_EXE="dist-x.y.z/win-unpacked/Lumen Notes.exe"` để thử bản đã đóng gói.

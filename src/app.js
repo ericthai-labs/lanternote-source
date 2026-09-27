@@ -7,6 +7,7 @@ const g = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IMG_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
 const MD_EXT = /\.(md|markdown)$/i;
+const CANVAS_EXT = /\.canvas$/i;
 const vaultUrl = (p) => 'vault://v/' + p.split('/').map(encodeURIComponent).join('/');
 
 // ---------------- state ----------------
@@ -73,6 +74,7 @@ function buildIndex(d) {
   V.notes = V.files.filter((p) => MD_EXT.test(p));
   V.stemLc = V.notes.map((p) => stem(p).toLowerCase());
   V.images = V.files.filter((p) => IMG_EXT.test(p));
+  V.canvases = V.files.filter((p) => CANVAS_EXT.test(p));
   V.imgLc = V.images.map((p) => baseOf(p).toLowerCase());
   V.byBase = Core.buildByBase(V.files);
   V.resolve = Core.makeResolver((p) => V.idx.has(p), V.byBase);
@@ -243,7 +245,34 @@ function sanitize(html) {
 }
 
 let openSeq = 0;
+async function openCanvas(p, push) {
+  await Ed.flush();
+  Ed.hide();
+  showView('note');
+  if (p === current && CanvasView.active()) return;
+  const my = ++openSeq;
+  // lay the pane out first: the canvas fits its cards to the pane's size
+  g('note').hidden = true; g('welcome').hidden = true;
+  g('main').classList.add('canvas-mode');
+  if (!(await CanvasView.open(p)) || my !== openSeq) { if (!CanvasView.active()) g('main').classList.remove('canvas-mode'); return; }
+  current = p;
+  if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
+  document.title = baseOf(p).replace(CANVAS_EXT, '') + ' — Lumen Notes';
+  g('outline').innerHTML = '<div class="muted small">Canvas</div>';
+  renderSide();
+  markTree(); updateNav();
+  window.api.setSetting('lastNote:' + V.name, p);
+}
+function leaveCanvas() {
+  if (!CanvasView.active()) return Promise.resolve();
+  const f = CanvasView.flush();
+  CanvasView.hide();
+  g('main').classList.remove('canvas-mode');
+  return f;
+}
+
 async function openNote(p, sub = '', { push = true } = {}) {
+  if (p && CANVAS_EXT.test(p) && V.idx.has(p)) { await openCanvas(p, push); return; }
   if (!isNote(p)) {
     if (p && V.idx.has(p) && IMG_EXT.test(p)) { Viewer.openFile(p); return; } // a picture → the image viewer
     if (p && V.idx.has(p)) { window.api.reveal(p); return; } // other files → show in Explorer
@@ -254,6 +283,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   if (p === current && push) { if (sub) scrollToSub(sub); else g('main').scrollTop = 0; return; }
   const my = ++openSeq;
   await Ed.flush();
+  await leaveCanvas();
   try { await ensureLoaded(p); } catch (e) { toast('Could not read the note: ' + e.message); return; }
   if (my !== openSeq) return; // a newer click won
   if (!V.text.has(p)) { toast('Could not read the note: ' + p); return; }
@@ -369,6 +399,7 @@ async function openDoc(kind) {
   try { md = await window.api.doc(kind); } catch (e) { toast('Not found: ' + e.message); return; }
   await Ed.flush();
   Ed.hide();
+  await leaveCanvas();
   showView('note');
   openSeq++; current = null;
   const art = g('note');
@@ -392,7 +423,7 @@ const SIDE_MAX = 500; // a hub note can have tens of thousands of backlinks
 function renderSide() {
   const art = g('note');
   const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')];
-  if (!Ed.active()) g('outline').innerHTML = hs.length
+  if (!Ed.active() && !CanvasView.active()) g('outline').innerHTML = hs.length
     ? hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('')
     : '<div class="muted small">No headings</div>';
   const more = (n) => (n > SIDE_MAX ? `<div class="muted small">… and ${(n - SIDE_MAX).toLocaleString()} more</div>` : '');
@@ -424,8 +455,9 @@ const treeMore = new Map(); // folder → rows shown
 let T = null;              // folder tree built from the note list
 const cmpName = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 // what the file list shows: notes, and pictures unless turned off
-const listed = () => (Prefs.get('showImages') ? V.notes.concat(V.images) : V.notes);
-const label = (p) => (MD_EXT.test(p) ? stem(p) : baseOf(p));
+const listed = () => V.notes.concat(V.canvases, Prefs.get('showImages') ? V.images : []);
+const label = (p) => (MD_EXT.test(p) ? stem(p) : CANVAS_EXT.test(p) ? baseOf(p).replace(CANVAS_EXT, '') : baseOf(p));
+const kindClass = (p) => (IMG_EXT.test(p) ? ' img' : CANVAS_EXT.test(p) ? ' canvas' : '');
 function buildTree() {
   const root = { dirs: new Map(), files: [], path: '' };
   for (const p of listed()) {
@@ -456,7 +488,7 @@ function drawDir(node) {
   const files = sortedFiles(node);
   const shown = treeMore.get(node.path) || TREE_PAGE;
   for (const p of files.slice(0, shown)) {
-    h += `<li><div class="row file${IMG_EXT.test(p) ? ' img' : ''}" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(label(p))}</span></div></li>`;
+    h += `<li><div class="row file${kindClass(p)}" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(label(p))}</span></div></li>`;
   }
   if (files.length > shown) h += `<li><div class="row more" data-more="${esc(node.path)}"><span class="caret"></span><span class="nm muted">Show ${Math.min(TREE_PAGE, files.length - shown).toLocaleString()} more (of ${(files.length - shown).toLocaleString()} left)…</span></div></li>`;
   return h + '</ul>';
@@ -468,7 +500,7 @@ function renderTree() {
     const hits = [];
     for (const p of listed()) { if (p.toLowerCase().includes(filter)) { hits.push(p); if (hits.length > TREE_PAGE) break; } }
     g('tree').innerHTML = hits.length
-      ? '<ul>' + hits.slice(0, TREE_PAGE).map((p) => `<li><div class="row file${IMG_EXT.test(p) ? ' img' : ''}" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(label(p))} <span class="muted small">${esc(dirOf(p))}</span></span></div></li>`).join('') + '</ul>'
+      ? '<ul>' + hits.slice(0, TREE_PAGE).map((p) => `<li><div class="row file${kindClass(p)}" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(label(p))} <span class="muted small">${esc(dirOf(p))}</span></span></div></li>`).join('') + '</ul>'
         + (hits.length > TREE_PAGE ? `<div class="muted small">First ${TREE_PAGE.toLocaleString()} matches — type more to narrow</div>` : '')
       : '<div class="muted small">No notes</div>';
   } else {
@@ -570,9 +602,10 @@ function fuzzy(q, s) {
   }
   return qi === q.length ? { score: score - s.length * 0.05, pos } : null;
 }
-function openSwitcher() {
+function openSwitcher(o = {}) {
   if (!V.name) return pickVault();
   g('switcher').hidden = false;
+  g('swInput').placeholder = o.placeholder || 'Type a note name…';
   g('swInput').value = '';
   swFilter();
   g('swInput').focus();
@@ -607,7 +640,8 @@ function swFilter() {
       if (r2) found.push({ p, score: r2.score, pos: [] });
     }
     // pictures by file name, after notes of equal score
-    if (Prefs.get('showImages')) for (let i = 0; i < V.images.length; i++) { const r = fuzzy(q, V.imgLc[i]); if (r) found.push({ p: V.images[i], score: r.score + 9, pos: r.pos }); }
+    if (Prefs.get('showImages') || Picker.active) for (let i = 0; i < V.images.length; i++) { const r = fuzzy(q, V.imgLc[i]); if (r) found.push({ p: V.images[i], score: r.score + 9, pos: r.pos }); }
+    for (const c of V.canvases) { const r = fuzzy(q, label(c).toLowerCase()); if (r) found.push({ p: c, score: r.score + 9, pos: r.pos }); }
     swItems = found.sort((a, b) => b.score - a.score).slice(0, 60);
   }
   swSel = 0;
@@ -617,12 +651,14 @@ function drawSw() {
   g('swList').innerHTML = swItems.length ? swItems.map(({ p, pos }, i) => {
     const n = label(p); const set = new Set(pos);
     const name = [...n].map((ch, j) => (set.has(j) ? `<b>${esc(ch)}</b>` : esc(ch))).join('');
-    return `<div class="switem${i === swSel ? ' sel' : ''}" data-i="${i}"><div>${IMG_EXT.test(p) ? '🖼 ' : ''}${name}</div><div class="p">${esc(dirOf(p))}</div></div>`;
+    return `<div class="switem${i === swSel ? ' sel' : ''}" data-i="${i}"><div>${IMG_EXT.test(p) ? '🖼 ' : CANVAS_EXT.test(p) ? '🧩 ' : ''}${name}</div><div class="p">${esc(dirOf(p))}</div></div>`;
   }).join('') : '<div class="muted small" style="padding:8px">No matching notes</div>';
   const sel = g('swList').querySelector('.sel');
   if (sel) sel.scrollIntoView({ block: 'nearest' });
 }
-function closeSwitcher() { g('switcher').hidden = true; }
+function closeSwitcher() { g('switcher').hidden = true; if (Picker.active) Picker.done(null); }
+// Enter / click in the quick-open box: open the file, or hand it to a picker
+function chooseSw(it) { const pick = Picker.active; if (pick) Picker.done(it && it.p); closeSwitcher(); if (!pick && it) openNote(it.p); }
 
 // ---------------- vault loading ----------------
 function afterIndex() {
@@ -642,10 +678,10 @@ function loadVault(data, keepNote) {
   afterIndex();
   console.log('window index built in', Math.round(performance.now() - t0), 'ms; indexer timing', data.timing);
   if (data.truncated) toast('Very large folder — only the first 1,000,000 files were read.');
-  const target = data.open || (keepNote && isNote(keepNote) ? keepNote : null);
+  const target = data.open || (keepNote && (isNote(keepNote) || (CANVAS_EXT.test(keepNote) && V.idx.has(keepNote))) ? keepNote : null);
   if (target) { current = null; openNote(target, '', { push: !keepNote }); return; }
   window.api.getSetting('lastNote:' + V.name).then((last) => {
-    const first = [last, 'README.md', 'Home.md', 'index.md'].find((p) => p && isNote(p))
+    const first = [last, 'README.md', 'Home.md', 'index.md'].find((p) => p && (isNote(p) || (CANVAS_EXT.test(p) && V.idx.has(p))))
       || V.notes.reduce((a, b) => (a == null || b < a ? b : a), null);
     hist.length = 0; hIdx = -1; current = null;
     if (first) openNote(first); else { g('note').hidden = true; g('welcome').hidden = false; toast('No Markdown files in this folder.'); }
@@ -655,12 +691,18 @@ function loadVault(data, keepNote) {
 // the open note if it was one of the changed files.
 function applyChange({ snapshot, changed }) {
   for (const p of changed) V.text.delete(p);
+  if (!snapshot) {
+    // only canvases / pictures were rewritten; the index did not change
+    if (CanvasView.active() && changed.includes(CanvasView.path)) CanvasView.externalChange();
+    return;
+  }
   const keep = current;
   buildIndex(snapshot);
   afterIndex();
   if (!keep) return;
-  if (!isNote(keep)) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
+  if (!isNote(keep) && !(CANVAS_EXT.test(keep) && V.idx.has(keep))) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
   if (Ed.active() && changed.includes(Ed.path)) { Ed.externalChange(); renderSide(); return; }
+  if (CanvasView.active()) { if (changed.includes(CanvasView.path)) CanvasView.externalChange(); return; }
   if (changed.includes(keep)) {
     const y = g('main').scrollTop;
     current = null;
@@ -732,7 +774,7 @@ document.addEventListener('click', (e) => {
   if (!a) return;
   if (a.matches('.callout-title')) { a.parentElement.classList.toggle('folded'); return; }
   if (a.matches('[data-reveal]')) { window.api.reveal(current); return; }
-  if (a.matches('[data-i]')) { const it = swItems[+a.dataset.i]; closeSwitcher(); if (it) openNote(it.p); return; }
+  if (a.matches('[data-i]')) { chooseSw(swItems[+a.dataset.i]); return; }
   if (a.dataset.h) { e.preventDefault(); const h = g(a.dataset.h); if (h) h.scrollIntoView({ block: 'start' }); return; }
   if (a.dataset.tag) { e.preventDefault(); searchTag(a.dataset.tag); return; }
   if (a.dataset.missing != null) { e.preventDefault(); Ed.createFromLink(a.dataset.missing); return; }
@@ -763,7 +805,7 @@ let wT; g('swInput').oninput = () => { clearTimeout(wT); wT = setTimeout(swFilte
 g('swInput').onkeydown = (e) => {
   if (e.key === 'ArrowDown') { swSel = Math.min(swSel + 1, swItems.length - 1); drawSw(); e.preventDefault(); }
   else if (e.key === 'ArrowUp') { swSel = Math.max(swSel - 1, 0); drawSw(); e.preventDefault(); }
-  else if (e.key === 'Enter') { const it = swItems[swSel]; closeSwitcher(); if (it) openNote(it.p); }
+  else if (e.key === 'Enter') chooseSw(swItems[swSel]);
 };
 g('switcher').onclick = (e) => { if (e.target === g('switcher')) closeSwitcher(); };
 document.addEventListener('keydown', (e) => {
@@ -783,7 +825,7 @@ window.api.onMenu((cmd) => {
     'pending-open': async () => loadVault(await window.api.lastVault()),
     graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
     guide: openGuide, changelog: () => openDoc('changelog'),
-    'new-note': () => Ed.newNote(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
+    'new-note': () => Ed.newNote(), 'new-canvas': () => CanvasView.create(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
     flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();
 });
