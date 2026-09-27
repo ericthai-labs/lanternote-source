@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('api', {
   saveNote: (rel, text, baseMtime, force) => ipcRenderer.invoke('note:save', rel, text, baseMtime, force),
   createNote: (rel, text) => ipcRenderer.invoke('note:create', rel, text),
   exists: (rel) => ipcRenderer.invoke('file:exists', rel),
+  fileStat: (rel) => ipcRenderer.invoke('file:stat', rel),
+  openWithDefault: (rel) => ipcRenderer.invoke('file:openDefault', rel),
   rename: (from, to) => ipcRenderer.invoke('file:rename', from, to),
   trash: (rel) => ipcRenderer.invoke('file:trash', rel),
   mkdir: (rel) => ipcRenderer.invoke('file:mkdir', rel),

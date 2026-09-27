@@ -271,6 +271,8 @@ ipcMain.handle('app:openUserData', async () => shell.openPath(app.getPath('userD
 // folders the user chose to ignore (settings → Files & links)
 const excluded = () => String(prefs().exclude || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase()).filter(Boolean);
 ipcMain.on('window:close', () => { if (win && !win.isDestroyed()) win.close(); });
+ipcMain.handle('file:stat', async (_e, rel) => { const st = await fs.promises.stat(target(rel)); return { size: st.size, mtime: st.mtimeMs }; });
+ipcMain.handle('file:openDefault', async (_e, rel) => shell.openPath(target(rel)));
 ipcMain.handle('file:exists', async (_e, rel) => { try { await fs.promises.access(target(rel)); return true; } catch { return false; } });
 ipcMain.handle('file:rename', async (_e, from, to) => {
   const a = target(from), b = target(to);

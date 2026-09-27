@@ -29,6 +29,14 @@ Màn hình gồm ba cột:
 - **Checkbox** trong danh sách việc bấm được ngay ở chế độ đọc — thay đổi được ghi vào file.
 - **Show in folder** ở đầu ghi chú mở vị trí file trong File Explorer.
 
+### Xem ảnh
+
+- **Bấm vào một ảnh trong ghi chú** để mở trình xem toàn màn hình; **←** / **→** chuyển qua các ảnh khác trong cùng ghi chú.
+- File ảnh (PNG, JPG, GIF, WebP, SVG, BMP, AVIF, ICO) hiện trong cây thư mục và Quick open với biểu tượng 🖼 — bấm để xem; **←** / **→** chuyển qua các ảnh cùng thư mục. (Tắt được trong Cài đặt → Files & links.)
+- **Cuộn chuột** để phóng to/thu nhỏ tại vị trí con trỏ, **kéo** để di chuyển, **bấm đúp** để chuyển giữa vừa màn hình và kích thước thật.
+- Phím: **+** / **−** phóng, **0** vừa màn hình, **1** kích thước thật, **R** xoay, **Esc** đóng.
+- Thanh trên cùng cho biết kích thước (điểm ảnh), dung lượng, và có nút **Show in folder**, **Open with…** (mở bằng ứng dụng mặc định của Windows).
+
 ## 3. Tìm kiếm
 
 | Việc | Cách làm |
@@ -134,7 +142,8 @@ Nhấn **Ctrl+G** (toàn bộ ghi chú) hoặc **Ctrl+Shift+G** (quanh ghi chú 
 | Ctrl+Shift+D | Sáng / tối |
 | Ctrl+R | Nạp lại thư mục |
 | Ctrl+Shift+O | Mở thư mục khác |
-| Esc | Đóng cửa sổ nổi |
+| Esc | Đóng cửa sổ nổi / trình xem ảnh |
+| ← / → (trong trình xem ảnh) | Ảnh trước / sau |
 
 ## 11. Câu hỏi thường gặp
 

@@ -72,6 +72,8 @@ function buildIndex(d) {
   for (let i = 0; i < n; i++) V.idx.set(V.files[i], i);
   V.notes = V.files.filter((p) => MD_EXT.test(p));
   V.stemLc = V.notes.map((p) => stem(p).toLowerCase());
+  V.images = V.files.filter((p) => IMG_EXT.test(p));
+  V.imgLc = V.images.map((p) => baseOf(p).toLowerCase());
   V.byBase = Core.buildByBase(V.files);
   V.resolve = Core.makeResolver((p) => V.idx.has(p), V.byBase);
   // compressed adjacency, both directions
@@ -243,7 +245,8 @@ function sanitize(html) {
 let openSeq = 0;
 async function openNote(p, sub = '', { push = true } = {}) {
   if (!isNote(p)) {
-    if (p && V.idx.has(p)) { window.api.reveal(p); return; } // non-note file → show in Explorer
+    if (p && V.idx.has(p) && IMG_EXT.test(p)) { Viewer.openFile(p); return; } // a picture → the image viewer
+    if (p && V.idx.has(p)) { window.api.reveal(p); return; } // other files → show in Explorer
     toast('Note not found: ' + (p || ''));
     return;
   }
@@ -419,9 +422,12 @@ const TREE_PAGE = 1000;
 const treeMore = new Map(); // folder → rows shown
 let T = null;              // folder tree built from the note list
 const cmpName = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+// what the file list shows: notes, and pictures unless turned off
+const listed = () => (Prefs.get('showImages') ? V.notes.concat(V.images) : V.notes);
+const label = (p) => (MD_EXT.test(p) ? stem(p) : baseOf(p));
 function buildTree() {
   const root = { dirs: new Map(), files: [], path: '' };
-  for (const p of V.notes) {
+  for (const p of listed()) {
     const parts = p.split('/');
     let node = root;
     for (let i = 0; i < parts.length - 1; i++) {
@@ -449,7 +455,7 @@ function drawDir(node) {
   const files = sortedFiles(node);
   const shown = treeMore.get(node.path) || TREE_PAGE;
   for (const p of files.slice(0, shown)) {
-    h += `<li><div class="row file" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(stem(p))}</span></div></li>`;
+    h += `<li><div class="row file${IMG_EXT.test(p) ? ' img' : ''}" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(label(p))}</span></div></li>`;
   }
   if (files.length > shown) h += `<li><div class="row more" data-more="${esc(node.path)}"><span class="caret"></span><span class="nm muted">Show ${Math.min(TREE_PAGE, files.length - shown).toLocaleString()} more (of ${(files.length - shown).toLocaleString()} left)…</span></div></li>`;
   return h + '</ul>';
@@ -459,9 +465,9 @@ function renderTree() {
   if (filter) {
     // a flat list of matches instead of an expanded tree
     const hits = [];
-    for (const p of V.notes) { if (p.toLowerCase().includes(filter)) { hits.push(p); if (hits.length > TREE_PAGE) break; } }
+    for (const p of listed()) { if (p.toLowerCase().includes(filter)) { hits.push(p); if (hits.length > TREE_PAGE) break; } }
     g('tree').innerHTML = hits.length
-      ? '<ul>' + hits.slice(0, TREE_PAGE).map((p) => `<li><div class="row file" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(stem(p))} <span class="muted small">${esc(dirOf(p))}</span></span></div></li>`).join('') + '</ul>'
+      ? '<ul>' + hits.slice(0, TREE_PAGE).map((p) => `<li><div class="row file${IMG_EXT.test(p) ? ' img' : ''}" data-path="${esc(p)}" title="${esc(p)}"><span class="caret"></span><span class="nm">${esc(label(p))} <span class="muted small">${esc(dirOf(p))}</span></span></div></li>`).join('') + '</ul>'
         + (hits.length > TREE_PAGE ? `<div class="muted small">First ${TREE_PAGE.toLocaleString()} matches — type more to narrow</div>` : '')
       : '<div class="muted small">No notes</div>';
   } else {
@@ -599,6 +605,8 @@ function swFilter() {
       const r2 = fuzzy(q, pl);
       if (r2) found.push({ p, score: r2.score, pos: [] });
     }
+    // pictures by file name, after notes of equal score
+    if (Prefs.get('showImages')) for (let i = 0; i < V.images.length; i++) { const r = fuzzy(q, V.imgLc[i]); if (r) found.push({ p: V.images[i], score: r.score + 9, pos: r.pos }); }
     swItems = found.sort((a, b) => b.score - a.score).slice(0, 60);
   }
   swSel = 0;
@@ -606,9 +614,9 @@ function swFilter() {
 }
 function drawSw() {
   g('swList').innerHTML = swItems.length ? swItems.map(({ p, pos }, i) => {
-    const n = stem(p); const set = new Set(pos);
+    const n = label(p); const set = new Set(pos);
     const name = [...n].map((ch, j) => (set.has(j) ? `<b>${esc(ch)}</b>` : esc(ch))).join('');
-    return `<div class="switem${i === swSel ? ' sel' : ''}" data-i="${i}"><div>${name}</div><div class="p">${esc(dirOf(p))}</div></div>`;
+    return `<div class="switem${i === swSel ? ' sel' : ''}" data-i="${i}"><div>${IMG_EXT.test(p) ? '🖼 ' : ''}${name}</div><div class="p">${esc(dirOf(p))}</div></div>`;
   }).join('') : '<div class="muted small" style="padding:8px">No matching notes</div>';
   const sel = g('swList').querySelector('.sel');
   if (sel) sel.scrollIntoView({ block: 'nearest' });
@@ -715,6 +723,8 @@ function go(step) {
 // one click handler for every link-like element in the app
 document.addEventListener('click', (e) => {
   // task checkboxes in reading view write back to the file
+  const pic = e.target.closest('#note img');
+  if (pic && !e.target.closest('a')) { e.preventDefault(); Viewer.openFromNote(pic); return; }
   const cb = e.target.closest('#note input[type=checkbox][data-task]');
   if (cb) { e.preventDefault(); Ed.toggleTaskAt(+cb.dataset.task); return; }
   const a = e.target.closest('a, [data-path], [data-tag], [data-h], [data-reveal], .callout.foldable > .callout-title, .row, [data-i]');
@@ -756,6 +766,7 @@ g('swInput').onkeydown = (e) => {
 };
 g('switcher').onclick = (e) => { if (e.target === g('switcher')) closeSwitcher(); };
 document.addEventListener('keydown', (e) => {
+  if (Viewer.isOpen()) return; // the viewer has its own keys
   if (e.key === 'Escape') { closeSwitcher(); g('palette').hidden = true; g('settings').hidden = true; g('ctxMenu').hidden = true; g('layout').classList.remove('show-left', 'show-right'); }
   if (e.defaultPrevented || e.target.closest('.cm-editor')) return; // the editor handled it
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openSwitcher(); }

@@ -134,6 +134,24 @@
     <div class="set-main"><button class="icon set-close" id="setClose" title="Close">✕</button><div id="setBody"></div></div>
   </div>
 </div>
+<div class="viewer" id="viewer" hidden>
+  <div class="view-bar">
+    <span id="viewName" class="view-name"></span><span id="viewInfo" class="muted"></span><span id="viewCount" class="muted"></span>
+    <span class="grow"></span>
+    <button class="tool" id="viewPrev" title="Previous (←)">‹</button>
+    <button class="tool" id="viewNext" title="Next (→)">›</button>
+    <button class="tool" id="viewOut" title="Zoom out (−)">−</button>
+    <span id="viewZoom" class="view-zoom"></span>
+    <button class="tool" id="viewIn" title="Zoom in (+)">+</button>
+    <button class="tool" id="viewFit" title="Fit (0)">Fit</button>
+    <button class="tool" id="view100" title="Actual size (1)">100%</button>
+    <button class="tool" id="viewRot" title="Rotate (R)">⟳</button>
+    <button class="tool" id="viewReveal" title="Show in folder">Show in folder</button>
+    <button class="tool" id="viewOpen" title="Open with the default Windows app">Open with…</button>
+    <button class="tool" id="viewClose" title="Close (Esc)">✕</button>
+  </div>
+  <div class="view-stage" id="viewStage"><img id="viewImg" alt=""></div>
+</div>
 <div id="ctxMenu" class="ctx-menu" hidden></div>
 <div id="toast" class="toast" hidden></div>
 
@@ -142,6 +160,7 @@
 <script src="graph-view.js"></script>
 <script src="vendor/editor.js"></script>
 <script src="settings.js"></script>
+<script src="viewer.js"></script>
 <script src="edit.js"></script>
 <script src="app.js"></script>
 </body>

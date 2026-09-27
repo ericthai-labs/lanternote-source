@@ -29,9 +29,12 @@ Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
   thuộc tính exe (Company/Copyright), Help → About, trang About, dòng bản quyền đầu mỗi file.
   Lưu ý: `win.signAndEditExecutable` giờ = true để ghi thuộc tính exe; build trên Linux cần wine.
 
-## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026 tối)
-Bản mới nhất: **1.7.0** (commit `14833c5`), exe ở `dist-1.7.0\win-unpacked\Lumen Notes.exe`
-(`dist\win-unpacked` là bản 1.6 cũ, bị khoá lúc build vì app đang chạy).
+- 1.8 (27/09): trình xem ảnh (`src/viewer.js`): bấm ảnh trong ghi chú / ảnh trong cây thư mục, Quick open;
+  zoom tại con trỏ, kéo, xoay, 100%/Fit, ← → lướt ảnh, kích thước + dung lượng, Show in folder, Open with.
+
+## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+Bản mới nhất: **1.8.0**, exe ở `dist-1.8.0\win-unpacked\Lumen Notes.exe`
+(các thư mục `dist*` cũ hơn là bản trước; `dist\win-unpacked` từng bị khoá vì app đang chạy).
 
 Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
 1. **Canvas** — đọc/sửa file `.canvas` theo chuẩn JSON Canvas (tương thích Obsidian).

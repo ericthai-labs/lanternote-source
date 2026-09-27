@@ -55,6 +55,8 @@ chỉ nhãn nút đang rê chuột được vẽ; nhãn đầy đủ hiện khi 
 Đổi tên/di chuyển tự sửa link; xoá vào Thùng rác; bấm link chưa có để tạo; ghi chú hằng ngày;
 Command palette `Ctrl+P`; menu chuột phải trên cây thư mục. File bị sửa bên ngoài trong lúc đang sửa
 → hỏi giữ bản nào. Khôi phục phiên bản cũ (bản sao ≤ 5 phút/lần, giữ 14 ngày, nằm ngoài vault).
+**Xem ảnh** (1.8): bấm ảnh trong ghi chú hoặc file ảnh trong cây thư mục → trình xem toàn màn hình
+(zoom, kéo, xoay, ← → lướt ảnh, Show in folder, Open with).
 **Cài đặt** `Ctrl+,`: giao diện, trình soạn thảo, vị trí ghi chú mới/ảnh, đổi tên & link, thư mục bỏ qua,
 ghi chú hằng ngày (thư mục, tên, mẫu), đồ thị, khôi phục.
 
