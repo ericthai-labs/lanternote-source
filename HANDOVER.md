@@ -2,7 +2,17 @@
 
 © 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
-Cập nhật: 2026-09-26 (máy THAIBAHOA-HOME)
+Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
+
+## Mã nguồn nằm ở đâu (từ 27/09/2026)
+- **Bản chính:** trong vault — `Vault-CongViec-Du-Anuild app cho cong ty\Lumen Notes\source`
+  (git đầy đủ lịch sử + tag; OneDrive đồng bộ sang máy khác). Ghi chú dự án: `..\Lumen Notes — VÀO ĐÂY.md`.
+- **Bản làm việc để build/test:** một bản clone trên ổ máy (máy nhà: `E:\MQA-Notes-source`, remote tên `vault`),
+  nơi có `node_modules` và `dist-x.y.z\`. Hai thứ này **không** đưa vào vault (hàng chục nghìn file, vài GB).
+- Quy trình: sửa + commit ở bản làm việc → `git push` (bản trong vault tự cập nhật, cấu hình
+  `receive.denyCurrentBranch=updateInstead`). Máy khác: `git clone "<vault>\…\Lumen Notes\source" D:\Lumen-Notes`
+  → `npm install` → `npm start` / build. Trước khi làm ở máy khác: `git pull`.
+- Không sửa trực tiếp trong `source\` của vault khi bản làm việc còn thay đổi chưa push (push sẽ bị từ chối để khỏi ghi đè).
 
 ## Đã xong (1.1.0)
 - Chịu vault ~200k note: `indexer.js` (worker) đọc/phân tích/cache/tìm kiếm; cửa sổ chỉ giữ chỉ mục gọn.
@@ -58,7 +68,7 @@ Việc tiếp theo, theo thứ tự Eric đã yêu cầu:
    file của plugin Kanban), TASK query. Bước 3: cơ chế plugin riêng có hỏi quyền. Plugin AI để sau
    (cần xem chính sách an ninh thông tin công ty).
 3. Live preview (ẩn cú pháp khi con trỏ không ở dòng đó), nhiều tab / chia khung, templates.
-4. Đưa code về repo gốc `md-reader` + GitHub Actions (hiện chỉ ở `E:\MQA-Notes-source`, git local).
+4. Đưa code về repo gốc `md-reader` + GitHub Actions (hiện: bản chính trong vault, chưa có remote GitHub).
    Lưu ý `win.signAndEditExecutable = true` → build trên Linux cần wine.
 5. Chưa thử trên laptop công ty thật (32 GB RAM, card đồ hoạ chưa rõ → engine Map là mặc định an toàn).
 6. Nhỏ: đổi tên chỉ sửa link của ghi chú (.md), chưa sửa link tới ảnh/tệp đính kèm; tìm kiếm không

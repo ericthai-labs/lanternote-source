@@ -89,6 +89,9 @@ Cách làm (học từ Obsidian, cosmos.gl/Cosmograph, sigma.js):
 
 ## Phát triển
 
+Bản chính của mã nguồn nằm trong vault (`03-Du-Anuild app cho cong ty\Lumen Notes\source`); build và
+kiểm thử từ một bản clone trên ổ máy (không đưa `node_modules` / `dist*` vào OneDrive) — xem `HANDOVER.md`.
+
 ```
 cd md-reader
 npm install        # tự copy marked / DOMPurify / mermaid vào src/vendor
