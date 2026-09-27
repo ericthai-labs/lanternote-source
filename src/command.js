@@ -3,8 +3,9 @@
 // `# Left` / `# Center` / `# Right` headings pick the column, each `## Heading`
 // is a card, and a card holds any Markdown: ```dataview queries, links, lists,
 // and ```lumen blocks for what a query cannot say (stats, recent, folders, tags).
-// Without that note a built-in layout is shown. The starry background is a
-// plain 2D canvas (no graphics card needed) and can be moving, still or off.
+// Without that note a built-in layout is shown. The background is the vault
+// itself drawn as a galaxy (one star per note) on a plain 2D canvas - no
+// graphics card needed - moving, still or off; the Galaxy button explores it.
 'use strict';
 
 const CC = (() => {
@@ -236,7 +237,7 @@ const CC = (() => {
     if (!b) return;
     ({
       open: () => openSwitcher(), search: () => { setTab('search'); showLeft(); }, graph: () => toggleGraph('global'),
-      note: () => Ed.newNote(), daily: () => Ed.dailyNote(), edit: editLayout, settings: () => Prefs.open('Command Center'),
+      galaxy: () => Sky.setExplore(!Sky.explore), note: () => Ed.newNote(), daily: () => Ed.dailyNote(), edit: editLayout, settings: () => Prefs.open('Command Center'),
     }[b.dataset.ccAct] || (() => {}))();
   });
   // a card holding one query shows its row count in the title
@@ -245,25 +246,120 @@ const CC = (() => {
     if (card && card.querySelectorAll('.dv').length === 1 && e.detail.total != null) setCount(e.target, e.detail.total);
   });
 
-  // ---------------- sky ----------------
-  // Everything that does not move is painted once into an offscreen layer;
-  // a frame is that layer plus ~2,000 dots, at most 30 times a second, and
-  // only while the page is on screen. "Automatic" drops to a still picture
-  // when frames cost too much (slow PC, no graphics card) or motion is reduced.
+  // ---------------- sky: the vault as a galaxy ----------------
+  // Every star is a note. Each top-level folder is a spiral arm (colour as in
+  // the graph), notes with many links sit near the core and are bigger, and
+  // notes edited in the last 7 days shine and twinkle. The place of a note
+  // comes from a hash of its path, so it never moves between visits.
+  // All notes are painted once into an offscreen disc; a frame of the moving
+  // background is the backdrop + that disc rotated + the few recent stars, at
+  // most 30 times a second and only while the page is on screen. "Automatic"
+  // drops to a still picture when frames cost too much or motion is reduced.
+  // Galaxy mode (dock ✦) hides the cards: scroll to zoom, drag to move,
+  // hover for the name, click to open the note.
   const Sky = (() => {
     const cv = g('ccSky'), cx = cv.getContext('2d', { alpha: false });
-    let mode = 'plain', layer = null, dots = [], stars = [], W = 0, H = 0, dpr = 1, raf = 0, last = 0, angle = 0.6, cost = 0, frames = 0, slow = false;
+    const PALETTE = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#86bcb6', '#d37295'];
+    const TILT = 0.42;
+    let mode = 'plain', layer = null, W = 0, H = 0, dpr = 1, raf = 0, last = 0, angle = 0.6, cost = 0, frames = 0, slow = false;
+    let G = null, explore = false, zoom = 1, panX = 0, panY = 0, hover = -1, hl = -1, pending = 0;
+
     const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const gauss = (r) => { let u = 0; for (let i = 0; i < 3; i++) u += r(); return u / 1.5 - 1; };
+    function hash(s, seed) { let h = 2166136261 ^ seed; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
     function want() {
       const s = Prefs.get('ccBackground');
+      if (explore && s === 'plain') return 'still';
       if (s === 'plain' || s === 'still' || s === 'moving') return s;
       const still = slow || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.hardwareConcurrency || 4) <= 2;
       return still ? 'still' : 'moving';
     }
+
+    // ---- the notes → positions, sizes, colours ----
+    function buildData() {
+      const notes = V.notes, n = notes.length;
+      // arms = folders; a folder holding most of the vault is split into its
+      // subfolders (a few levels), so one huge library still shows its parts
+      const split = new Set();
+      const keyOf = (p) => {
+        const segs = p.split('/'); segs.pop();
+        if (!segs.length) return '';
+        let k = segs[0];
+        for (let d = 1; d < segs.length && split.has(k); d++) k += '/' + segs[d];
+        return k;
+      };
+      let keys, count;
+      for (let round = 0; ; round++) {
+        keys = notes.map(keyOf); count = new Map();
+        for (const k of keys) count.set(k, (count.get(k) || 0) + 1);
+        let big = '', bn = 0;
+        for (const [k, c] of count) if (c > bn) { bn = c; big = k; }
+        if (round >= 4 || bn < n * 0.6 || !big || split.has(big) || !keys.some((k, i) => k === big && notes[i].split('/').length > big.split('/').length + 1)) break;
+        split.add(big);
+      }
+      const groups = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || cmpName(a, b));
+      const gi = new Map(groups.map((f, k) => [f, k]));
+      const F = Math.max(1, groups.length);
+      // each arm gets a slice of the circle: mostly by its share of notes, a little for every arm
+      const slice = groups.map((f) => 0.75 * count.get(f) / n + 0.25 / F);
+      const base = []; let acc = 0;
+      for (const w of slice) { base.push((acc + w / 2) * Math.PI * 2); acc += w; }
+      const deg = new Uint32Array(n); let maxDeg = 1;
+      for (let i = 0; i < n; i++) {
+        const k = V.idx.get(notes[i]);
+        deg[i] = V.outOff[k + 1] - V.outOff[k] + V.backOff[k + 1] - V.backOff[k];
+        if (deg[i] > maxDeg) maxDeg = deg[i];
+      }
+      const lmax = Math.log(1 + maxDeg), now = Date.now();
+      const x = new Float32Array(n), y = new Float32Array(n), size = new Float32Array(n), alpha = new Float32Array(n), col = new Uint16Array(n), grp = new Uint16Array(n);
+      const recent = [];
+      for (let i = 0; i < n; i++) {
+        const p = notes[i], k = gi.get(keys[i]);
+        const hub = Math.log(1 + deg[i]) / lmax;
+        const r = 0.04 + 0.96 * Math.sqrt(hash(p, 1) * (1 - 0.8 * hub));        // hubs near the core
+        const off = (hash(p, 2) + hash(p, 3) + hash(p, 4)) / 1.5 - 1;             // about -1..1, most near 0
+        const width = slice[k] * Math.PI * (hash(p, 5) < 0.12 ? 1.6 : 0.9);          // an arm fills its slice; a few stars stray between arms
+        const th = base[k] + r * 4.2 + off * width * (0.45 + 0.55 * (1 - r));
+        x[i] = Math.cos(th) * r; y[i] = Math.sin(th) * r;
+        size[i] = 0.9 + 2.6 * hub;
+        const age = (now - (V.mtimes[V.idx.get(p)] || 0)) / 86400000;
+        alpha[i] = age < 7 ? 1 : age < 30 ? 0.85 : age < 365 ? 0.62 : 0.42;
+        col[i] = k % PALETTE.length; grp[i] = k;
+        if (age < 7) recent.push(i);
+      }
+      recent.sort((a, b) => (V.mtimes[V.idx.get(notes[b])] || 0) - (V.mtimes[V.idx.get(notes[a])] || 0));
+      // draw order: by colour (fewer style changes), bright on top
+      const order = new Uint32Array(n).map((_, i) => i).sort((a, b) => col[a] - col[b] || alpha[a] - alpha[b]);
+      G = { n, notes, x, y, size, alpha, col, grp, order, recent: recent.slice(0, 400), folders: groups.map((f, k) => ({ name: f ? f.split('/').pop() : V.name, dir: f, n: count.get(f), colour: PALETTE[k % PALETTE.length] })), disc: null, discFor: 0 };
+      drawLegend();
+    }
+    // every note painted once, face-on, into a square picture of the unit disc
+    function paintDisc(px) {
+      const D = Math.max(256, Math.min(3072, Math.round(px)));
+      const c = document.createElement('canvas'); c.width = c.height = D;
+      const l = c.getContext('2d');
+      const k = D / 2, dot = Math.max(0.6, D / 1400);
+      let fs = -1;
+      for (const i of G.order) {
+        if (G.col[i] !== fs) { fs = G.col[i]; l.fillStyle = PALETTE[fs]; }
+        l.globalAlpha = G.alpha[i];
+        const s = G.size[i] * dot;
+        l.fillRect(k + G.x[i] * k - s / 2, k + G.y[i] * k - s / 2, s, s);
+      }
+      G.disc = c; G.discFor = D;
+    }
+
+    // ---- geometry ----
+    const tilt = () => (explore ? 1 : TILT);
+    const radius = () => (explore ? Math.min(W, H) * 0.46 : Math.min(W * 0.46, H * 0.95)) * zoom;
+    const centre = () => [W / 2 + panX, (explore ? H / 2 : H * 0.52) + panY];
+    function project(i, R, ox, oy, ca, sa, t) {
+      const x = G.x[i], y = G.y[i];
+      return [ox + (x * ca - y * sa) * R, oy + (x * sa + y * ca) * R * t];
+    }
+
     function build() {
       const r = cv.parentElement.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, mode === 'still' ? 2 : 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, mode === 'moving' && !explore ? 1.5 : 2);
       W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       const R = rng(7);
@@ -272,56 +368,100 @@ const CC = (() => {
       const bg = l.createLinearGradient(0, 0, W * 0.3, H);
       bg.addColorStop(0, '#04060d'); bg.addColorStop(0.55, '#0a1022'); bg.addColorStop(1, '#070a16');
       l.fillStyle = bg; l.fillRect(0, 0, W, H);
-      for (const [x, y, rad, c] of [[0.18, 0.25, 0.45, '123,91,214'], [0.82, 0.3, 0.4, '47,111,219'], [0.7, 0.85, 0.5, '214,91,170'], [0.3, 0.8, 0.35, '21,146,166'], [0.5, 0.52, 0.28, '255,190,140']]) {
+      for (const [x, y, rad, c] of [[0.18, 0.25, 0.45, '123,91,214'], [0.82, 0.3, 0.4, '47,111,219'], [0.7, 0.85, 0.5, '214,91,170'], [0.3, 0.8, 0.35, '21,146,166']]) {
         const gr = l.createRadialGradient(x * W, y * H, 0, x * W, y * H, rad * Math.max(W, H));
-        gr.addColorStop(0, `rgba(${c},0.16)`); gr.addColorStop(1, `rgba(${c},0)`);
+        gr.addColorStop(0, `rgba(${c},0.14)`); gr.addColorStop(1, `rgba(${c},0)`);
         l.fillStyle = gr; l.fillRect(0, 0, W, H);
       }
-      const faint = Math.min(1600, Math.round(W * H / 1500));
-      for (let i = 0; i < faint; i++) { l.fillStyle = `rgba(220,230,255,${0.12 + R() * 0.5})`; l.fillRect(R() * W, R() * H, R() < 0.9 ? 1 : 1.6, R() < 0.9 ? 1 : 1.6); }
-      const core = l.createRadialGradient(W / 2, H * 0.52, 0, W / 2, H * 0.52, Math.min(W, H) * 0.3);
-      core.addColorStop(0, 'rgba(255,225,190,0.5)'); core.addColorStop(1, 'rgba(255,225,190,0)');
-      l.fillStyle = core; l.fillRect(0, 0, W, H);
-      // galaxy: two spiral arms and a bulge, in polar coordinates so a frame only rotates them
-      const n = Math.min(2200, Math.round(W * H / 380));
-      const COL = ['rgba(255,220,185,', 'rgba(160,195,255,', 'rgba(225,165,255,'];
-      dots = [];
-      for (let i = 0; i < n; i++) {
-        let rr, th, c;
-        if (R() < 0.2) { rr = Math.abs(gauss(R)) * 0.18; th = R() * Math.PI * 2; c = 0; }
-        else { const t = Math.pow(R(), 0.75); rr = 0.08 + t * 0.92; th = (i % 2) * Math.PI + t * 4.4 + gauss(R) * 0.32 * (1.1 - t * 0.5); c = R() < 0.65 ? 1 : 2; }
-        dots.push({ r: rr, th, c, a: 0.35 + R() * 0.6, s: R() < 0.75 ? 1.2 : 2 });
-      }
-      dots.sort((a, b) => a.c - b.c || a.s - b.s);
-      dots.col = COL;
-      stars = [];
-      for (let i = 0; i < 90; i++) stars.push({ x: R() * W, y: R() * H, a: 0.4 + R() * 0.6, f: 0.6 + R() * 2.2, ph: R() * 6.3, s: R() < 0.7 ? 1.4 : 2.2 });
+      // a thin far-away field, much dimmer than the notes
+      const faint = Math.min(700, Math.round(W * H / 3000));
+      for (let i = 0; i < faint; i++) { l.fillStyle = `rgba(200,210,240,${0.06 + R() * 0.2})`; l.fillRect(R() * W, R() * H, 1, 1); }
+      if (G) G.disc = null;
     }
+
     function draw(t) {
+      if (!layer) return;
+      if (!G && V.notes.length) buildData();
       cx.setTransform(1, 0, 0, 1, 0, 0);
       cx.drawImage(layer, 0, 0);
+      if (!G || !G.n) return;
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const gx = W / 2, gy = H * 0.52, R = Math.min(W * 0.46, H * 0.95);
-      let key = '';
-      for (const d of dots) {
-        const k = d.c + ':' + d.a.toFixed(1);
-        if (k !== key) { key = k; cx.fillStyle = dots.col[d.c] + d.a.toFixed(1) + ')'; }
-        const th = d.th + angle * (1.2 - d.r * 0.4);
-        cx.fillRect(gx + Math.cos(th) * d.r * R, gy + Math.sin(th) * d.r * R * 0.38, d.s, d.s);
+      const R = radius(), [ox, oy] = centre(), tl = tilt(), ca = Math.cos(angle), sa = Math.sin(angle);
+      // the glowing core
+      const cr = Math.min(R * 0.35, Math.max(W, H) * 0.6);
+      const core = cx.createRadialGradient(ox, oy, 0, ox, oy, cr);
+      core.addColorStop(0, 'rgba(255,225,190,0.42)'); core.addColorStop(1, 'rgba(255,225,190,0)');
+      cx.save(); cx.translate(ox, oy); cx.scale(1, tl); cx.fillStyle = core; cx.beginPath(); cx.arc(0, 0, cr, 0, 7); cx.fill(); cx.restore();
+      // the notes: the painted disc while it is sharp enough, else one by one
+      // (only those on screen), round and with names once zoomed in
+      const need = 2 * R * dpr;
+      if (hl < 0 && need <= 3072 * 1.1 && !(explore && zoom > 1.4)) {
+        if (!G.disc || need > G.discFor * 1.25 || need < G.discFor * 0.5) paintDisc(need);
+        cx.save(); cx.translate(ox, oy); cx.scale(R, R * tl); cx.rotate(angle); cx.drawImage(G.disc, -1, -1, 2, 2); cx.restore();
+      } else {
+        const dot = Math.max(1, Math.min(2.4, R / 600));
+        const shown = [];
+        let fs = -1;
+        for (const i of G.order) {
+          const [sx, sy] = project(i, R, ox, oy, ca, sa, tl);
+          if (sx < -4 || sy < -4 || sx > W + 4 || sy > H + 4) continue;
+          const dim = hl >= 0 && G.grp[i] !== hl;
+          if (G.col[i] !== fs) { fs = G.col[i]; cx.fillStyle = PALETTE[fs]; }
+          cx.globalAlpha = dim ? 0.07 : G.alpha[i];
+          const s = G.size[i] * dot;
+          if (s < 2.5) cx.fillRect(sx - s / 2, sy - s / 2, s, s);
+          else { cx.beginPath(); cx.arc(sx, sy, s / 2, 0, 7); cx.fill(); }
+          if (!dim && explore) shown.push(i);
+        }
+        cx.globalAlpha = 1;
+        // names: the biggest stars first, never on top of each other
+        if (explore && zoom >= 2 && shown.length && shown.length <= 60000) {
+          shown.sort((a, b) => G.size[b] - G.size[a]);
+          const used = new Set();
+          cx.font = '11px "Segoe UI", sans-serif'; cx.fillStyle = 'rgba(228,232,244,.85)';
+          let drawn = 0;
+          for (const i of shown) {
+            const [sx, sy] = project(i, R, ox, oy, ca, sa, tl);
+            const cell = Math.floor(sx / 120) + ':' + Math.floor(sy / 16);
+            if (used.has(cell)) continue;
+            used.add(cell);
+            cx.fillText(stem(G.notes[i]), sx + 5, sy + 4);
+            if (++drawn >= 120) break;
+          }
+        }
       }
-      for (const s of stars) {
-        const a = mode === 'moving' ? s.a * (0.55 + 0.45 * Math.sin(t / 1000 * s.f + s.ph)) : s.a;
-        cx.fillStyle = `rgba(235,240,255,${a.toFixed(2)})`;
-        cx.fillRect(s.x, s.y, s.s, s.s);
+      // notes edited in the last 7 days: white, twinkling when moving
+      for (let k = 0; k < G.recent.length; k++) {
+        const i = G.recent[k];
+        const [sx, sy] = project(i, R, ox, oy, ca, sa, tl);
+        if (sx < -4 || sy < -4 || sx > W + 4 || sy > H + 4) continue;
+        const a = mode === 'moving' && !explore ? 0.55 + 0.45 * Math.sin(t / 700 + k * 1.7) : 0.95;
+        cx.fillStyle = `rgba(255,248,230,${a.toFixed(2)})`;
+        const s = 1.6 + G.size[i] * 0.6;
+        cx.fillRect(sx - s / 2, sy - s / 2, s, s);
+      }
+      if (explore && hover >= 0) {
+        const [sx, sy] = project(hover, R, ox, oy, ca, sa, tl);
+        cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(sx, sy, 6, 0, 7); cx.stroke();
+        const name = stem(G.notes[hover]), where = dirOf(G.notes[hover]) || V.name;
+        cx.font = '600 13px "Segoe UI", sans-serif'; const w1 = cx.measureText(name).width;
+        cx.font = '11px "Segoe UI", sans-serif'; const w2 = cx.measureText(where).width;
+        const bw = Math.max(w1, w2) + 16, bx = Math.min(sx + 12, W - bw - 4), by = Math.max(4, sy - 40);
+        cx.fillStyle = 'rgba(8,12,26,.92)'; cx.fillRect(bx, by, bw, 36);
+        cx.fillStyle = '#e4e8f4'; cx.font = '600 13px "Segoe UI", sans-serif'; cx.fillText(name, bx + 8, by + 15);
+        cx.fillStyle = '#9aa5c2'; cx.font = '11px "Segoe UI", sans-serif'; cx.fillText(where, bx + 8, by + 29);
       }
     }
+    // one frame on the next paint (still picture, galaxy mode)
+    function redraw() { if (pending || !layer) return; pending = requestAnimationFrame((t) => { pending = 0; draw(t); }); }
+
     function loop(t) {
       raf = 0;
-      if (!visible || mode !== 'moving') return;
+      if (!visible || mode !== 'moving' || explore) return;
       raf = requestAnimationFrame(loop);
       if (t - last < 33) return;
       const dt = last ? Math.min(t - last, 100) : 0; last = t;
-      angle += dt * 0.000018;
+      angle += dt * 0.000012;
       const t0 = performance.now(); draw(t); const c = performance.now() - t0;
       cost = frames ? cost * 0.9 + c * 0.1 : c; frames++;
       if (Prefs.get('ccBackground') === 'auto' && frames > 45 && cost > 9) {
@@ -334,15 +474,86 @@ const CC = (() => {
       mode = visible ? want() : 'plain';
       g('ccView').classList.toggle('space', mode !== 'plain');
       cv.hidden = mode === 'plain';
-      if (mode === 'plain') { layer = null; dots = []; return; }
+      if (mode === 'plain') { layer = null; if (G) G.disc = null; return; }
       build(); draw(performance.now());
-      if (mode === 'moving') { last = 0; frames = 0; raf = requestAnimationFrame(loop); }
+      if (mode === 'moving' && !explore) { last = 0; frames = 0; raf = requestAnimationFrame(loop); }
     }
     function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+    function dataChanged() { G = null; if (visible && layer) redraw(); }
+
+    // ---- galaxy mode ----
+    function drawLegend() {
+      if (!G) return;
+      g('ccLegend').innerHTML = `<div class="cc-lg-head"><b>${G.n.toLocaleString()} notes</b><span class="muted">Scroll to zoom · drag to move · click a star to open · Esc to go back</span></div>` +
+        G.folders.slice(0, 40).map((f, k) => `<span class="cc-lg${hl === k ? ' on' : ''}" data-hl="${k}" title="${esc(f.dir || V.name)}"><i style="background:${f.colour}"></i>${esc(f.name)} <span class="cc-sub">${f.n.toLocaleString()}</span></span>`).join('') +
+        '<span class="cc-lg"><i style="background:#fff8e6"></i>edited in 7 days</span>';
+    }
+    function setExplore(on) {
+      if (on === explore) return;
+      explore = on; zoom = 1; panX = panY = 0; hover = -1; hl = -1;
+      g('ccView').classList.toggle('exploring', on);
+      drawLegend();
+      start();
+    }
+    function pick(mx, my) {
+      if (!G && V.notes.length) buildData();
+      if (!G) return -1;
+      const R = radius(), [ox, oy] = centre(), ca = Math.cos(angle), sa = Math.sin(angle);
+      let best = -1, bd = 100; // within 10 px
+      for (let i = 0; i < G.n; i++) {
+        if (hl >= 0 && G.grp[i] !== hl) continue;
+        const [sx, sy] = project(i, R, ox, oy, ca, sa, 1);
+        const d = (sx - mx) ** 2 + (sy - my) ** 2 - G.size[i] * 4;
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    }
+    let drag = null, moved = false, hT = 0;
+    const local = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('wheel', (e) => {
+      if (!explore) return;
+      e.preventDefault();
+      const [mx, my] = local(e), [ox, oy] = centre();
+      const f = Math.exp(-e.deltaY * 0.0015), z = Math.min(400, Math.max(0.3, zoom * f)), k = z / zoom;
+      // keep the point under the mouse where it is
+      panX += (mx - ox) * (1 - k); panY += (my - oy) * (1 - k);
+      zoom = z; redraw();
+    }, { passive: false });
+    cv.addEventListener('pointerdown', (e) => { if (!explore) return; drag = { x: e.clientX, y: e.clientY, px: panX, py: panY }; moved = false; try { cv.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ } });
+    cv.addEventListener('pointermove', (e) => {
+      if (!explore) return;
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        if (moved) { panX = drag.px + dx; panY = drag.py + dy; hover = -1; redraw(); }
+        return;
+      }
+      clearTimeout(hT);
+      const [mx, my] = local(e);
+      hT = setTimeout(() => { const h = pick(mx, my); if (h !== hover) { hover = h; cv.style.cursor = h >= 0 ? 'pointer' : ''; redraw(); } }, 16);
+    });
+    cv.addEventListener('pointerup', (e) => {
+      if (!explore || !drag) return;
+      drag = null;
+      if (!moved) { const [mx, my] = local(e); const i = pick(mx, my); if (i >= 0) openNote(G.notes[i]); }
+    });
+    cv.addEventListener('dblclick', (e) => { if (!explore) return; const [mx, my] = local(e), [ox, oy] = centre(); panX += (mx - ox) * -1; panY += (my - oy) * -1; zoom *= 2; redraw(); });
+    g('ccLegend').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hl]'); if (!b) return;
+      hl = hl === +b.dataset.hl ? -1 : +b.dataset.hl; hover = -1; drawLegend(); redraw();
+    });
+    document.addEventListener('keydown', (e) => { if (explore && visible && e.key === 'Escape') setExplore(false); });
+
     let rT = 0;
     new ResizeObserver(() => { if (!visible || mode === 'plain') return; clearTimeout(rT); rT = setTimeout(() => { build(); draw(performance.now()); }, 120); }).observe(cv.parentElement);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && mode === 'moving' && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
-    return { start, stop, get mode() { return mode; }, get cost() { return cost; } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && mode === 'moving' && !explore && !raf) { last = 0; raf = requestAnimationFrame(loop); } });
+    return {
+      start, stop, dataChanged, setExplore, redraw,
+      get mode() { return mode; }, get cost() { return cost; }, get explore() { return explore; }, get data() { return G; },
+      get zoom() { return zoom; }, set zoom(z) { zoom = z; redraw(); }, get hover() { return hover; },
+      zoomAt(z, sx, sy) { const [ox, oy] = centre(), k = z / zoom; panX += (sx - ox) * (1 - k); panY += (sy - oy) * (1 - k); zoom = z; redraw(); },
+      screenOf(i) { const R = radius(), [ox, oy] = centre(); return project(i, R, ox, oy, Math.cos(angle), Math.sin(angle), tilt()); },
+    };
   })();
 
   // ---------------- view ----------------
@@ -355,6 +566,7 @@ const CC = (() => {
   }
   function hide() {
     if (!visible) return;
+    if (Sky.explore) Sky.setExplore(false);
     visible = false;
     Sky.stop();
     clearInterval(clock);
@@ -362,6 +574,7 @@ const CC = (() => {
   // the index changed: the layout note itself → redraw; otherwise refresh counts and queries
   let rT = 0;
   function refresh(changed) {
+    Sky.dataChanged();
     if (!visible) return;
     clearTimeout(rT);
     rT = setTimeout(() => {

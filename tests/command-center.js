@@ -49,6 +49,38 @@ ok('clicking a note opens it', true);
 ok('sky stops when the page is hidden', !(await ev('CC.visible')));
 await ev('toggleCC()'); await until("view === 'cc'", 3000);
 ok('toggleCC opens again', true);
+// the galaxy: one star per note, explorable
+await until('CC.sky.data && CC.sky.data.n === V.notes.length', 5000);
+ok('galaxy has one star per note, arms per top folder', (await ev('CC.sky.data.folders.map(f => f.name + ":" + f.n).join()')) === '03-Projects:4,lumen-cc-vault:2,00-Inbox:2,01-Process:1', await ev('CC.sky.data.folders.map(f => f.name + ":" + f.n).join()'));
+ok('notes edited in 7 days shine', (await ev('CC.sky.data.recent.map(i => CC.sky.data.notes[i]).join()')) === 'Latest.md,Home.md,03-Projects/Beta.md,03-Projects/Alpha.md,03-Projects/Gamma.md', await ev('CC.sky.data.recent.map(i => CC.sky.data.notes[i]).join()'));
+const pos1 = await ev("JSON.stringify([CC.sky.data.x[0], CC.sky.data.y[0]])");
+await ev("document.querySelector('[data-cc-act=\"galaxy\"]').click()");
+ok('Galaxy button: cards step aside, legend shows', await ev("CC.sky.explore && g('ccView').classList.contains('exploring') && /9 notes/.test(g('ccLegend').textContent) && getComputedStyle(g('ccBody')).visibility === 'hidden'"));
+await sleep(300);
+await shot('cc4-galaxy');
+const z0 = await ev('CC.sky.zoom');
+await ev("(() => { const r = g('ccSky').getBoundingClientRect(); g('ccSky').dispatchEvent(new WheelEvent('wheel', { deltaY: -400, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true })); })()");
+ok('scroll wheel zooms in', (await ev('CC.sky.zoom')) > z0 * 1.5, await ev('CC.sky.zoom'));
+await ev("(() => { const r = g('ccSky').getBoundingClientRect(); g('ccSky').dispatchEvent(new WheelEvent('wheel', { deltaY: 900, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, bubbles: true, cancelable: true })); })()");
+ok('and out again, smaller than at start', (await ev('CC.sky.zoom')) < z0, await ev('CC.sky.zoom'));
+await ev('CC.sky.zoom = 1');
+await ev("document.querySelector('.cc-lg[data-hl]').click()");
+ok('legend highlights a folder', await ev("!!document.querySelector('.cc-lg.on')"));
+await ev("document.querySelector('.cc-lg[data-hl]').click()");
+// hover + click a star opens its note
+const hi = await ev("CC.sky.data.notes.indexOf('Home.md')");
+await ev(`(() => { const [x, y] = CC.sky.screenOf(${hi}); const r = g('ccSky').getBoundingClientRect(); const o = { clientX: r.left + x, clientY: r.top + y, bubbles: true, pointerId: 1 }; g('ccSky').dispatchEvent(new PointerEvent('pointermove', o)); })()`);
+await until(`CC.sky.hover === ${hi}`, 3000);
+ok('hovering a star finds its note', true);
+await shot('cc5-hover');
+await ev(`(() => { const [x, y] = CC.sky.screenOf(${hi}); const r = g('ccSky').getBoundingClientRect(); const o = { clientX: r.left + x, clientY: r.top + y, bubbles: true, pointerId: 1 }; g('ccSky').dispatchEvent(new PointerEvent('pointerdown', o)); g('ccSky').dispatchEvent(new PointerEvent('pointerup', o)); })()`);
+await until("current === 'Home.md' && view === 'note'", 5000);
+ok('clicking a star opens the note, galaxy mode ends', !(await ev('CC.sky.explore')));
+await ev('toggleCC()'); await until("view === 'cc'", 3000);
+ok('a star stays in place between visits', (await ev("JSON.stringify([CC.sky.data.x[0], CC.sky.data.y[0]])")) === pos1);
+await ev("document.querySelector('[data-cc-act=\"galaxy\"]').click()");
+await ev("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+ok('Esc leaves galaxy mode', await ev("!CC.sky.explore && !g('ccView').classList.contains('exploring')"));
 // "Layout" creates the note from the template and opens it for editing
 await ev("document.querySelector('[data-cc-act=\"edit\"]').click()");
 await until("current === 'Command Center.md' && Ed.active()", 8000);

@@ -172,6 +172,27 @@ SORT han_chot ASC
 
 Trang tự cập nhật khi ghi chú thay đổi (kể cả sửa bằng Obsidian hay đồng bộ OneDrive). Ô đánh dấu `- [ ]` trên trang chỉ để xem; muốn tick thì mở ghi chú.
 
+**Thiên hà là chính thư mục ghi chú của bạn**: mỗi ngôi sao là một ghi chú.
+
+- Mỗi thư mục là một **nhánh xoắn**, cùng màu với đồ thị. Thư mục chiếm phần lớn thư mục (ví dụ một thư viện 200.000 ghi chú) được tách thành các thư mục con để thấy từng phần.
+- Ghi chú có **nhiều liên kết** nằm gần **lõi** và to hơn.
+- Ghi chú **sửa trong 7 ngày** là các sao **trắng** (nhấp nháy khi nền chuyển động).
+- Mỗi ghi chú luôn ở cùng một chỗ, lần sau mở vẫn thấy ở đó.
+
+Bấm **✦ Galaxy** ở thanh dưới để khám phá (các thẻ tạm ẩn):
+
+| Thao tác | Việc |
+|---|---|
+| Cuộn chuột | Phóng to / thu nhỏ quanh vị trí chuột |
+| Kéo chuột | Di chuyển |
+| Bấm đúp | Phóng to vào chỗ đó |
+| Rê chuột lên sao | Tên ghi chú và thư mục |
+| Bấm vào sao | Mở ghi chú |
+| Bấm tên thư mục ở chú giải | Tô sáng nhánh đó (bấm lại để bỏ) |
+| Esc | Quay lại trang |
+
+Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
+
 **Nền** (**Settings → Command Center → Background**): vẽ không cần card đồ hoạ.
 
 - **Automatic** (mặc định): sao chuyển động nhẹ; tự đổi sang ảnh tĩnh nếu máy vẽ chậm hoặc Windows đang tắt hiệu ứng động (*Settings → Accessibility → Visual effects → Animation effects*).

@@ -2,6 +2,15 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.12.0
+
+### Added
+- **The Command Center background is now your vault**: every star is a note. Each folder is a spiral arm in the graph's colours (a folder holding most of the vault is split into its subfolders, so a large library shows its parts); notes with many links sit near the core and are bigger; notes edited in the last 7 days shine white and twinkle. A note keeps its place between visits.
+- **Galaxy** button (✦) on the Command Center: the cards step aside and the galaxy can be explored — scroll to zoom (towards the mouse), drag to move, double-click to zoom in, hover a star for the note's name and folder, click to open it; names appear when zoomed in; click a folder in the legend to highlight its arm; Esc to come back. Drawn without a graphics card (≈ 1 ms a frame, 15 ms to redraw 200,000 notes when zoomed).
+
+### Fixed
+- Large numbers no longer overflow the stat tiles.
+
 ## 1.11.0
 
 ### Added

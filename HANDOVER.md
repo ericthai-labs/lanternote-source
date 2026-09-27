@@ -56,7 +56,8 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
-Bản mới nhất: **1.11.0**, exe ở `dist-1.11.0\win-unpacked\Lumen Notes.exe` (portable: `dist-1.11.0\Lumen-Notes-1.11.0-portable.exe`).
+1.12.0: nền Command Center = **thiên hà các note thật** (mỗi sao 1 note, nhánh = thư mục, thư mục chiếm >60% tự tách xuống thư mục con, hub gần lõi, sửa trong 7 ngày = sao trắng) + chế độ **Galaxy** (cuộn/kéo/rê/bấm mở note, tên hiện khi phóng to, chú giải tô sáng nhánh) — Eric yêu cầu 27/09 ("thiên hà phải tượng trưng cho các node"). Kiểm thử 38/38 (nguồn, WEAK). Vault thật 203k note: khung hình ~1 ms, vẽ lại khi phóng 15 ms.
+Bản mới nhất: **1.12.0**, exe ở `dist-1.12.0\win-unpacked\Lumen Notes.exe`. Trước đó 1.11.0 ở `dist-1.11.0\win-unpacked\Lumen Notes.exe` (portable: `dist-1.11.0\Lumen-Notes-1.11.0-portable.exe`).
 1.11.0 thêm **Command Center** (`src/command.js`): trang tổng quan dựng từ một note thường (`Command Center.md`,
 `# Left/# Center/# Right` = cột, `## …` = thẻ, khối ```` ```lumen ```` stats/recent/folders/tags); nền sao vẽ bằng Canvas 2D,
 4 lựa chọn Automatic/Moving/Still/Plain. Eric chốt 27/09: **không** cần % tiến độ dự án, **không** tự mở khi khởi động,

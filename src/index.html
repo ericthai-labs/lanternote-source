@@ -128,6 +128,7 @@
 
   <section class="cc-view" id="ccView" hidden>
     <canvas id="ccSky" class="cc-sky" hidden></canvas>
+    <div id="ccLegend" class="cc-legend"></div>
     <div class="cc-scroll">
       <header class="cc-head">
         <h1 id="ccTitle" class="cc-title">Command Center</h1>
@@ -136,6 +137,7 @@
       </header>
       <div id="ccBody"></div>
       <nav class="cc-dock">
+        <button data-cc-act="galaxy" title="Explore the galaxy: every star is a note (Esc to come back)"><span>✦</span>Galaxy</button>
         <button data-cc-act="open" title="Quick open (Ctrl+O)"><span>⌕</span>Open</button>
         <button data-cc-act="search" title="Search in all notes (Ctrl+Shift+F)"><span>☰</span>Search</button>
         <button data-cc-act="graph" title="Graph of all notes (Ctrl+G)"><span>⚹</span>Graph</button>
