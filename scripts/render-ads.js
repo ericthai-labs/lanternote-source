@@ -40,7 +40,7 @@ const bgImg = (f, pos, size) => `<div style="position:absolute;inset:0;backgroun
 const FEATURES = [
   ['✦', 'Galaxy of your notes', 'Every star is a note, every arm a folder. Zoom, point, click to open.'],
   ['⌂', 'Command Center', 'Projects, due dates, tasks, calendar and recent notes on one page.'],
-  ['☑', 'Tasks you can tick', 'Task lists from queries; tick a task and the note is updated.'],
+  ['☑', 'Tasks and kanban', 'Task lists from queries and drag-and-drop boards — all plain Markdown.'],
   ['▦', 'Live queries', 'Tables, lists and month calendars that update as notes change.'],
   ['⚹', 'Link graph', 'Hundreds of thousands of links, laid out once — no graphics card needed.'],
   ['⚡', 'Built for size', '≈ 200,000 notes: opens in 1–2 s, queries in ≈ 0.1 s.'],
@@ -55,6 +55,7 @@ const COMPARE = [
   ['Command Center + galaxy of your notes', 'y', 'n', 'n'],
   ['Tables, task lists, calendars from queries', 'y', 'v', 'v'],
   ['Tick tasks inside query results', 'y', 'v', 'v'],
+  ['Kanban boards stored as plain Markdown', 'y', 'n', 'v'],
   ['Portable — no install, no admin rights', 'y', 'n', 'v'],
   ['AI assistant reads and edits notes, with undo', 'y', 'v', 'v'],
 ];
@@ -119,7 +120,7 @@ const ADS = [
     <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
       <h1 style="font-size:58px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
     </div>
-    <div style="position:absolute;left:200px;right:200px;top:210px;--pad:16px">${table(COMPARE, 24)}</div>
+    <div style="position:absolute;left:200px;right:200px;top:210px;--pad:13px">${table(COMPARE, 23)}</div>
     <div style="position:absolute;left:230px;right:230px;bottom:48px;text-align:center">${cmpNote}</div>`],
   ['ad-09-ai-1920x1080', 1920, 1080, `<div class="bg"></div>
     <div style="position:absolute;left:100px;top:210px;width:700px">${brand}
@@ -128,6 +129,12 @@ const ADS = [
       <div style="margin-top:34px"><span class="chip">Read-only or read + write</span><span class="chip">Limit it to some folders</span><span class="chip">Every edit undoable</span></div>
     </div>
     <div class="shot" style="position:absolute;left:880px;top:140px;width:900px;height:760px"><img src="${url('g19-ai-connection.png')}" style="width:1500px;max-width:none;margin:-90px 0 0 -335px"></div>`],
+  ['ad-10-kanban-1920x1080', 1920, 1080, `<div class="bg"></div>
+    <div style="position:absolute;left:0;right:0;top:66px;text-align:center">${brand}
+      <h1 style="font-size:66px;margin:24px 0 12px">Kanban boards that are <em>just notes</em>.</h1>
+      <p class="sub" style="font-size:26px">Drag cards between lanes. Due dates turn red when late. Every board is a plain Markdown file.</p>
+    </div>
+    <div class="shot" style="position:absolute;left:170px;right:170px;top:300px;height:700px"><img src="${url('ad-raw-kanban-wide.png')}" style="width:2250px;max-width:none;margin:-46px 0 0 -8px"></div>`],
   ['sq-01-galaxy-1080x1080', 1080, 1080, `
     ${bgImg('ad-raw-galaxy-square.png', '0 -40px', '1080px 1080px')}
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,15,.97) 0%,rgba(5,7,15,.75) 22%,rgba(5,7,15,0) 40%,rgba(5,7,15,0) 80%,rgba(5,7,15,.9) 100%)"></div>
@@ -149,7 +156,7 @@ const ADS = [
     <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
       <h1 style="font-size:52px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
     </div>
-    <div style="position:absolute;left:44px;right:44px;top:200px;--pad:17px">${table(COMPARE, 19)}</div>
+    <div style="position:absolute;left:44px;right:44px;top:200px;--pad:14px">${table(COMPARE, 18)}</div>
     <div style="position:absolute;left:50px;right:50px;bottom:34px;text-align:center">${cmpNote}</div>`],
 ];
 

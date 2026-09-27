@@ -430,6 +430,8 @@ const Ed = (() => {
   const commands = () => [
     ['New note', 'Ctrl+N', () => newNote()],
     ['New canvas', '', () => CanvasView.create()],
+    ['New kanban board', '', () => KanbanView.create()],
+    ['Show this note as a kanban board', '', () => { if (current && KanbanView.isBoard(V.text.get(current))) KanbanView.asBoard(current); else toast('This note is not a board (front matter kanban-plugin: board)'); }],
     ['Insert template', 'Alt+E', () => Templates.insert()],
     ['New note from template…', '', () => Templates.newFromTemplate()],
     ['Toggle reading / editing', 'Ctrl+E', () => toggle()],
@@ -487,6 +489,7 @@ const Ed = (() => {
 
   // ---------------- mode ----------------
   async function toggleTo(m) {
+    if (KanbanView.active()) { await KanbanView.asText(); return; } // Ctrl+E on a board: its Markdown
     if (m === mode) return;
     mode = m;
     window.api.setSetting('noteMode', m);

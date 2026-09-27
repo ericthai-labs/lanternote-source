@@ -99,6 +99,19 @@ Canvas là một bảng trắng vô hạn để sắp xếp **thẻ** và nối 
 - **Hoàn tác**: **↶ / ↷** hoặc **Ctrl+Z / Ctrl+Y**. Canvas **tự lưu** như ghi chú, và cũng có bảo vệ khi file bị sửa ở nơi khác.
 - Đổi tên một ghi chú thì các canvas đang chứa thẻ của ghi chú đó cũng tự cập nhật.
 
+## 6b. Bảng Kanban
+
+Một ghi chú có `kanban-plugin: board` trong phần thuộc tính đầu note sẽ mở thành **bảng**: mỗi `## Tiêu đề` là một **cột**, mỗi dòng `- [ ] …` là một **thẻ**. Đây là định dạng bảng Markdown phổ biến, nên bảng tạo ở ứng dụng khác mở được ngay và ngược lại.
+
+- Tạo bảng mới: menu **File → New kanban board** (hoặc Command palette).
+- **Kéo thả** thẻ giữa các cột và trong một cột; kéo tiêu đề cột để đổi thứ tự cột.
+- **+ Add a card** (Enter để thêm tiếp, Esc để dừng); **bấm đúp** thẻ để sửa (Shift+Enter xuống dòng); ✕ để xoá; ô vuông để đánh dấu xong.
+- Nút **⋯** của cột: đổi tên, đánh dấu cột **Complete** (thẻ thả vào tự thành xong), sắp theo hạn, xoá thẻ đã xong, xoá cột.
+- Hạn trong thẻ `📅 2026-10-01` (hoặc `@{2026-10-01}`): gần hạn màu cam, trễ hạn màu đỏ.
+- Ô **Filter cards** lọc thẻ theo chữ; **Ctrl+Z / Ctrl+Y** hoàn tác.
+- **Markdown** (hoặc Ctrl+E) xem/sửa dạng chữ; **Board view** để quay lại bảng.
+- Thẻ cũng là dòng việc, nên truy vấn `TASK`, Command Center và AI đều thấy.
+
 ## 7. Truy vấn Dataview và mẫu ghi chú
 
 **Truy vấn Dataview** — các khối ` ```dataview ` viết theo ngôn ngữ truy vấn Dataview chạy luôn trong Lumen Notes, hiện thành bảng, danh sách, danh sách việc hoặc lịch tháng, **tự cập nhật** khi ghi chú thay đổi.

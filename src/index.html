@@ -87,6 +87,18 @@
         <div class="cv-empty muted" id="cvEmpty" hidden>Empty canvas — double-click anywhere to add a card, or use the buttons above.</div>
       </div>
     </section>
+    <section id="boardPane" class="board-pane" hidden tabindex="-1">
+      <div class="cv-bar">
+        <span class="cv-title" id="kbTitle"></span><span id="kbState" class="muted small"></span>
+        <span class="grow"></span>
+        <input id="kbFilter" class="field kb-filter" placeholder="Filter cards…">
+        <span id="kbInfo" class="muted small"></span>
+        <button class="tool" id="kbUndo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button class="tool" id="kbRedo" title="Redo (Ctrl+Y)" disabled>↷</button>
+        <button class="tool" id="kbText" title="Edit the board as Markdown (Ctrl+E)">Markdown</button>
+      </div>
+      <div class="kb-lanes" id="kbLanes"></div>
+    </section>
     <section id="editPane" class="edit-pane" hidden>
       <div class="edit-head">
         <div class="crumbs edit-bar">
@@ -210,6 +222,7 @@
 <script src="settings.js"></script>
 <script src="viewer.js"></script>
 <script src="canvas.js"></script>
+<script src="kanban.js"></script>
 <script src="dataview.js"></script>
 <script src="dvview.js"></script>
 <script src="edit.js"></script>

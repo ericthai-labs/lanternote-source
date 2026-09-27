@@ -277,7 +277,43 @@ body.no-active-line .cm-activeLine { background: transparent !important; }
 .tree .row.img .nm::before { content: "🖼 "; font-size: 11px; }
 
 /* canvas */
-.main.canvas-mode { overflow: hidden; display: flex; flex-direction: column; }
+.main.canvas-mode, .main.board-mode { overflow: hidden; display: flex; flex-direction: column; }
+/* kanban */
+.board-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+.kb-filter { width: 200px; height: 26px; }
+.kb-lanes { flex: 1; min-height: 0; display: flex; align-items: flex-start; gap: 14px; padding: 14px; overflow: auto; }
+.kb-lane { flex: 0 0 280px; max-height: 100%; display: flex; flex-direction: column; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; }
+.kb-lane.complete { border-color: color-mix(in srgb, var(--c-green) 45%, var(--line)); }
+.kb-lane.dragging, .kb-card.dragging { opacity: .45; }
+.kb-lane.drop-before { box-shadow: -4px 0 0 var(--accent); } .kb-lane.drop-after { box-shadow: 4px 0 0 var(--accent); }
+.kb-lane-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; cursor: grab; }
+.kb-lane-title { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-lane.complete .kb-lane-title::after { content: ' ✓'; color: var(--c-green); }
+.kb-title-edit { flex: 1; height: 26px; }
+.kb-count { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--bg3); border-radius: 10px; padding: 1px 8px; }
+.kb-lane-menu { border: 0; background: none; color: var(--muted); border-radius: 6px; padding: 0 6px; font-size: 16px; }
+.kb-lane-menu:hover { background: var(--bg3); color: var(--text); }
+.kb-cards { flex: 1; min-height: 40px; overflow-y: auto; padding: 4px 8px; display: flex; flex-direction: column; gap: 8px; }
+.kb-cards.drop-into { outline: 2px dashed var(--accent); outline-offset: -4px; border-radius: 8px; }
+.kb-card { position: relative; display: flex; gap: 8px; align-items: flex-start; padding: 8px 28px 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.kb-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.kb-card.drop-before { box-shadow: 0 -3px 0 var(--accent); } .kb-card.drop-after { box-shadow: 0 3px 0 var(--accent); }
+.kb-card.done .kb-text { color: var(--faint); text-decoration: line-through; }
+.kb-card.editing { display: block; padding: 6px; cursor: default; }
+.kb-check { margin-top: 3px; flex: none; accent-color: var(--accent); cursor: pointer; }
+.kb-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kb-text p { margin: 0; } .kb-text p + p { margin-top: 4px; } .kb-text ul { margin: 2px 0; padding-left: 1.2em; }
+.kb-text a.internal { color: var(--link); text-decoration: none; cursor: pointer; } .kb-text a.tag { color: var(--accent); cursor: pointer; font-size: 12px; }
+.kb-date { display: inline-block; font-size: 11.5px; padding: 0 6px; border-radius: 8px; background: var(--bg3); color: var(--muted); white-space: nowrap; }
+.kb-date.soon { background: color-mix(in srgb, var(--c-orange) 22%, transparent); color: var(--c-orange); }
+.kb-date.late { background: color-mix(in srgb, var(--c-red) 22%, transparent); color: var(--c-red); }
+.kb-del { position: absolute; top: 5px; right: 5px; border: 0; background: none; color: var(--faint); font-size: 12px; border-radius: 5px; padding: 1px 5px; visibility: hidden; }
+.kb-card:hover .kb-del { visibility: visible; } .kb-del:hover { background: var(--bg3); color: var(--c-red); }
+.kb-edit { width: 100%; resize: vertical; border: 1px solid var(--accent); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 13.5px; padding: 6px; outline: none; }
+.kb-add { margin: 4px 8px 10px; border: 0; background: none; color: var(--muted); text-align: left; padding: 6px 8px; border-radius: 7px; }
+.kb-add:hover { background: var(--bg3); color: var(--text); }
+.kb-add-lane { flex: 0 0 200px; border: 1px dashed var(--line); background: none; color: var(--muted); border-radius: 12px; padding: 12px; }
+.kb-add-lane:hover { color: var(--text); border-color: var(--accent); }
 .canvas-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; --cv-edge: var(--faint); }
 .cv-bar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--bg2); flex-wrap: wrap; }
 .cv-title { font-weight: 600; margin-right: 8px; }

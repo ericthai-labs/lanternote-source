@@ -46,6 +46,8 @@ await shot('g07-tasks');
 await ev("(() => { const c = [...document.querySelectorAll('#note .dv-cal-cell.has')]; c[Math.max(0, c.length - 3)].click(); })()"); await sleep(500);
 await ev("document.querySelector('#note .dv-cal').scrollIntoView({ block: 'start' })"); await sleep(300);
 await shot('g08-calendar');
+await ev("showView('note'); openNote('Launch board.md')"); await until("KanbanView.active()", 10000); await sleep(900);
+await shot('g20-kanban');
 await openAndWait('Welcome.md');
 await ev("toggleGraph('global')");
 await until("!/Laying|Loading|Preparing/i.test(g('graphInfo').textContent) && g('graphInfo').textContent.length > 0", 600000);
@@ -106,6 +108,9 @@ for (const [w, h, tag] of [[1920, 1080, 'wide'], [1080, 1080, 'square']]) {
   await ev("Prefs.set('ccNote', 'Command Center.md')");
 }
 await view(1920, 1080);
+await panels(false);
+await ev("showView('note'); openNote('Launch board.md')"); await until("KanbanView.active()", 10000); await sleep(900);
+await shot('ad-raw-kanban-wide');
 await openAndWait('Projects dashboard.md');
 await panels(true, false);
 await shot('ad-raw-queries-wide');

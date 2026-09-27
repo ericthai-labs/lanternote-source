@@ -2,6 +2,15 @@
 
 All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.16.0
+
+### Added
+- **Kanban boards**: a note with `kanban-plugin: board` in its front matter opens as a board — every `## Heading` is a lane, every `- [ ] …` a card. The common Markdown board format, so existing boards open as they are; the archive and board settings at the end of the file are kept untouched, and an unchanged board is written back byte for byte.
+- Drag cards between and inside lanes, drag lanes by their header; tick cards; add cards (Enter keeps adding), edit them by double-click (a new line stays part of the card), delete them; add, rename and delete lanes; undo / redo; filter cards; saved on its own with protection against changes made elsewhere.
+- A lane marked **Complete** (lane menu ⋯) ticks the cards dropped into it. Due dates on cards (`📅 2026-10-01` or `@{2026-10-01}`) turn orange when close and red when late; the lane menu sorts a lane by due date.
+- Cards are task lines, so TASK queries, the Command Center and the AI connection see them.
+- File → **New kanban board**; **Markdown** (or Ctrl+E) shows the board's text, **Board view** brings the board back. The outline panel lists the lanes.
+
 ## 1.15.0
 
 ### Added

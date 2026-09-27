@@ -56,6 +56,12 @@ Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+**1.16.0 — Kanban** (`src/kanban.js`): note có `kanban-plugin: board` mở thành bảng; `## ` = cột, `- [ ]` = thẻ (dòng thụt lề thuộc thẻ),
+`**Complete**` = cột xong. Giữ nguyên phần trước cột đầu và phần đuôi (`***` lưu trữ, `%% kanban:settings`); bảng không đổi ghi lại
+y hệt từng byte (có test). Kéo thả HTML5, sửa/thêm/xoá thẻ & cột, hoàn tác, lọc, tự lưu có chống ghi đè. `KanbanView.raw` = các note đang xem
+dạng chữ (nút Markdown / Ctrl+E; nút "Board view" trong note để quay lại). Kiểm thử `tests/kanban.js` 25/25.
+Kanban xong ⇒ Bước 2 của plugin HOÀN TẤT.
+
 **1.15.0 — Kết nối AI (MCP)**: `mcp/lumen-mcp.js` (stdio JSON-RPC, không phụ thuộc gói ngoài) dùng chính `indexer.js` + bộ nhớ đệm
 chỉ mục của app (`%APPDATA%\Lumen Notes\index-cache`), theo dõi file, 13 công cụ (8 đọc + 5 ghi). Ghi: kiểm tra đường dẫn, bỏ qua thư mục ẩn,
 luôn lưu bản cũ vào `recovery/` như app (nút Versions) + dòng trong `mcp.log`. Quyền ghi / thư mục: Settings → AI connection

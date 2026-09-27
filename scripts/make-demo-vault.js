@@ -134,6 +134,48 @@ TASK FROM "01-Projects" WHERE !completed AND due AND due <= date(today) + dur(14
 CALENDAR file.day FROM "05-Meetings"
 \`\`\`
 ` });
+add('Launch board.md', { title: 'Launch board', mtime: NOW - 2 * 3600000, body: `---
+
+kanban-plugin: board
+
+---
+
+## Backlog
+
+- [ ] Write the release notes 📅 ${dayIso(9)}
+- [ ] Record a short demo video #marketing
+- [ ] Translate the guide
+- [ ] Collect feedback from [[${nameOf(projects[2])}]]
+
+
+## In progress
+
+- [ ] Design the landing page 📅 ${dayIso(2)} #design
+- [ ] Fix the export bug 📅 ${dayIso(-1)} #urgent
+- [ ] Update the budget sheet
+    check the figures with Team B
+
+
+## Review
+
+- [ ] Final check of [[${nameOf(projects[0])}]] 📅 ${dayIso(4)}
+- [ ] Proofread the brochure
+
+
+## Done
+
+**Complete**
+- [x] Kick-off meeting
+- [x] Choose the launch date
+- [x] Book the venue
+
+
+%% kanban:settings
+\`\`\`
+{"kanban-plugin":"board"}
+\`\`\`
+%%
+` });
 add('Projects dashboard.md', { title: 'Projects dashboard', mtime: NOW - 3 * DAY, body: `# Projects dashboard
 
 ## Active projects

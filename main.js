@@ -397,6 +397,7 @@ function buildMenu() {
       { type: 'separator' },
       { label: 'New note', accelerator: 'CmdOrCtrl+N', click: send('new-note') },
       { label: 'New canvas', click: send('new-canvas') },
+      { label: 'New kanban board', click: send('new-board') },
       { label: 'New note from template…', click: send('new-from-template') },
       { label: 'Insert template', accelerator: 'Alt+E', click: send('insert-template') },
       { label: 'Toggle reading / editing', accelerator: 'CmdOrCtrl+E', click: send('toggle-edit') },

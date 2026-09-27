@@ -16,6 +16,7 @@ Lumen Notes is a Windows app for a **folder of Markdown notes**: wiki links, bac
 | **Your vault as a galaxy** | Every star is a note, every arm a folder. Zoom in to read names, click a star to open it. |
 | **Command Center** | One page with what matters: projects, due dates, open tasks, a calendar, recent notes — built from an ordinary note you can edit. |
 | **Live queries** | Tables, lists, task lists and month calendars from ` ```dataview ` blocks, updated as notes change. |
+| **Kanban boards** | Drag cards between lanes; boards are plain Markdown notes in the common board format. |
 | **Tick tasks anywhere** | Check a task in any query result or on the Command Center: the note is updated on the spot. |
 | **Built for size** | ≈ 200,000 notes: opens in 1–2 s after the first time, queries in ≈ 0.1 s, the galaxy draws a frame in ≈ 1 ms. |
 | **Any PC** | Graph and galaxy are drawn without a graphics card. Portable: no installation, no admin rights. |
@@ -33,6 +34,7 @@ Lumen Notes is a Windows app for a **folder of Markdown notes**: wiki links, bac
 | Command Center page + galaxy of your notes | ✅ built in | ❌ | ❌ not built in |
 | Tables, task lists, calendars from queries | ✅ built in | ⚠️ some, inside their own databases | ⚠️ often through add-ons |
 | Tick tasks inside query results | ✅ | ⚠️ varies | ⚠️ varies |
+| Kanban boards stored as plain Markdown | ✅ built in | ❌ usually their own format | ⚠️ often through add-ons |
 | Portable, no installation, no admin rights | ✅ | ❌ account and install / browser | ⚠️ varies |
 | AI assistant can read and edit notes (MCP), with undo | ✅ built in | ⚠️ varies | ⚠️ often through add-ons |
 
@@ -117,6 +119,18 @@ CALENDAR file.day FROM "05-Meetings"
 ```
 
 ‹ › change month, **Today** comes back; click a day to list its notes. `file.day` is the date in the file name (`2026-09-27.md`), `file.mday` the day it was last edited; any date field works too.
+
+## 8b. Kanban boards
+
+![Kanban board](img/g20-kanban.png)
+
+A note with `kanban-plugin: board` in its front matter opens as a **board**: every `## Heading` is a lane, every `- [ ] …` a card — the common Markdown board format, so boards made elsewhere open as they are. **File → New kanban board** makes one.
+
+- **Drag** cards between and inside lanes; drag a lane by its header to reorder lanes.
+- **+ Add a card** (Enter keeps adding, Esc stops); **double-click** a card to edit it (Shift+Enter for a new line); ✕ deletes; the checkbox ticks it.
+- The lane menu **⋯**: rename, mark the lane **Complete** (cards dropped there are ticked), sort by due date, delete done cards, delete the lane.
+- Due dates (`📅 2026-10-01` or `@{2026-10-01}`) turn orange when close and red when late. **Filter cards** narrows the board; Ctrl+Z / Ctrl+Y undo and redo.
+- **Markdown** (or Ctrl+E) shows the board's text; **Board view** brings the board back. Cards are task lines, so `TASK` queries, the Command Center and the AI connection see them.
 
 ## 9. Graph — Ctrl+G
 

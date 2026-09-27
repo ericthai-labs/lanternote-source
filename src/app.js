@@ -248,6 +248,7 @@ let openSeq = 0;
 async function openCanvas(p, push) {
   await Ed.flush();
   Ed.hide();
+  await leaveBoard();
   showView('note');
   if (p === current && CanvasView.active()) return;
   const my = ++openSeq;
@@ -262,6 +263,25 @@ async function openCanvas(p, push) {
   renderSide();
   markTree(); updateNav();
   window.api.setSetting('lastNote:' + V.name, p);
+}
+async function openBoard(p, push) {
+  Ed.hide();
+  g('note').hidden = true; g('welcome').hidden = true;
+  g('main').classList.add('board-mode');
+  if (!(await KanbanView.open(p))) { g('main').classList.remove('board-mode'); return; }
+  current = p;
+  if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
+  document.title = stem(p) + ' — Lumen Notes';
+  g('outline').innerHTML = '<div class="muted small">Board</div>';
+  renderSide(); markTree(); updateNav();
+  window.api.setSetting('lastNote:' + V.name, p);
+}
+function leaveBoard() {
+  if (!KanbanView.active()) return Promise.resolve();
+  const f = KanbanView.flush();
+  KanbanView.hide();
+  g('main').classList.remove('board-mode');
+  return f;
 }
 function leaveCanvas() {
   if (!CanvasView.active()) return Promise.resolve();
@@ -287,6 +307,8 @@ async function openNote(p, sub = '', { push = true } = {}) {
   try { await ensureLoaded(p); } catch (e) { toast('Could not read the note: ' + e.message); return; }
   if (my !== openSeq) return; // a newer click won
   if (!V.text.has(p)) { toast('Could not read the note: ' + p); return; }
+  if (KanbanView.isBoard(V.text.get(p)) && !KanbanView.raw.has(p)) { await openBoard(p, push); return; }
+  await leaveBoard();
   current = p;
   if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
   const art = g('note');
@@ -295,7 +317,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   const mt = V.mtimes[V.idx.get(p)];
   const mod = mt ? new Date(mt).toLocaleString() : '';
   art.innerHTML = sanitize(
-    `<div class="crumbs"><span>${esc(dir ? dir.split('/').join(' / ') : V.name)}</span><span>${words.toLocaleString()} words</span>${mod ? `<span>Modified ${esc(mod)}</span>` : ''}<button class="link" data-reveal>Show in folder</button></div>` +
+    `<div class="crumbs"><span>${esc(dir ? dir.split('/').join(' / ') : V.name)}</span><span>${words.toLocaleString()} words</span>${mod ? `<span>Modified ${esc(mod)}</span>` : ''}<button class="link" data-reveal>Show in folder</button>${KanbanView.raw.has(p) ? '<button class="link" data-board>Board view</button>' : ''}</div>` +
     `<div class="inline-title">${esc(stem(p))}</div>` + renderMarkdown(p)
   );
   art.hidden = false;
@@ -402,6 +424,7 @@ async function openDoc(kind) {
   await Ed.flush();
   Ed.hide();
   await leaveCanvas();
+  await leaveBoard();
   showView('note');
   openSeq++; current = null;
   const art = g('note');
@@ -425,7 +448,8 @@ const SIDE_MAX = 500; // a hub note can have tens of thousands of backlinks
 function renderSide() {
   const art = g('note');
   const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]')];
-  if (!Ed.active() && !CanvasView.active()) g('outline').innerHTML = hs.length
+  if (KanbanView.active()) g('outline').innerHTML = KanbanView.board.lanes.map((l, i) => `<a data-kb-lane="${i}" style="padding-left:4px">${esc(l.title)} <span class="count">${l.cards.length}</span></a>`).join('') || '<div class="muted small">No lanes</div>';
+  else if (!Ed.active() && !CanvasView.active()) g('outline').innerHTML = hs.length
     ? hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('')
     : '<div class="muted small">No headings</div>';
   const more = (n) => (n > SIDE_MAX ? `<div class="muted small">… and ${(n - SIDE_MAX).toLocaleString()} more</div>` : '');
@@ -713,6 +737,7 @@ function applyChange({ snapshot, changed }) {
   if (!isNote(keep) && !(CANVAS_EXT.test(keep) && V.idx.has(keep))) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
   if (Ed.active() && changed.includes(Ed.path)) { Ed.externalChange(); renderSide(); return; }
   if (CanvasView.active()) { if (changed.includes(CanvasView.path)) CanvasView.externalChange(); return; }
+  if (KanbanView.active()) { if (changed.includes(KanbanView.path)) KanbanView.externalChange(); else renderSide(); return; }
   if (changed.includes(keep) && view !== 'note') { staleNote = true; return; } // redrawn when the note area comes back
   if (changed.includes(keep)) {
     const y = g('main').scrollTop;
@@ -791,10 +816,12 @@ document.addEventListener('click', (e) => {
   if (pic && !e.target.closest('a')) { e.preventDefault(); Viewer.openFromNote(pic); return; }
   const cb = e.target.closest('#note input[type=checkbox][data-task]');
   if (cb) { e.preventDefault(); Ed.toggleTaskAt(+cb.dataset.task); return; }
-  const a = e.target.closest('a, [data-path], [data-tag], [data-h], [data-reveal], .callout.foldable > .callout-title, .row, [data-i]');
+  const a = e.target.closest('a, [data-kb-lane], [data-path], [data-tag], [data-h], [data-reveal], [data-board], .callout.foldable > .callout-title, .row, [data-i]');
   if (!a) return;
   if (a.matches('.callout-title')) { a.parentElement.classList.toggle('folded'); return; }
   if (a.matches('[data-reveal]')) { window.api.reveal(current); return; }
+  if (a.matches('[data-board]')) { KanbanView.asBoard(current); return; }
+  if (a.dataset.kbLane != null) { const l = document.querySelectorAll('.kb-lane')[+a.dataset.kbLane]; if (l) l.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' }); return; }
   if (a.matches('[data-i]')) { chooseSw(swItems[+a.dataset.i]); return; }
   if (a.dataset.h) { e.preventDefault(); const h = g(a.dataset.h); if (h) h.scrollIntoView({ block: 'start' }); return; }
   if (a.dataset.tag) { e.preventDefault(); searchTag(a.dataset.tag); return; }
@@ -848,8 +875,8 @@ window.api.onMenu((cmd) => {
     'command-center': () => toggleCC(), graph: () => toggleGraph('global'), 'graph-local': () => toggleGraph('local'),
     guide: openGuide, changelog: () => openDoc('changelog'),
     'insert-template': () => Templates.insert(), 'new-from-template': () => Templates.newFromTemplate(),
-    'new-note': () => Ed.newNote(), 'new-canvas': () => CanvasView.create(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
-    flush: async () => { try { await Ed.flush(); } finally { window.api.flushed(); } },
+    'new-note': () => Ed.newNote(), 'new-canvas': () => CanvasView.create(), 'new-board': () => KanbanView.create(), 'toggle-edit': () => Ed.toggle(), palette: () => Ed.palette(), settings: () => Prefs.open(),
+    flush: async () => { try { await Ed.flush(); await KanbanView.flush(); } finally { window.api.flushed(); } },
   }[cmd] || (() => {}))();
 });
 // files changed on disk (edited in another app, VS Code, synced by OneDrive…)
