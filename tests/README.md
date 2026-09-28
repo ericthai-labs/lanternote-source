@@ -24,6 +24,8 @@ On Linux without a display, use `xvfb-run -a node tests/run-all.js`. CI runs bot
 | `image-viewer.js` (10 steps) | `Home.md` embedding `![[sunset.png\|400]]` and `![[logo.svg]]`; `pics/` with sunset.png, small.png, logo.svg | `node scripts/drive.js <folder> tests/image-viewer.js` |
 | `changelog.js` (4 steps) | any folder with `Home.md` | `node scripts/drive.js <folder> tests/changelog.js` |
 | `undo-redo.js` (5 steps) | any folder with `Home.md` | `node scripts/drive.js <folder> tests/undo-redo.js` |
+| `tabs-split.js` (19 steps) | as `editing.js` | `TV=<folder> node scripts/drive.js <folder> tests/tabs-split.js` |
+| `live-preview.js` (13 steps) | as `editing.js` | `TV=<folder> node scripts/drive.js <folder> tests/live-preview.js` |
 | `canvas.js` (17 steps) | made by `node tests/make-canvas-vault.js <empty folder>` | `TV=<folder> node scripts/drive.js <folder> tests/canvas.js` |
 | `dataview.js` (15 steps) | made by `node tests/make-dv-vault.js <empty folder>` | `TV=<folder> node scripts/drive.js <folder> tests/dataview.js` |
 | `kanban.js` (25 steps) | made by `node tests/make-kanban-vault.js <empty folder>` | `TV=<folder> node scripts/drive.js <folder> tests/kanban.js` |
@@ -34,6 +36,6 @@ On Linux without a display, use `xvfb-run -a node tests/run-all.js`. CI runs bot
 | `index-cache.js` (3 steps, no `drive.js`) | makes its own temporary folder (20,000 notes) and cache | `node tests/index-cache.js` |
 | `map-weak-pc.js` | a large folder (read only) | `WEAK=1 node scripts/drive.js <folder> tests/map-weak-pc.js` |
 
-Options for `scripts/drive.js`: `APP_EXE="dist/win-unpacked/Lanternote.exe"` tests a packaged build; `WEAK=1` imitates a low-end PC (no GPU, 4× slower CPU); `FRESH_PROFILE=1` starts with empty settings (the app then opens no folder); `THEME=dark` for screenshots.
+Options for `scripts/drive.js`: `APP_EXE="dist/win-unpacked/Lanternote.exe"` tests a packaged build; `WEAK=1` imitates a low-end PC (no GPU, 4× slower CPU); `FRESH_PROFILE=1` starts with empty settings (the app then opens no folder); `KEEP_PROFILE=1` keeps the settings of the previous run (an upgrade: run an old build, then the new one with this); `THEME=dark` for screenshots.
 
 A large made-up folder for speed checks: `node scripts/make-demo-vault.js <empty folder>` (about 139,000 notes), then `node scripts/bench-index.js <folder> <words to search>`.

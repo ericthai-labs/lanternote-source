@@ -14,9 +14,10 @@ const [vault, scriptFile, outDir = path.join(os.tmpdir(), 'lanternote-drive')] =
 const profile = path.join(os.tmpdir(), 'lanternote-drive-profile');
 fs.mkdirSync(profile, { recursive: true });
 fs.mkdirSync(outDir, { recursive: true });
-// FRESH_PROFILE=1 starts with an empty profile (to test first-run behaviour)
+// FRESH_PROFILE=1 starts with an empty profile (to test first-run behaviour);
+// KEEP_PROFILE=1 keeps the settings of the previous run (to test an upgrade)
 if (process.env.FRESH_PROFILE) fs.rmSync(path.join(profile, 'settings.json'), { force: true });
-else fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ lastVault: path.resolve(vault), theme: process.env.THEME || 'light' }));
+else if (!process.env.KEEP_PROFILE) fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ lastVault: path.resolve(vault), theme: process.env.THEME || 'light' }));
 
 const electron = require('electron'); // path to the binary when required from node
 // port 0: Chromium picks a free port and writes it to DevToolsActivePort in the profile,

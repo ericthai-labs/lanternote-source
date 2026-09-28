@@ -66,6 +66,20 @@ Cập nhật: 2026-09-28 (laptop ERICTHAI)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+**1.18.0 — live preview + nhiều tab + chia khung + phát hành tự động bằng CI.**
+- Live preview: `editor/live-preview.js` (ViewPlugin CodeMirror, chỉ duyệt phần đang hiện trên màn hình). Ẩn ký hiệu ở mọi chỗ trừ phần tử có con trỏ
+  (tiêu đề/quote/list/rule theo DÒNG; đậm/nghiêng/code/link/wiki/ảnh theo PHẦN TỬ). Widget: ô tick (bấm = sửa `[ ]`↔`[x]`), ảnh (`![[..]]`, `![](..)`),
+  gạch ngang, dấu •. Bấm link mở; Ctrl = tab mới; Alt = khung kia. Bật/tắt: Compartment `lp` → `cm.setLivePreview()`, pref `livePreview`.
+- Tab + khung phải: `src/panes.js` (NẠP TRƯỚC app.js, bọc IIFE có `g` riêng — nạp sau thì `Prefs.load()` có thể gọi `Split` khi chưa có ⇒ lỗi
+  lúc có lúc không, đã gặp). `hist`/`hIdx` của app.js giờ là `let` = lịch sử của tab đang mở. Lưu `tabs:<vault>`, `split:<vault>`, `splitWidth`.
+  Khung phải có editor riêng (lưu + chống ghi đè như khung chính); cùng note ở 2 khung: sửa bên này, bên kia nạp lại qua `applyChange → Split.refresh`.
+- CI: `ci.yml` job `release` (tag v*) sau test + build 3 OS: kiểm tag = package.json, notes từ `scripts/release-notes.js`, `make-mcpb.js dist`,
+  `gh release create/upload`, rồi `mcp-publisher` (OIDC) — `mcp-registry.yml` giờ chỉ chạy tay. `publish-public.js --release` chỉ còn là dự phòng.
+  ⚠️ Chưa chạy thật trên GitHub (chỉ kiểm YAML + chạy tại chỗ release-notes/make-mcpb) — lần đầu đẩy tag v1.18.0 phải xem tab Actions.
+- Front matter: bộ phân tích Markdown hiểu `---…---` đầu note là gạch ngang + tiêu đề setext ⇒ live preview tự nhận khối này (`fmEnd`), hiện chữ nhỏ đơn cách.
+- `make-media.js`: regex ảnh hướng dẫn nay nhận `g04b-…` (trước chỉ `g\d+-`, ảnh mới bị bỏ sót); thêm `--no-shots` (dùng lại ảnh đã chụp).
+- Test mới: `tests/tabs-split.js` 19, `tests/live-preview.js` 13 (tổng UI 204). `drive.js` thêm `KEEP_PROFILE=1` để test nâng cấp giữ hồ sơ.
+
 **1.17.2 — sửa lỗi "mỗi lần mở lại đọc lại dữ liệu"** (`indexer.js` saveCache): khi danh sách file đổi (OneDrive đồng bộ note mới/xoá)
 app đi đường chậm, kiểm từng note; nếu tắt app giữa chừng, `flush` ghi cache CHỈ gồm các note đã kiểm ⇒ lần sau đọc lại gần hết, lại tắt sớm ⇒ vòng lặp.
 Cache thật của Vault-CongViec lúc phát hiện: 49.644/203.243 note, không snapshot. Nay `S.prev` = cache cũ trong lúc mở, lưu sớm thì giữ các mục
@@ -112,6 +126,7 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
    `npm run media -- E:/lanternote-media --fresh --to "<vault>/03-Du-An/build app cho cong ty/Lanternote"`. Xem lại từng ảnh.
    Chỉ chụp trên vault giả; so sánh chỉ ghi nhóm chung; con số phải đo được.
 6. Commit + tag `vx.y.z` + `git push vault master --tags`; cập nhật HANDOVER, DANG-LAM, om.
+7. `node scripts/publish-public.js` (Eric chạy — auto mode chặn Claude): đẩy code + tag lên repo public ⇒ CI tự làm Release 3 OS + đăng kho MCP.
 7. `node scripts/make-mcpb.js` (gói Claude Desktop `lanternote-x.y.z.mcpb` + cập nhật `server.json` có SHA-256) → commit `server.json`.
 8. `node scripts/publish-public.js --release` (code công khai + exe, zip, mcpb lên GitHub Releases). CI (`.github/workflows/ci.yml`): test BẮT BUỘC trên Windows/macOS/Linux (172 bước + MCP) rồi build cả 3; khi có tag, bản macOS (.zip) + Linux (.AppImage) tự gắn vào release. Eric không có Mac — CI macOS là nơi test Mac duy nhất. Linux dùng `watchTree` (mỗi thư mục một inotify watcher) vì fs.watch recursive của Node 20 trong Electron 33 không báo thay đổi (sửa 1.17.1). `mcp-registry.yml` tự đăng server.json lên kho MCP khi release published (OIDC).
 9. Kho MCP chính thức: `mcp-publisher login github` (Eric, 1 lần) rồi `mcp-publisher publish` trong repo công khai — dùng `server.json`.

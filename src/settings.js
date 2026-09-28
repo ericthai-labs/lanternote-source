@@ -22,6 +22,7 @@ const Prefs = (() => {
       { key: 'autosaveDelay', label: 'Save after typing stops', type: 'number', def: 0.8, min: 0.3, max: 10, step: 0.1, unit: 's' },
       { key: 'spellcheck', label: 'Spell check', type: 'toggle', def: false },
       { key: 'activeLine', label: 'Highlight the line being edited', type: 'toggle', def: true },
+      { key: 'livePreview', label: 'Live preview', type: 'toggle', def: true, help: 'While editing, Markdown marks (**, #, [[ ]]…) are hidden except on the line with the cursor; pictures, checkboxes and links show as in reading view. Click a link to open it, Ctrl+click for a new tab, Alt+click for the other pane.' },
     ]],
     ['Files & links', [
       { key: 'newNoteLocation', label: 'New notes go to', type: 'select', def: 'current', options: [['current', 'The folder of the open note'], ['root', 'The vault root'], ['folder', 'The folder below']] },
@@ -94,7 +95,7 @@ const Prefs = (() => {
     if (acc && acc !== '#c27a12' && acc !== '#7b5bd6') { r.setProperty('--accent', acc); r.setProperty('--link', acc); } else { r.removeProperty('--accent'); r.removeProperty('--link'); }
     document.body.classList.toggle('no-active-line', !get('activeLine'));
     if (!changed || changed === 'theme') applyTheme();
-    if (changed === 'spellcheck' && typeof Ed !== 'undefined') Ed.settingsChanged();
+    if ((changed === 'spellcheck' || changed === 'livePreview') && typeof Ed !== 'undefined') Ed.settingsChanged();
     if ((changed === 'dvDateFormat' || changed === 'dvDateTimeFormat') && typeof DvView !== 'undefined') DvView.refresh();
     if (changed === 'showImages' && typeof renderTree === 'function') { T = null; renderTree(); }
     if ((changed === 'ccNote' || changed === 'ccBackground') && typeof CC !== 'undefined') CC.settingsChanged(changed);

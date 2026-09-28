@@ -61,7 +61,7 @@ The **Map** engine lays out hundreds of thousands of notes once, in the backgrou
 <td valign="top">
 
 ### Editing that protects your work
-Auto-save, per-note undo, `[[` and `#` completion, paste images, rename with link updates, and version history. If a file changes on disk while you edit, you choose which version to keep.
+Live preview (Markdown marks hide away from the cursor; checkboxes, pictures and links work as you write), tabs, and a right pane to read one note while you write another. Auto-save, per-note undo, `[[` and `#` completion, paste images, rename with link updates, and version history. If a file changes on disk while you edit, you choose which version to keep.
 
 <img src="docs/images/editing.jpg" alt="Editor">
 </td>
@@ -222,7 +222,8 @@ npm run dist:win   # portable .exe and .zip in dist/
 | `indexer.js`, `search-index.js` | Worker thread: parsing, disk cache, search, queries |
 | `layout-worker.js`, `src/atlas.js` | Graph "Map" engine |
 | `src/graph.js` | Graph "Live" engine (cosmos.gl) |
-| `src/app.js`, `src/edit.js`, `editor/` | Reader and editor (CodeMirror 6) |
+| `src/app.js`, `src/edit.js`, `editor/` | Reader and editor (CodeMirror 6, live preview in `editor/live-preview.js`) |
+| `src/panes.js` | Tabs and the right pane |
 | `src/command.js`, `src/dataview.js`, `src/dvview.js`, `src/kanban.js`, `src/canvas.js` | Command Center, queries, Kanban, Canvas |
 | `mcp/lanternote-mcp.js` | MCP server for AI assistants (no extra dependencies); `scripts/make-mcpb.js` packs it as a Claude Desktop extension |
 | `tests/`, `scripts/drive.js` | Automated tests that drive the app through DevTools |
@@ -234,7 +235,7 @@ node scripts/bench-index.js <folder> <words>         # index and search timings
 npm run media -- <work-folder>                        # rebuild guide, adverts and README pictures
 ```
 
-Every version bump needs a `## x.y.z` entry in [CHANGELOG.md](CHANGELOG.md); `npm run dist:*` stops without one. Run UI tests only on throw-away folders — they create, rename and delete files.
+Every version bump needs a `## x.y.z` entry in [CHANGELOG.md](CHANGELOG.md); `npm run dist:*` stops without one. Pushing a tag `vx.y.z` releases it: CI tests and builds on Windows, macOS and Linux, then publishes the GitHub release (notes from the changelog, via `scripts/release-notes.js`) and the MCP Registry entry. Run UI tests only on throw-away folders — they create, rename and delete files.
 
 </details>
 
