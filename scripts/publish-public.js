@@ -138,16 +138,19 @@ try {
 
   // ---------- 6. release (by hand, from a working clone that has the build) ----------
   if (flag('--release')) {
-    const exe = path.join(SRC, `dist-${version}`, `Lanternote-${version}-portable.exe`);
+    const dist = path.join(SRC, `dist-${version}`);
+    const exe = path.join(dist, `Lanternote-${version}-portable.exe`);
     if (!fs.existsSync(exe)) throw new Error(`no build at ${exe} — run npm run dist:win -- -c.directories.output=dist-${version}`);
+    // the .zip (needed for the AI connection) and the Claude Desktop extension (scripts/make-mcpb.js) go with it
+    const assets = [exe, path.join(dist, `Lanternote-${version}-win.zip`), path.join(dist, `lanternote-${version}.mcpb`)].filter((f) => fs.existsSync(f));
     const cl = fs.readFileSync(path.join(PUB, 'CHANGELOG.md'), 'utf8');
     const m = cl.match(new RegExp(`^## ${version.replace(/\./g, '\\.')}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
     const notes = (m ? m[1].trim() : `Lanternote ${version}`) +
       '\n\nLicence: PolyForm Noncommercial 1.0.0 — free for personal and noncommercial use. Commercial use needs permission.';
     if (hits(notes).length) throw new Error('release notes have internal text');
     const exists = spawnSync('gh', ['release', 'view', tag, '-R', PUBLIC_REPO], { env }).status === 0;
-    if (exists) run('gh', ['release', 'upload', tag, exe, '--clobber', '-R', PUBLIC_REPO], SRC);
-    else run('gh', ['release', 'create', tag, exe, '-R', PUBLIC_REPO, '--title', `Lanternote ${version}`, '--notes-file', '-'], SRC, { input: notes });
+    if (exists) run('gh', ['release', 'upload', tag, ...assets, '--clobber', '-R', PUBLIC_REPO], SRC);
+    else run('gh', ['release', 'create', tag, ...assets, '-R', PUBLIC_REPO, '--title', `Lanternote ${version}`, '--notes-file', '-'], SRC, { input: notes });
     log(`release ${tag} ${exists ? 'updated' : 'created'}`);
   }
 } finally {

@@ -106,7 +106,10 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
    `npm run media -- E:/lanternote-media --fresh --to "<vault>/03-Du-An/build app cho cong ty/Lanternote"`. Xem lại từng ảnh.
    Chỉ chụp trên vault giả; so sánh chỉ ghi nhóm chung; con số phải đo được.
 6. Commit + tag `vx.y.z` + `git push vault master --tags`; cập nhật HANDOVER, DANG-LAM, om.
-7. `node scripts/publish-public.js --release` (bản công khai + exe lên GitHub Releases).
+7. `node scripts/make-mcpb.js` (gói Claude Desktop `lanternote-x.y.z.mcpb` + cập nhật `server.json` có SHA-256) → commit `server.json`.
+8. `node scripts/publish-public.js --release` (code công khai + exe, zip, mcpb lên GitHub Releases). CI (`.github/workflows/ci.yml`) tự test trên Windows/macOS/Linux và gắn bản macOS (.zip) + Linux (.AppImage) vào release.
+9. Kho MCP chính thức: `mcp-publisher login github` (Eric, 1 lần) rồi `mcp-publisher publish` trong repo công khai — dùng `server.json`.
+   Media (bước 5) giờ làm cả `docs/images/*.jpg` và `docs/images/demo.gif` (cần ffmpeg) — commit cùng bản.
 
 **1.14.0 (mới nhất, `dist-1.14.0\win-unpacked\Lumen Notes.exe`)**: truy vấn **TASK** và **CALENDAR** (xong mục "Bước 2" của plugin trừ Kanban).
 Việc được lập chỉ mục trong indexer (`Core.parseTasks` → `meta.tasks` = [dòng, trạng thái, chữ, thụt lề]; CACHE_VERSION 5 ⇒ lần mở
