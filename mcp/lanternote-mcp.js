@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — MCP server: lets an AI assistant (Claude Desktop, Claude Code,
+// Lanternote — MCP server: lets an AI assistant (Claude Desktop, Claude Code,
 // any MCP client) search, read, query and edit a notes folder through the same
 // indexer the app uses. Speaks MCP over stdio (one JSON-RPC message per line).
 //
-//   node mcp/lumen-mcp.js [--vault <folder>] [--read-only] [--only "A, B/C"]
-//   (packaged app) ELECTRON_RUN_AS_NODE=1 "Lumen Notes.exe" "<app>\resources\app.asar\mcp\lumen-mcp.js" …
+//   node mcp/lanternote-mcp.js [--vault <folder>] [--read-only] [--only "A, B/C"]
+//   (packaged app) ELECTRON_RUN_AS_NODE=1 "Lanternote.exe" "<app>\resources\app.asar\mcp\lanternote-mcp.js" …
 //
 // Without --vault the folder last opened in the app is used; Settings → AI
 // connection decides whether the AI may write and which folders it sees. Writes keep the
@@ -22,14 +22,14 @@ const Core = require('../src/core.js');
 const VERSION = (() => { try { return require('../package.json').version; } catch { return '0'; } })();
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
-const USER = process.env.LUMEN_USER_DATA || path.join(process.env.APPDATA || path.join(require('os').homedir(), '.config'), 'Lumen Notes');
+const USER = process.env.LANTERNOTE_USER_DATA || path.join(process.env.APPDATA || path.join(require('os').homedir(), '.config'), 'Lanternote');
 const settings = (() => { try { return JSON.parse(fs.readFileSync(path.join(USER, 'settings.json'), 'utf8')); } catch { return {}; } })();
 const prefs = settings.prefs || {};
-const ROOT = path.resolve(opt('--vault') || process.env.LUMEN_VAULT || settings.lastVault || '.');
+const ROOT = path.resolve(opt('--vault') || process.env.LANTERNOTE_VAULT || settings.lastVault || '.');
 const WRITE = !args.includes('--read-only') && prefs.mcpWrite !== false;
 const ONLY = String(opt('--only') || prefs.mcpOnly || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')).filter(Boolean);
 const EXCLUDE = String(prefs.exclude || '').split(',').map((s) => s.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase()).filter(Boolean);
-const log = (...a) => process.stderr.write('[lumen-mcp] ' + a.join(' ') + '\n'); // stdout is the protocol
+const log = (...a) => process.stderr.write('[lanternote-mcp] ' + a.join(' ') + '\n'); // stdout is the protocol
 
 // ---------------- the indexer (same worker as the app) ----------------
 let seq = 0, snap = null, ready = null, searchReady = false;
@@ -282,12 +282,12 @@ const listed = () => TOOLS.filter((t) => WRITE || !WRITERS.has(t.name)).map(({ n
 
 // ---------------- MCP over stdio ----------------
 const send = (m) => process.stdout.write(JSON.stringify(m) + '\n');
-const INSTRUCTIONS = `Lumen Notes: a folder of Markdown notes${WRITE ? ' you can read and edit' : ' (read-only)'}. Start with vault_info, then search / find_notes / query to locate notes and read_note to read them. Notes are named by their path from the folder root or by name. Links are [[Note name]]; tasks are "- [ ] text 📅 YYYY-MM-DD". ${WRITE ? 'Every change keeps the previous text as a recovery copy (the app\'s Versions button); prefer append_to_note / replace_in_note / set_task / set_property over rewriting a whole note. ' : ''}Answer with note paths so the user can open them.`;
+const INSTRUCTIONS = `Lanternote: a folder of Markdown notes${WRITE ? ' you can read and edit' : ' (read-only)'}. Start with vault_info, then search / find_notes / query to locate notes and read_note to read them. Notes are named by their path from the folder root or by name. Links are [[Note name]]; tasks are "- [ ] text 📅 YYYY-MM-DD". ${WRITE ? 'Every change keeps the previous text as a recovery copy (the app\'s Versions button); prefer append_to_note / replace_in_note / set_task / set_property over rewriting a whole note. ' : ''}Answer with note paths so the user can open them.`;
 async function handle(msg) {
   const { id, method, params } = msg;
   if (id === undefined) return; // notifications (initialized, cancelled…) need no answer
   try {
-    if (method === 'initialize') return send({ jsonrpc: '2.0', id, result: { protocolVersion: params && params.protocolVersion || '2025-06-18', capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'lumen-notes', title: 'Lumen Notes', version: VERSION }, instructions: INSTRUCTIONS } });
+    if (method === 'initialize') return send({ jsonrpc: '2.0', id, result: { protocolVersion: params && params.protocolVersion || '2025-06-18', capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'lanternote', title: 'Lanternote', version: VERSION }, instructions: INSTRUCTIONS } });
     if (method === 'ping') return send({ jsonrpc: '2.0', id, result: {} });
     if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: listed() } });
     if (method === 'tools/call') {

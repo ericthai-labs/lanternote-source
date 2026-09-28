@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — Kanban boards. A board is an ordinary Markdown note:
+// Lanternote — Kanban boards. A board is an ordinary Markdown note:
 //   front matter `kanban-plugin: board` (the common board format, so boards
 //   made elsewhere open here and the other way round), every `## Heading` a
 //   lane, every `- [ ] text` a card (indented lines below it belong to it),
@@ -102,7 +102,7 @@ const KanbanView = (() => {
         if (p !== path) return;
         if (res.conflict) {
           dirty = true; state('Changed on disk');
-          if (await Dialog.confirm('This board was changed outside Lumen Notes.\nOK = keep my version, Cancel = load the other version.')) await save(true);
+          if (await Dialog.confirm('This board was changed outside Lanternote.\nOK = keep my version, Cancel = load the other version.')) await save(true);
           else { base = { mtime: res.mtime, text: res.theirs }; board = parse(res.theirs); dirty = false; render(); state('Loaded the version on disk'); }
           return;
         }

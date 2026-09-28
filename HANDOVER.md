@@ -1,8 +1,17 @@
-# HANDOVER — Lumen Notes (trước là MQA Notes)
+# HANDOVER — Lanternote (trước là Lumen Notes, trước nữa là MQA Notes)
 
 © 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
-Cập nhật: 2026-09-27 (máy THAIBAHOA-HOME)
+Cập nhật: 2026-09-28 (laptop ERICTHAI)
+
+## Đổi tên thành Lanternote (1.17.0, 28/09/2026)
+- Lý do: "Lumen Notes" trùng app ghi chú Markdown mã nguồn mở `github.com/lumen-notes/lumen` (+ 2 app "Lumen Notes"
+  trên store). Eric chọn **Lanternote** (web: không app trùng; GitHub: 0 repo trùng tên).
+- Đã đổi: tên app, exe `Lanternote-x.y.z-portable.exe`, appId `com.lanternote.app`, thư mục AppData `%APPDATA%\Lanternote`
+  (lần đầu mở tự chép settings/index-cache/layout-cache/recovery/mcp.log từ `%APPDATA%\Lumen Notes`), MCP `mcp/lanternote-mcp.js`,
+  biến môi trường `LANTERNOTE_*`, khối ```` ```lantern ```` (khối ```` ```lumen ```` cũ vẫn chạy), repo `ericthai-labs/lanternote`.
+- **CHƯA đổi (cố ý):** tên thư mục trong vault `…\Lumen Notes\source` và bản clone `C:\dev\Lumen-Notes` / `E:\MQA-Notes-source`
+  — đổi sẽ gãy remote `vault` của các bản clone ở 2 máy. Muốn đổi thì đổi cùng lúc ở cả hai máy.
 
 ## Mã nguồn nằm ở đâu (từ 27/09/2026)
 - **Bản chính:** trong vault — `Vault-CongViec-Du-Anuild app cho cong ty\Lumen Notes\source`
@@ -74,7 +83,7 @@ Một lệnh, chạy thẳng từ vault đã đồng bộ: `powershell -Executio
 Clone ra ổ máy (mặc định `C:\dev\Lumen-Notes`, remote `origin` = repo trong vault), `npm ci`, build `dist-<version>`, chạy `tests/mcp.js`.
 Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong: `git push origin master --tags`.
 
-### 🌐 Bản công khai: github.com/ericthai-labs/lumen-notes (từ 28/09/2026)
+### 🌐 Bản công khai: github.com/ericthai-labs/lanternote (từ 28/09/2026)
 - Org `ericthai-labs` riêng (thành viên ẩn) để không lộ các repo public của tài khoản cá nhân. Giấy phép: **PolyForm Noncommercial 1.0.0**
   (cá nhân / phi lợi nhuận dùng miễn phí; thương mại — kể cả doanh nghiệp dùng nội bộ — phải xin phép).
 - Lịch sử công khai TÁCH RIÊNG: mỗi lần đưa lên = 1 commit, tác giả `Eric Thai <ericthai-labs@users.noreply.github.com>`.

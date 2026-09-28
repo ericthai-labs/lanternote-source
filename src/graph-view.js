@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — graph view: toolbar + choice of engine.
+// Lanternote — graph view: toolbar + choice of engine.
 //   Map (atlas.js, default) — fixed layout computed once and cached, drawn
 //     with Canvas 2D by level of detail; runs on any PC, idle costs nothing.
 //   Live (graph.js)          — cosmos.gl force layout on the GPU; lively, but

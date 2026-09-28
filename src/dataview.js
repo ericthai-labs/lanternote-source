@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — query language compatible with the Dataview query
+// Lanternote — query language compatible with the Dataview query
 // language (DQL), so ```dataview blocks written for it elsewhere give the same
 // result here. Loaded by the indexer (require) which runs queries over the
 // whole vault index, and by the window (<script>) which formats results.

@@ -1,11 +1,11 @@
-// MCP server test: talks JSON-RPC over stdio to mcp/lumen-mcp.js on a
+// MCP server test: talks JSON-RPC over stdio to mcp/lanternote-mcp.js on a
 // TEMPORARY vault (made here with tests/make-task-vault.js) and a temporary
 // settings folder, so no real notes or settings are touched.
 //   node tests/mcp.js
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 const root = path.join(__dirname, '..');
-const V = path.join(os.tmpdir(), 'lumen-mcp-vault'), U = path.join(os.tmpdir(), 'lumen-mcp-userdata');
+const V = path.join(os.tmpdir(), 'lanternote-mcp-vault'), U = path.join(os.tmpdir(), 'lanternote-mcp-userdata');
 fs.rmSync(U, { recursive: true, force: true }); fs.mkdirSync(U, { recursive: true });
 execFileSync(process.execPath, [path.join(__dirname, 'make-task-vault.js'), V]);
 const rd = (f) => fs.readFileSync(path.join(V, f), 'utf8');
@@ -14,8 +14,8 @@ const ok = (name, cond, extra = '') => { if (!cond) failed++; console.log((cond 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function server(extra = []) {
-  const cmd = process.env.MCP_CMD ? JSON.parse(process.env.MCP_CMD) : [process.execPath, path.join(root, 'mcp', 'lumen-mcp.js')];
-  const p = spawn(cmd[0], [...cmd.slice(1), '--vault', V, ...extra], { env: { ...process.env, LUMEN_USER_DATA: U, ...(process.env.MCP_ENV ? JSON.parse(process.env.MCP_ENV) : {}) }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const cmd = process.env.MCP_CMD ? JSON.parse(process.env.MCP_CMD) : [process.execPath, path.join(root, 'mcp', 'lanternote-mcp.js')];
+  const p = spawn(cmd[0], [...cmd.slice(1), '--vault', V, ...extra], { env: { ...process.env, LANTERNOTE_USER_DATA: U, ...(process.env.MCP_ENV ? JSON.parse(process.env.MCP_ENV) : {}) }, stdio: ['pipe', 'pipe', 'pipe'] });
   let buf = '', id = 0; const waits = new Map(), errs = [];
   p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue; const m = JSON.parse(line); const w = waits.get(m.id); if (w) { waits.delete(m.id); w(m); } } });
   p.stderr.on('data', (d) => errs.push(String(d)));
@@ -27,7 +27,7 @@ function server(extra = []) {
 (async () => {
   const s = server();
   const init = await s.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
-  ok('initialize: server info and instructions', init.result.serverInfo.name === 'lumen-notes' && /vault_info/.test(init.result.instructions) && init.result.capabilities.tools, JSON.stringify(init));
+  ok('initialize: server info and instructions', init.result.serverInfo.name === 'lanternote' && /vault_info/.test(init.result.instructions) && init.result.capabilities.tools, JSON.stringify(init));
   s.p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
   const list = (await s.rpc('tools/list', {})).result.tools;
   ok('tools/list: 13 tools with schemas', list.length === 13 && list.every((t) => t.inputSchema && t.description), list.map((t) => t.name).join());

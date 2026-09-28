@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — settings (Ctrl+, or the ⚙ button).
+// Lanternote — settings (Ctrl+, or the ⚙ button).
 // One schema drives the settings page, the defaults and where each value is
 // applied. Values live in userData/settings.json under "prefs"; the main
 // process reads the same object for file recovery and excluded folders.
@@ -15,7 +15,7 @@ const Prefs = (() => {
       { key: 'fontSize', label: 'Text size', type: 'range', def: 16, min: 12, max: 22, unit: 'px' },
       { key: 'lineWidth', label: 'Line width', type: 'select', def: '780', options: [['640', 'Narrow'], ['780', 'Normal'], ['960', 'Wide'], ['none', 'Full window']] },
       { key: 'fontFamily', label: 'Font', type: 'select', def: 'system', options: [['system', 'System (Segoe UI)'], ['serif', 'Serif (Georgia)'], ['mono', 'Monospace']] },
-      { key: 'accent', label: 'Accent colour', type: 'color', def: '#c27a12', help: 'Default: Lumen amber.' },
+      { key: 'accent', label: 'Accent colour', type: 'color', def: '#c27a12', help: 'Default: Lantern amber.' },
     ]],
     ['Editor', [
       { key: 'defaultMode', label: 'Notes open in', type: 'select', def: 'remember', options: [['remember', 'The mode used last'], ['read', 'Reading view'], ['edit', 'Editing view']] },
@@ -129,7 +129,7 @@ const Prefs = (() => {
     g('setNav').innerHTML = [...SCHEMA.map(([s]) => s), ...EXTRA].map((s) => `<div class="set-nav${s === section ? ' on' : ''}" data-sec="${esc(s)}">${esc(s)}</div>`).join('');
     if (section === 'About') {
       const info = await window.api.appInfo();
-      g('setBody').innerHTML = `<h3>Lumen Notes ${esc(info.version)}</h3>
+      g('setBody').innerHTML = `<h3>Lanternote ${esc(info.version)}</h3>
         <p><b>${esc(info.copyright)}</b><br>Author: ${esc(info.author)}</p>
         <p class="muted">Reads and edits a folder of Markdown notes. Nothing leaves this PC.
         Copying or redistributing requires the author's written permission.</p>
@@ -141,7 +141,7 @@ const Prefs = (() => {
     if (section === 'Advanced') {
       g('setBody').innerHTML = `<h3>Advanced</h3>
         <div class="set-row"><div class="set-label"><div>Settings, caches and recovery copies</div><div class="muted small">Stored on this PC only, outside your notes folder.</div></div><div class="set-input"><button class="small-btn" data-open="userData">Open folder</button></div></div>
-        <div class="set-row"><div class="set-label"><div>Problem log</div><div class="muted small">lumen.log in the settings folder — send it along when reporting a problem.</div></div><div class="set-input"><button class="small-btn" data-open="userData">Open folder</button></div></div>
+        <div class="set-row"><div class="set-label"><div>Problem log</div><div class="muted small">lanternote.log in the settings folder — send it along when reporting a problem.</div></div><div class="set-input"><button class="small-btn" data-open="userData">Open folder</button></div></div>
         <div class="set-row"><div class="set-label"><div>Reset all settings</div><div class="muted small">Your notes are not touched.</div></div><div class="set-input"><button class="small-btn" data-resetall>Reset</button></div></div>`;
       return;
     }
@@ -153,11 +153,11 @@ const Prefs = (() => {
   async function mcpHelp() {
     const m = await window.api.mcpInfo();
     const q = (s) => '"' + s.replace(/"/g, '\\"') + '"'; // always quoted: works in cmd, PowerShell and bash
-    const code = `claude mcp add lumen-notes -s user -e ELECTRON_RUN_AS_NODE=1 -- ${q(m.command)} ${q(m.script)}`;
-    const desktop = JSON.stringify({ mcpServers: { 'lumen-notes': { command: m.command, args: [m.script], env: { ELECTRON_RUN_AS_NODE: '1' } } } }, null, 2);
+    const code = `claude mcp add lanternote -s user -e ELECTRON_RUN_AS_NODE=1 -- ${q(m.command)} ${q(m.script)}`;
+    const desktop = JSON.stringify({ mcpServers: { 'lanternote': { command: m.command, args: [m.script], env: { ELECTRON_RUN_AS_NODE: '1' } } } }, null, 2);
     mcp = { code, desktop };
     return `<div class="set-note">
-      <p>An AI assistant that speaks <b>MCP</b> (Claude Code, Claude Desktop…) can search, read, query and — if allowed above — edit your notes through Lumen Notes. It works with the folder last opened here. When the AI reads a note, that text is sent to the AI provider.</p>
+      <p>An AI assistant that speaks <b>MCP</b> (Claude Code, Claude Desktop…) can search, read, query and — if allowed above — edit your notes through Lanternote. It works with the folder last opened here. When the AI reads a note, that text is sent to the AI provider.</p>
       ${m.portable ? '<p class="dv-error">This is the portable .exe, which unpacks itself to a different temporary folder on each start. For the AI connection use the unzipped version (the win-unpacked folder or the .zip) and open these settings from it.</p>' : ''}
       <div class="set-row"><div class="set-label"><div>Claude Code</div><div class="muted small">Run once in a terminal.</div></div><div class="set-input"><button class="small-btn" data-mcp="code">Copy command</button></div></div>
       <pre class="set-code">${esc(code)}</pre>

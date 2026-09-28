@@ -1,6 +1,6 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — Markdown editor (bundled by scripts/vendor.js into
-// src/vendor/editor.js, exposed as window.LumenEditor).
+// Lanternote — Markdown editor (bundled by scripts/vendor.js into
+// src/vendor/editor.js, exposed as window.LanternoteEditor).
 // CodeMirror 6, with:
 //   • Markdown + GFM highlighting, headings drawn larger;
 //   • [[ completion of note names and #headings, # completion of tags;

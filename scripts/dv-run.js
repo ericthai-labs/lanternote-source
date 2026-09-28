@@ -6,7 +6,7 @@
 const { Worker } = require('worker_threads');
 const path = require('path'), fs = require('fs'), os = require('os');
 const root = path.resolve(process.argv[2]);
-const cacheDir = process.argv[3] || fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-dv-'));
+const cacheDir = process.argv[3] || fs.mkdtempSync(path.join(os.tmpdir(), 'lanternote-dv-'));
 fs.mkdirSync(cacheDir, { recursive: true });
 const w = new Worker(path.join(__dirname, '..', 'indexer.js'), { workerData: { cacheDir } });
 let seq = 0; const waits = new Map();

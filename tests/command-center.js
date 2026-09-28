@@ -51,7 +51,7 @@ await ev('toggleCC()'); await until("view === 'cc'", 3000);
 ok('toggleCC opens again', true);
 // the galaxy: one star per note, explorable
 await until('CC.sky.data && CC.sky.data.n === V.notes.length', 5000);
-ok('galaxy has one star per note, arms per top folder', (await ev('CC.sky.data.folders.map(f => f.name + ":" + f.n).join()')) === '03-Projects:4,lumen-cc-vault:2,00-Inbox:2,01-Process:1', await ev('CC.sky.data.folders.map(f => f.name + ":" + f.n).join()'));
+ok('galaxy has one star per note, arms per top folder', (await ev('CC.sky.data.folders.map(f => f.name + ":" + f.n).join()')) === '03-Projects:4,lanternote-cc-vault:2,00-Inbox:2,01-Process:1', await ev('CC.sky.data.folders.map(f => f.name + ":" + f.n).join()'));
 ok('notes edited in 7 days shine', (await ev('CC.sky.data.recent.map(i => CC.sky.data.notes[i]).join()')) === 'Latest.md,Home.md,03-Projects/Beta.md,03-Projects/Alpha.md,03-Projects/Gamma.md', await ev('CC.sky.data.recent.map(i => CC.sky.data.notes[i]).join()'));
 const pos1 = await ev("JSON.stringify([CC.sky.data.x[0], CC.sky.data.y[0]])");
 await ev("document.querySelector('[data-cc-act=\"galaxy\"]').click()");
@@ -109,7 +109,7 @@ ok('Layout creates the note and opens it for editing', fs.existsSync(path.join(d
 await ev("Ed.toggleTo('read')");
 await ev('toggleCC()'); await until("view === 'cc' && /From/.test(g('ccSource').textContent)", 5000);
 ok('page now says where it comes from', /From Command Center/.test(await ev("g('ccSource').textContent")));
-fs.writeFileSync(path.join(dir, 'Command Center.md'), '---\nx: 1\n---\n# Mission Control\n\n# Right\n## Focus\n- [ ] Ship it\n- [[Alpha]]\n\n```lumen\nrecent 2 03-Projects\n```\n\n```lumen\nbogus\n```\n\n# Left\n## Notes\nplain text\n');
+fs.writeFileSync(path.join(dir, 'Command Center.md'), '---\nx: 1\n---\n# Mission Control\n\n# Right\n## Focus\n- [ ] Ship it\n- [[Alpha]]\n\n```lantern\nrecent 2 03-Projects\n```\n\n```lantern\nbogus\n```\n\n# Left\n## Notes\nplain text\n');
 await until("g('ccTitle').textContent === 'Mission Control'", 8000);
 ok('layout note changes redraw the page', true);
 ok('cards go to the columns named', await ev("document.querySelector('.cc-right .cc-h span').textContent === 'Focus' && document.querySelector('.cc-left .cc-h span').textContent === 'Notes' && !document.querySelector('.cc-center .cc-card')"));
@@ -117,7 +117,7 @@ ok('task checkboxes are read-only on the page', await ev("[...document.querySele
 ok('wiki links work in cards', await ev("!!document.querySelector('#ccBody a.internal[data-path=\"03-Projects/Alpha.md\"]')"));
 const r2 = await ev("[...document.querySelectorAll('.cc-right .cc-item .cc-name')].map(a => a.textContent)");
 ok('recent in one folder', JSON.stringify(r2) === JSON.stringify(['Beta', 'Alpha']), JSON.stringify(r2));
-ok('unknown lumen block explains itself', /Unknown lumen block "bogus"/.test(await ev("document.querySelector('.cc-right').textContent")));
+ok('unknown lantern block explains itself', /Unknown lantern block "bogus"/.test(await ev("document.querySelector('.cc-right').textContent")));
 // another note changing refreshes the blocks
 fs.writeFileSync(path.join(dir, '03-Projects', 'Delta.md'), '# Delta\n');
 await until("[...document.querySelectorAll('.cc-right .cc-item .cc-name')].map(a => a.textContent).join() === 'Delta,Beta'", 8000);

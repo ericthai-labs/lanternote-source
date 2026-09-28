@@ -1,6 +1,6 @@
-Lumen Notes — third-party software notices
+Lanternote — third-party software notices
 
-Lumen Notes includes the following open-source components. Each is used under
+Lanternote includes the following open-source components. Each is used under
 its own licence, reproduced below. Electron and Chromium notices are shipped
 separately as LICENSE.electron.txt and LICENSES.chromium.html.
 

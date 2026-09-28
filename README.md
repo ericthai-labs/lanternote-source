@@ -1,4 +1,4 @@
-# Lumen Notes — ghi chú Markdown cho thư mục rất lớn (desktop)
+# Lanternote — ghi chú Markdown cho thư mục rất lớn (desktop)
 
 © 2026 Eric Thai - Thai Ba Hoa. Giấy phép **PolyForm Noncommercial 1.0.0** — xem `LICENSE.txt`: dùng miễn phí cho cá nhân
 và tổ chức phi lợi nhuận; dùng thương mại (kể cả doanh nghiệp dùng nội bộ) phải xin phép tác giả. Thư viện mã nguồn mở đi kèm: `THIRD-PARTY-NOTICES.txt`
@@ -10,7 +10,7 @@ Không gửi dữ liệu đi đâu: mọi thứ đọc từ ổ đĩa máy mình
 
 ## Dùng
 
-- **Windows:** tải `Lumen-Notes-x.y.z-portable.exe` (GitHub → Actions → "Lumen Notes (desktop build)"
+- **Windows:** tải `Lanternote-x.y.z-portable.exe` (GitHub → Actions → "Lanternote (desktop build)"
   → Artifacts), chạy trực tiếp, không cần cài, không cần quyền admin.
 - Lần đầu: **Open a folder** → chọn thư mục vault. Lần sau app tự mở lại thư mục + ghi chú cuối.
 - Sửa file bằng app khác / VS Code / OneDrive đồng bộ → app tự nạp lại trong ~1 giây.
@@ -92,10 +92,10 @@ Cách làm (tham khảo cosmos.gl/Cosmograph, sigma.js):
 Không build trong thư mục được OneDrive/Dropbox đồng bộ (`node_modules` / `dist*` rất nặng).
 
 ```
-cd lumen-notes
+cd lanternote
 npm install        # tự copy marked / DOMPurify / mermaid vào src/vendor
 npm start          # chạy thử
-npm run dist:win   # build dist/Lumen-Notes-x.y.z-portable.exe (chạy được cả trên Linux)
+npm run dist:win   # build dist/Lanternote-x.y.z-portable.exe (chạy được cả trên Linux)
 ```
 
 Cấu trúc: `main.js` (theo dõi thư mục, chuyển yêu cầu cho worker, giao thức `vault://` phục vụ ảnh —

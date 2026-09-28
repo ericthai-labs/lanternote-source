@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — editing.
+// Lanternote — editing.
 //   • Ctrl+E switches the open note between reading and editing (CodeMirror 6);
 //     edits are saved on their own ~0.8 s after typing stops, and before
 //     leaving the note or closing the window.
@@ -26,7 +26,7 @@ const Ed = (() => {
   // ---------------- editor pane ----------------
   function ensureEditor() {
     if (cm) return;
-    cm = LumenEditor.create(g('editorHost'), {
+    cm = LanternoteEditor.create(g('editorHost'), {
       dark: document.documentElement.dataset.theme === 'dark',
       onChange: () => { dirty = true; setState('Editing…'); clearTimeout(timer); timer = setTimeout(save, Prefs.get('autosaveDelay') * 1000); },
       spellcheck: () => Prefs.get('spellcheck'),

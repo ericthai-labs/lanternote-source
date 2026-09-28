@@ -5,7 +5,7 @@
 // Steps: made-up demo vault (never real notes) → screenshots (scripts/shots.js)
 // → adverts + guide PDF (scripts/render-ads.js) → copied, with --to, into
 //   <project folder>/Quang-cao          ad-*.png (1920×1080), sq-*.png (1080×1080)
-//   <project folder>/Huong-dan-co-hinh  Lumen-Notes-User-Guide.md / .pdf, img/
+//   <project folder>/Huong-dan-co-hinh  Lanternote-User-Guide.md / .pdf, img/
 // Old pictures there that this run did not make are removed.
 // The guide text lives in docs/guide/User-Guide.md — update it with the features.
 const { spawnSync } = require('child_process');
@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
 const fresh = args.includes('--fresh'); if (fresh) args.splice(args.indexOf('--fresh'), 1);
 const to = flag('--to');
-const work = path.resolve(args[0] || path.join(os.tmpdir(), 'lumen-media'));
+const work = path.resolve(args[0] || path.join(os.tmpdir(), 'lanternote-media'));
 const src = path.join(__dirname, '..');
 const demo = path.join(work, 'demo-vault'), shots = path.join(work, 'shots'), out = path.join(work, 'out');
 const run = (cmd, a, env = {}) => {
@@ -35,9 +35,9 @@ for (const n of need) if (!fs.existsSync(path.join(shots, n + '.png'))) throw ne
 fs.rmSync(out, { recursive: true, force: true });
 const guide = path.join(out, 'guide'), ads = path.join(out, 'ads');
 fs.mkdirSync(path.join(guide, 'img'), { recursive: true });
-fs.writeFileSync(path.join(guide, 'Lumen-Notes-User-Guide.md'), fs.readFileSync(path.join(src, 'docs', 'guide', 'User-Guide.md'), 'utf8').replace(/^version: .*$/m, 'version: ' + version).replace(/\*Version [\d.]+\./, `*Version ${version}.`));
+fs.writeFileSync(path.join(guide, 'Lanternote-User-Guide.md'), fs.readFileSync(path.join(src, 'docs', 'guide', 'User-Guide.md'), 'utf8').replace(/^version: .*$/m, 'version: ' + version).replace(/\*Version [\d.]+\./, `*Version ${version}.`));
 for (const f of fs.readdirSync(shots)) if (/^g\d+-.*\.png$/.test(f)) fs.copyFileSync(path.join(shots, f), path.join(guide, 'img', f));
-run(require(path.join(src, 'node_modules', 'electron')), ['scripts/render-ads.js', shots, ads, path.join(guide, 'Lumen-Notes-User-Guide.md'), path.join(guide, 'Lumen-Notes-User-Guide.pdf')], { LUMEN_SRC: src });
+run(require(path.join(src, 'node_modules', 'electron')), ['scripts/render-ads.js', shots, ads, path.join(guide, 'Lanternote-User-Guide.md'), path.join(guide, 'Lanternote-User-Guide.pdf')], { LANTERNOTE_SRC: src });
 
 if (to) {
   // copy with a few retries: OneDrive may hold a file for a moment
@@ -49,7 +49,7 @@ if (to) {
     for (const f of fs.readdirSync(dest)) if (generated.test(f) && !made.has(f)) fs.rmSync(path.join(dest, f)); // stale pictures of an older run
   };
   sync(ads, path.join(to, 'Quang-cao'), /^(ad|sq)-.*\.png$/);
-  sync(guide, path.join(to, 'Huong-dan-co-hinh'), /^(Huong-dan|Lumen-Notes-User-Guide).*\.(md|pdf)$/);
+  sync(guide, path.join(to, 'Huong-dan-co-hinh'), /^(Huong-dan|Lanternote-User-Guide).*\.(md|pdf)$/);
   sync(path.join(guide, 'img'), path.join(to, 'Huong-dan-co-hinh', 'img'), /^g\d+-.*\.png$/);
   console.log('copied to', to);
 }

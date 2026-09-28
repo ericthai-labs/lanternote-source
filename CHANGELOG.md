@@ -1,6 +1,13 @@
-# Changelog — Lumen Notes
+# Changelog — Lanternote
 
-All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
+All notable changes to Lanternote, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
+
+## 1.17.0
+
+### Changed
+- **New name: Lanternote** (was *Lumen Notes*, a name already used by another notes app). Settings, caches and recovery copies are carried over on first start.
+- Exe: `Lanternote-x.y.z-portable.exe`; AI connection script: `mcp/lanternote-mcp.js` — copy the new command from Settings → AI connection.
+- Command Center blocks are now written ` ```lantern `; existing ` ```lumen ` blocks keep working.
 
 ## 1.16.1
 
@@ -22,7 +29,7 @@ All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.P
 ## 1.15.0
 
 ### Added
-- **AI connection (MCP)**: an AI assistant that speaks the Model Context Protocol — Claude Code, Claude Desktop and others — can work with your notes through Lumen Notes: `vault_info`, `search`, `find_notes`, `read_note`, `links`, `recent`, `query` (TABLE / LIST / TASK / CALENDAR as JSON), `list_tasks`, and, when allowed, `create_note`, `append_to_note`, `replace_in_note`, `set_task`, `set_property`. It uses the app's index (fast on 200,000 notes) and follows edits made anywhere.
+- **AI connection (MCP)**: an AI assistant that speaks the Model Context Protocol — Claude Code, Claude Desktop and others — can work with your notes through Lanternote: `vault_info`, `search`, `find_notes`, `read_note`, `links`, `recent`, `query` (TABLE / LIST / TASK / CALENDAR as JSON), `list_tasks`, and, when allowed, `create_note`, `append_to_note`, `replace_in_note`, `set_task`, `set_property`. It uses the app's index (fast on 200,000 notes) and follows edits made anywhere.
 - Every change made by the AI keeps the previous text as a recovery copy (the note's **Versions** button) and is listed in `mcp.log`; paths outside the folder and hidden folders are refused; a task is only ticked if its line still holds the expected text.
 - Settings → **AI connection**: let the AI edit notes (on by default), folders the AI may use, and the ready-made setup for Claude Code (a command) and Claude Desktop (a config), with copy buttons. Runs from the app itself — no other software to install.
 
@@ -47,7 +54,7 @@ All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.P
 
 ### Changed
 - **A look of its own**: a new palette — deep navy with amber in dark mode, warm paper with amber in light mode (the accent colour can still be changed in Settings; the old default purple now follows the new one); the Files / Search / Tags switch is a segmented control; callouts are outlined cards with a label bar.
-- Texts in the app, the guide and the changelog describe what Lumen Notes does in its own words; other products are no longer named.
+- Texts in the app, the guide and the changelog describe what Lanternote does in its own words; other products are no longer named.
 
 ### Fixed
 - Screenshots and tests no longer stall when the test window is covered by other windows.
@@ -65,7 +72,7 @@ All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.P
 
 ### Added
 - **Command Center** (⌂ button, Ctrl+Shift+H, command palette): a dashboard page for the whole vault. The built-in layout shows note / link / tag counts, notes edited today and this week, the top-level folders with their note counts, recently edited notes, the most used tags and notes due in the next 14 days. It does not open by itself at start-up.
-- The page can be designed in an ordinary note (`Command Center.md` by default; **Layout** on the page creates it from a template): `# Left` / `# Center` / `# Right` choose the column, every `## Heading` is a card, and a card holds any Markdown — Dataview queries, links, lists, callouts — plus ```` ```lumen ```` blocks: `stats`, `recent N [folder]`, `folders [list]`, `tags N`. It updates when notes change on disk.
+- The page can be designed in an ordinary note (`Command Center.md` by default; **Layout** on the page creates it from a template): `# Left` / `# Center` / `# Right` choose the column, every `## Heading` is a card, and a card holds any Markdown — Dataview queries, links, lists, callouts — plus ```` ```lantern ```` blocks: `stats`, `recent N [folder]`, `folders [list]`, `tags N`. It updates when notes change on disk.
 - Starry background drawn without a graphics card, with a choice in Settings → Command Center: *Automatic* (moving, or a still picture when drawing is slow or Windows animations are off), *Moving stars*, *Still picture*, *Plain*. The animation runs only while the page is on screen.
 
 ### Fixed
@@ -78,12 +85,12 @@ All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.P
 - If the background indexer ever stops, it is started again and the folder reopened automatically; queries run while the folder is loading wait and retry instead of showing an error.
 
 ### Added
-- Problems of the background threads are written to `lumen.log` in the settings folder (Settings → Advanced).
+- Problems of the background threads are written to `lanternote.log` in the settings folder (Settings → Advanced).
 
 ## 1.10.0
 
 ### Added
-- **Dataview queries**: ```` ```dataview ```` blocks written in the Dataview query language run in Lumen Notes and show as live tables and lists — `TABLE` / `TABLE WITHOUT ID` / `LIST`, `FROM` folders, tags and links, `WHERE`, `SORT`, `GROUP BY`, `FLATTEN`, `LIMIT`, frontmatter and inline `key:: value` fields, `file.*`, `this`, and the common functions (`date`, `dur`, `dateformat`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, …). Queries run over the whole index in the background (≈ 20 ms for a folder, under 2 s across 200,000 notes). `TASK`, `CALENDAR` and `dataviewjs` are not supported.
+- **Dataview queries**: ```` ```dataview ```` blocks written in the Dataview query language run in Lanternote and show as live tables and lists — `TABLE` / `TABLE WITHOUT ID` / `LIST`, `FROM` folders, tags and links, `WHERE`, `SORT`, `GROUP BY`, `FLATTEN`, `LIMIT`, frontmatter and inline `key:: value` fields, `file.*`, `this`, and the common functions (`date`, `dur`, `dateformat`, `choice`, `contains`, `startswith`, `regexmatch`, `length`, …). Queries run over the whole index in the background (≈ 20 ms for a folder, under 2 s across 200,000 notes). `TASK`, `CALENDAR` and `dataviewjs` are not supported.
 - **Templates**: Alt+E inserts a template at the cursor; *New note from template…*; `<% tp.file.title %>`, `<% tp.date.now("…") %>`, `{{title}}`, `{{date}}`, `{{time}}` are filled in (Templater and core-templates syntax). The templates folder is found automatically or set in Settings.
 - Settings → Templates and → Dataview (date formats in query results).
 
@@ -126,7 +133,7 @@ All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.P
 ## 1.5.0
 
 ### Changed
-- Exe name: `Lumen-Notes-x.y.z-portable.exe`.
+- Exe name: `Lanternote-x.y.z-portable.exe`.
 
 ### Added
 - **↶ Undo**, **↷ Redo** and **🕘 Versions** buttons on the editor toolbar.

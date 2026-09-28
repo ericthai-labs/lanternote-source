@@ -1,8 +1,8 @@
 // Screenshots for the user guide and adverts, taken on the made-up vault
 // from scripts/make-demo-vault.js (never on a real one). Normally run by
 // scripts/make-media.js; by hand:
-//   node scripts/make-demo-vault.js E:/lumen-demo-vault
-//   THEME=dark node scripts/drive.js E:/lumen-demo-vault scripts/shots.js <out folder>
+//   node scripts/make-demo-vault.js E:/lanternote-demo-vault
+//   THEME=dark node scripts/drive.js E:/lanternote-demo-vault scripts/shots.js <out folder>
 // Guide pictures (g-*) are 1440x900; advert captures (ad-raw-*) 1920x1080 and 1080x1080.
 const view = async (w, h) => { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(600); };
 const panels = (left, right = left) => ev(`g('layout').classList.toggle('no-left', ${!left}); g('layout').classList.toggle('no-right', ${!right})`);
@@ -77,7 +77,7 @@ await shot('g16-settings');
 // the AI connection page; this copy's folders are shown as a typical install folder
 await ev("Prefs.open('AI connection')"); await sleep(700);
 const mi = await ev('window.api.mcpInfo()');
-const FAKE = [[mi.command, 'C:\\Apps\\Lumen Notes\\Lumen Notes.exe'], [mi.script, 'C:\\Apps\\Lumen Notes\\resources\\app.asar\\mcp\\lumen-mcp.js']]
+const FAKE = [[mi.command, 'C:\\Apps\\Lanternote\\Lanternote.exe'], [mi.script, 'C:\\Apps\\Lanternote\\resources\\app.asar\\mcp\\lanternote-mcp.js']]
   .flatMap(([a, b]) => [[a, b], [JSON.stringify(a).slice(1, -1), JSON.stringify(b).slice(1, -1)]]);
 await ev(`(() => { const P = ${JSON.stringify(FAKE)}; document.querySelectorAll('.set-code').forEach((c) => { let t = c.textContent; for (const [a, b] of P) t = t.split(a).join(b); c.textContent = t; }); })()`);
 await shot('g19-ai-connection');

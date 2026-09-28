@@ -1,5 +1,5 @@
 // The indexer stops unexpectedly: the app must start it again, reopen the
-// folder and keep queries and search working. Needs LUMEN_TEST=1 and the
+// folder and keep queries and search working. Needs LANTERNOTE_TEST=1 and the
 // vault made by tests/make-dv-vault.js.
 const ok = (name, cond, extra = '') => log((cond ? 'PASS ' : 'FAIL ') + name, extra);
 await until("typeof V !== 'undefined' && V.notes.length >= 8", 30000);

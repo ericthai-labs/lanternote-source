@@ -198,19 +198,19 @@ add('Command Center.md', { title: 'Command Center', mtime: NOW - 5 * DAY, body: 
 # Left
 
 ## Today
-\`\`\`lumen
+\`\`\`lantern
 stats
 \`\`\`
 
 ## Top tags
-\`\`\`lumen
+\`\`\`lantern
 tags 10
 \`\`\`
 
 # Center
 
 ## Areas
-\`\`\`lumen
+\`\`\`lantern
 folders 00-Inbox, 01-Projects, 02-Areas, 03-Journal, 04-Library, 06-Maps
 \`\`\`
 
@@ -244,7 +244,7 @@ CALENDAR file.day FROM "03-Journal" OR "05-Meetings"
 \`\`\`
 
 ## Recently edited
-\`\`\`lumen
+\`\`\`lantern
 recent 8
 \`\`\`
 ` });

@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — compact full-text index (used by indexer.js).
+// Lanternote — compact full-text index (used by indexer.js).
 // Replaces "keep every note's text in memory" (~500 MB for 190k notes) with
 // an inverted index of words that is saved to disk and loaded on reopen, so
 // a restart does not have to read every note again.

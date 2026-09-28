@@ -11,7 +11,7 @@ const root = path.resolve(process.argv[2] || '.');
 const query = process.argv.slice(3).join(' ') || 'hydraulic pump';
 // BENCH_CACHE=<dir> keeps the cache between runs (then only a warm open is timed)
 const keep = process.env.BENCH_CACHE;
-const cacheDir = keep ? (fs.mkdirSync(keep, { recursive: true }), keep) : fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-bench-'));
+const cacheDir = keep ? (fs.mkdirSync(keep, { recursive: true }), keep) : fs.mkdtempSync(path.join(os.tmpdir(), 'lanternote-bench-'));
 
 const w = new Worker(path.join(__dirname, '..', 'indexer.js'), { workerData: { cacheDir } });
 let seq = 0; const waits = new Map();

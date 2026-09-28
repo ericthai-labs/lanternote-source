@@ -8,7 +8,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 
 const root = path.resolve(process.argv[2] || '.');
-const outPng = process.argv[3] || path.join(os.tmpdir(), 'lumen-layout.png');
+const outPng = process.argv[3] || path.join(os.tmpdir(), 'lanternote-layout.png');
 const hubCap = +(process.argv[4] || 1000);
 const PALETTE = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#86bcb6', '#d37295'];
 
@@ -38,7 +38,7 @@ function png(file, W, H, rgba) {
 }
 
 (async () => {
-  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-bl-'));
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lanternote-bl-'));
   const ix = worker('indexer.js', { cacheDir });
   let t = Date.now();
   const s = await ix.call('open', { root });

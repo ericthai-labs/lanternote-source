@@ -18,8 +18,8 @@ for (const [from, to] of [
 // The editor (CodeMirror 6) ships as ES modules: bundle it into one file.
 require('esbuild').buildSync({
   entryPoints: [path.join(root, 'editor', 'entry.js')],
-  bundle: true, minify: true, format: 'iife', globalName: 'LumenEditor',
+  bundle: true, minify: true, format: 'iife', globalName: 'LanternoteEditor',
   target: 'chrome120', outfile: path.join(out, 'editor.js'), logLevel: 'warning',
-  banner: { js: '/* Lumen Notes editor — Copyright © 2026 Eric Thai - Thai Ba Hoa. PolyForm Noncommercial 1.0.0. Includes CodeMirror 6 (MIT, Marijn Haverbeke and others) — see THIRD-PARTY-NOTICES.txt */' },
+  banner: { js: '/* Lanternote editor — Copyright © 2026 Eric Thai - Thai Ba Hoa. PolyForm Noncommercial 1.0.0. Includes CodeMirror 6 (MIT, Marijn Haverbeke and others) — see THIRD-PARTY-NOTICES.txt */' },
 });
 console.log('vendor: editor.js');

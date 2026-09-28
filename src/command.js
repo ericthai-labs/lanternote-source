@@ -1,8 +1,8 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — Command Center: a dashboard page built from one ordinary note.
+// Lanternote — Command Center: a dashboard page built from one ordinary note.
 // `# Left` / `# Center` / `# Right` headings pick the column, each `## Heading`
 // is a card, and a card holds any Markdown: ```dataview queries, links, lists,
-// and ```lumen blocks for what a query cannot say (stats, recent, folders, tags).
+// and ```lantern blocks for what a query cannot say (stats, recent, folders, tags).
 // Without that note a built-in layout is shown. The background is the vault
 // itself drawn as a galaxy (one star per note) on a plain 2D canvas - no
 // graphics card needed - moving, still or off; the Galaxy button explores it.
@@ -15,32 +15,32 @@ const CC = (() => {
   const TEMPLATE = [
     '# Command Center',
     '',
-    '%% Lumen Notes shows this note as the Command Center (⌂, Ctrl+Shift+H).',
+    '%% Lanternote shows this note as the Command Center (⌂, Ctrl+Shift+H).',
     '   "# Left", "# Center" and "# Right" choose the column; every "## Heading" is a card.',
-    '   Cards take any Markdown: ```dataview queries (TABLE, LIST, TASK, CALENDAR), [[links]], lists, and ```lumen blocks:',
+    '   Cards take any Markdown: ```dataview queries (TABLE, LIST, TASK, CALENDAR), [[links]], lists, and ```lantern blocks:',
     '   stats · recent 10 · recent 10 Some/Folder · folders · folders A, B/C · tags 12 %%',
     '',
     '# Left',
     '',
     '## Today',
-    '```lumen',
+    '```lantern',
     'stats',
     '```',
     '',
     '## Tags',
-    '```lumen',
+    '```lantern',
     'tags 12',
     '```',
     '',
     '# Center',
     '',
     '## Folders',
-    '```lumen',
+    '```lantern',
     'folders',
     '```',
     '',
     '## Recently edited',
-    '```lumen',
+    '```lantern',
     'recent 10',
     '```',
     '',
@@ -131,9 +131,9 @@ const CC = (() => {
     const body = g('ccBody');
     body.className = L.columns ? 'cc-cols' : 'cc-grid';
     body.innerHTML = sanitize(L.columns ? ['left', 'center', 'right'].map(colHtml).join('') : L.cols.center.map(cardHtml).join(''));
-    body.querySelectorAll('pre > code.language-lumen').forEach((code) => {
+    body.querySelectorAll('pre > code.language-lantern, pre > code.language-lumen').forEach((code) => {
       const d = document.createElement('div');
-      d.className = 'cc-lumen'; d.dataset.cmd = code.textContent.trim();
+      d.className = 'cc-block'; d.dataset.cmd = code.textContent.trim();
       code.parentElement.replaceWith(d);
     });
     drawBlocks();
@@ -144,13 +144,13 @@ const CC = (() => {
     tick();
   }
 
-  // ```lumen blocks, redrawn whenever the index changes
+  // ```lantern blocks, redrawn whenever the index changes
   function drawBlocks() {
-    g('ccBody').querySelectorAll('.cc-lumen').forEach((d) => {
+    g('ccBody').querySelectorAll('.cc-block').forEach((d) => {
       const [cmd, ...rest] = d.dataset.cmd.split(/\s+/);
       const arg = rest.join(' ');
       const fn = BLOCKS[cmd.toLowerCase()];
-      d.innerHTML = fn ? fn(arg, d) : `<div class="dv-error">Unknown lumen block "${esc(cmd)}" — use stats, recent, folders or tags</div>`;
+      d.innerHTML = fn ? fn(arg, d) : `<div class="dv-error">Unknown lantern block "${esc(cmd)}" — use stats, recent, folders or tags</div>`;
     });
   }
 

@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — map layout (worker thread).
+// Lanternote — map layout (worker thread).
 // Computes a fixed position for every note once, so the graph can be drawn
 // as a static map on any PC (no GPU simulation running every frame).
 //
@@ -179,7 +179,7 @@ function spread(xy, n, rows, off, adj, local, id) {
   // links with, then re-equalise so the whole does not collapse. A few
   // rounds bring linked notes together (linear cost per round).
   const tmp = new Float64Array(n * 2);
-  const ROUNDS = +(process.env.LUMEN_SMOOTH || 30);
+  const ROUNDS = +(process.env.LANTERNOTE_SMOOTH || 30);
   for (let round = 0; round < ROUNDS; round++) {
     for (let r = 0; r < n; r++) {
       const u = rows[r];

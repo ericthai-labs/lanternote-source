@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — main process.
+// Lanternote — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
 const { app, BrowserWindow, dialog, ipcMain, shell, protocol, net, Menu, clipboard } = require('electron');
@@ -18,6 +18,23 @@ let watcher = null;
 let pendingOpen = null; // file passed on the command line / "Open with"
 
 // ---------- settings (userData/settings.json) ----------
+// The app was called "Lumen Notes" before 1.17. Its settings, caches and
+// recovery copies are carried over once, so the renamed build starts where the
+// old one left off.
+(function carryOverUserData() {
+  try {
+    const now = app.getPath('userData');
+    const old = path.join(path.dirname(now), 'Lumen Notes');
+    if (fs.existsSync(old) && !fs.existsSync(path.join(now, 'settings.json'))) {
+      fs.mkdirSync(now, { recursive: true });
+      for (const name of ['settings.json', 'index-cache', 'layout-cache', 'recovery', 'mcp.log']) {
+        const from = path.join(old, name);
+        if (fs.existsSync(from)) fs.cpSync(from, path.join(now, name), { recursive: true });
+      }
+    }
+  } catch (e) { console.warn('Could not carry over the old settings:', e.message); }
+})();
+
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 function readSettings() {
   try { return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')); } catch { return {}; }
@@ -35,11 +52,11 @@ const toPosix = (p) => p.split(path.sep).join('/');
 let indexer = null;
 let seq = 0;
 const waits = new Map();
-// Errors of the background threads go to userData/lumen.log (kept small),
+// Errors of the background threads go to userData/lanternote.log (kept small),
 // so a problem on another PC can be looked at afterwards.
 function logLine(msg) {
   try {
-    const f = path.join(app.getPath('userData'), 'lumen.log');
+    const f = path.join(app.getPath('userData'), 'lanternote.log');
     try { if (fs.statSync(f).size > 1024 * 1024) fs.renameSync(f, f + '.1'); } catch { /* no log yet */ }
     fs.appendFileSync(f, `${new Date().toISOString()} ${msg}\n`);
   } catch { /* logging must never break the app */ }
@@ -175,7 +192,7 @@ async function openVault(dir, openFile) {
   s.lastVault = root;
   s.recent = [root, ...(s.recent || []).filter((r) => r !== root)].slice(0, 8);
   writeSettings(s);
-  if (win) win.setTitle('Lumen Notes — ' + data.name);
+  if (win) win.setTitle('Lanternote — ' + data.name);
   if (openFile) data.open = toPosix(path.relative(root, openFile));
   return data;
 }
@@ -279,10 +296,10 @@ ipcMain.handle('note:create', async (_e, rel, text) => {
 });
 ipcMain.handle('app:info', async () => ({ version: app.getVersion(), userData: app.getPath('userData'), copyright: COPYRIGHT, author: 'Eric Thai - Thai Ba Hoa' }));
 ipcMain.handle('app:openUserData', async () => shell.openPath(app.getPath('userData')));
-// the AI connection (MCP): this very exe runs mcp/lumen-mcp.js as plain Node
+// the AI connection (MCP): this very exe runs mcp/lanternote-mcp.js as plain Node
 ipcMain.handle('app:mcp', async () => ({
   command: process.execPath,
-  script: app.isPackaged ? path.join(process.resourcesPath, 'app.asar', 'mcp', 'lumen-mcp.js') : path.join(__dirname, 'mcp', 'lumen-mcp.js'),
+  script: app.isPackaged ? path.join(process.resourcesPath, 'app.asar', 'mcp', 'lanternote-mcp.js') : path.join(__dirname, 'mcp', 'lanternote-mcp.js'),
   portable: !!process.env.PORTABLE_EXECUTABLE_FILE,
   log: path.join(app.getPath('userData'), 'mcp.log'),
 }));
@@ -316,8 +333,8 @@ ipcMain.handle('file:attach', async (_e, dirRel, name, bytes) => {
   throw new Error('no free name for ' + safe);
 });
 ipcMain.handle('index:search', async (_e, q, limit) => ask('search', { q, limit }));
-// test hook (only with LUMEN_TEST=1): end the indexer as a crash would
-if (process.env.LUMEN_TEST) ipcMain.handle('test:crash-indexer', async () => { if (indexer) await indexer.terminate(); });
+// test hook (only with LANTERNOTE_TEST=1): end the indexer as a crash would
+if (process.env.LANTERNOTE_TEST) ipcMain.handle('test:crash-indexer', async () => { if (indexer) await indexer.terminate(); });
 ipcMain.handle('index:dv', async (_e, q, origin) => ask('dv', { q, origin }));
 ipcMain.handle('index:snippets', async (_e, target, sources) => ask('snippets', { target, sources }));
 ipcMain.handle('vault:last', async () => {
@@ -348,7 +365,7 @@ const licenceFile = (name) => path.join(app.isPackaged ? process.resourcesPath :
 function openLicence(name) { shell.openPath(licenceFile(name)); }
 async function about() {
   const r = await dialog.showMessageBox(win, {
-    type: 'info', title: 'About Lumen Notes', message: `Lumen Notes ${app.getVersion()}`,
+    type: 'info', title: 'About Lanternote', message: `Lanternote ${app.getVersion()}`,
     detail: `${COPYRIGHT}
 Author: Eric Thai - Thai Ba Hoa
 
@@ -414,7 +431,7 @@ function buildMenu() {
       { label: 'User guide', accelerator: 'F1', click: send('guide') },
       { label: "What's new (changelog)", click: send('changelog') },
       { type: 'separator' },
-      { label: 'About Lumen Notes', click: about },
+      { label: 'About Lanternote', click: about },
       { label: 'Licence', click: () => openLicence('LICENSE.txt') },
       { label: 'Third-party licences', click: () => openLicence('THIRD-PARTY-NOTICES.txt') },
     ] },
@@ -424,7 +441,7 @@ function buildMenu() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 420, minHeight: 360,
-    title: 'Lumen Notes',
+    title: 'Lanternote',
     backgroundColor: '#1e1e1e',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — shared parsing core.
+// Lanternote — shared parsing core.
 // Loaded twice: by the indexer worker (require) and by the window (<script>),
 // so link resolution and tag/link extraction agree on both sides.
 (function (root) {

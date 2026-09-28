@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — Canvas: open and edit `.canvas` files in the JSON Canvas 1.0
+// Lanternote — Canvas: open and edit `.canvas` files in the JSON Canvas 1.0
 // format (jsoncanvas.org), an open format shared by several note apps, so a canvas made in
 // either app opens in the other.
 //   Cards: text (Markdown), file (a note, an image or any file), link (web
@@ -89,7 +89,7 @@ const CanvasView = (() => {
         if (p !== path) return;
         if (res.conflict) {
           dirty = true; state('Changed on disk');
-          if (await Dialog.confirm('This canvas was changed outside Lumen Notes.\nOK = keep my version, Cancel = load the other version.')) { await save(true); }
+          if (await Dialog.confirm('This canvas was changed outside Lanternote.\nOK = keep my version, Cancel = load the other version.')) { await save(true); }
           else { base = { mtime: res.mtime, text: res.theirs }; data = parse(res.theirs); dirty = false; render(); state('Loaded the version on disk'); }
           return;
         }

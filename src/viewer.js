@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — image viewer.
+// Lanternote — image viewer.
 // Full-window viewer for pictures in the vault: opened by clicking an image
 // in a note (← → move through that note's images) or an image file in the
 // file list / quick open (← → move through the images of its folder).

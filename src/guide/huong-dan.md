@@ -1,13 +1,13 @@
-# Hướng dẫn sử dụng Lumen Notes
+# Hướng dẫn sử dụng Lanternote
 
-Lumen Notes đọc và sửa một **thư mục ghi chú Markdown** (`.md`) ngay trên máy của bạn. Không cần mạng, không gửi dữ liệu đi đâu. Ứng dụng được làm để chạy mượt cả với thư mục rất lớn (đã thử với khoảng 190.000 ghi chú).
+Lanternote đọc và sửa một **thư mục ghi chú Markdown** (`.md`) ngay trên máy của bạn. Không cần mạng, không gửi dữ liệu đi đâu. Ứng dụng được làm để chạy mượt cả với thư mục rất lớn (đã thử với khoảng 190.000 ghi chú).
 
 > [!tip] Mở lại hướng dẫn này bất cứ lúc nào
 > Nhấn **F1**, hoặc menu **Help → User guide**, hoặc gõ "guide" trong Command palette (**Ctrl+P**).
 
 ## 1. Bắt đầu
 
-1. Chạy `Lumen Notes.exe` (bản portable không cần cài đặt, không cần quyền quản trị).
+1. Chạy `Lanternote.exe` (bản portable không cần cài đặt, không cần quyền quản trị).
 2. Bấm **Open a folder** và chọn thư mục ghi chú. Lần sau ứng dụng tự mở lại thư mục và ghi chú cuối cùng.
 3. Lần đầu mở một thư mục lớn, ứng dụng đọc toàn bộ ghi chú (thư mục ~190.000 ghi chú mất khoảng 15–20 giây). Những lần sau chỉ mất 1–2 giây vì đã có bộ nhớ đệm.
 
@@ -73,7 +73,7 @@ Nhấn **Ctrl+E** (hoặc nút ✎) để chuyển giữa **đọc** và **sửa
 | Tab / Shift+Tab | Thụt / bỏ thụt dòng |
 
 > [!warning] Khi file bị sửa ở nơi khác
-> Nếu trong lúc bạn đang sửa, file bị thay đổi bởi OneDrive, một ứng dụng khác hay người khác, Lumen Notes **không ghi đè** mà hiện thông báo: chọn **Keep my version** (giữ bản của bạn) hoặc **Load the other version** (lấy bản kia). Nếu bạn chưa gõ gì, bản mới được nạp tự động.
+> Nếu trong lúc bạn đang sửa, file bị thay đổi bởi OneDrive, một ứng dụng khác hay người khác, Lanternote **không ghi đè** mà hiện thông báo: chọn **Keep my version** (giữ bản của bạn) hoặc **Load the other version** (lấy bản kia). Nếu bạn chưa gõ gì, bản mới được nạp tự động.
 
 ## 5. Quản lý ghi chú và thư mục
 
@@ -114,7 +114,7 @@ Một ghi chú có `kanban-plugin: board` trong phần thuộc tính đầu note
 
 ## 7. Truy vấn Dataview và mẫu ghi chú
 
-**Truy vấn Dataview** — các khối ` ```dataview ` viết theo ngôn ngữ truy vấn Dataview chạy luôn trong Lumen Notes, hiện thành bảng, danh sách, danh sách việc hoặc lịch tháng, **tự cập nhật** khi ghi chú thay đổi.
+**Truy vấn Dataview** — các khối ` ```dataview ` viết theo ngôn ngữ truy vấn Dataview chạy luôn trong Lanternote, hiện thành bảng, danh sách, danh sách việc hoặc lịch tháng, **tự cập nhật** khi ghi chú thay đổi.
 
 - Hỗ trợ: `TABLE`, `TABLE WITHOUT ID`, `LIST`, `TASK`, `CALENDAR`, `FROM "thư mục"` (nối bằng `OR` / `AND`, loại trừ bằng `-`), `FROM #tag`, `FROM [[ghi chú]]`, `WHERE`, `SORT … ASC/DESC`, `GROUP BY`, `FLATTEN`, `LIMIT`.
 - Trường: thuộc tính đầu ghi chú (front matter), trường viết trong bài `khoa:: giá trị`, và `file.name`, `file.link`, `file.folder`, `file.mtime`, `file.ctime`, `file.tags`, `file.inlinks`, `file.outlinks`, `this.…`, `row["tên-có-gạch"]`.
@@ -189,7 +189,7 @@ Chưa làm gì thì trang hiện **bố cục có sẵn**: số ghi chú, liên 
 - `# Left`, `# Center`, `# Right` (hoặc `# Trái`, `# Giữa`, `# Phải`) chọn cột. Không có các tiêu đề này thì thẻ xếp thành lưới.
 - Tiêu đề `#` đầu tiên không phải tên cột là **tên trang** (ví dụ `# Command Center`).
 - Mỗi `## Tiêu đề` là **một thẻ**. Trong thẻ viết gì cũng được: danh sách, `[[liên kết]]`, callout, và **truy vấn Dataview** (xem mục 7). Thẻ chỉ có một truy vấn sẽ hiện số dòng kết quả cạnh tiêu đề.
-- Các khối ```` ```lumen ```` cho những thứ Dataview không làm được:
+- Các khối ```` ```lantern ```` cho những thứ Dataview không làm được:
 
 | Khối | Hiện gì |
 |---|---|
@@ -243,13 +243,13 @@ Phóng đủ gần thì tên ghi chú hiện ngay cạnh các sao.
 
 ## 11. Kết nối AI (MCP)
 
-Trợ lý AI hỗ trợ **MCP** (Claude Code, Claude Desktop…) có thể làm việc với ghi chú của bạn qua Lumen Notes: tìm, đọc, chạy truy vấn, liệt kê việc — và nếu cho phép thì **tạo ghi chú, ghi thêm, sửa đoạn văn, tick việc, đặt thuộc tính**.
+Trợ lý AI hỗ trợ **MCP** (Claude Code, Claude Desktop…) có thể làm việc với ghi chú của bạn qua Lanternote: tìm, đọc, chạy truy vấn, liệt kê việc — và nếu cho phép thì **tạo ghi chú, ghi thêm, sửa đoạn văn, tick việc, đặt thuộc tính**.
 
 1. Mở **Settings → AI connection**.
 2. Claude Code: bấm **Copy command**, dán vào terminal và chạy một lần. Claude Desktop: bấm **Copy config**, dán vào `claude_desktop_config.json` (Settings → Developer → Edit config) rồi khởi động lại Claude Desktop.
 3. Hỏi AI như bình thường, ví dụ: *"Tuần này dự án nào có việc trễ hạn? Tóm tắt và ghi vào note họp sáng mai."*
 
-- AI làm việc với **thư mục mở gần nhất** trong Lumen Notes.
+- AI làm việc với **thư mục mở gần nhất** trong Lanternote.
 - **Let the AI edit notes**: tắt đi thì AI chỉ đọc. **Folders the AI may use**: giới hạn thư mục AI được thấy (ví dụ `03-Du-An, 02-Bao-Cao`).
 - Mỗi lần AI sửa, **bản cũ luôn được giữ** — mở ghi chú, bấm **🕘 Versions** để lấy lại. Danh sách thay đổi nằm ở `mcp.log` (Settings → Advanced → Open folder).
 - Khi AI đọc một ghi chú, nội dung đó được gửi tới nhà cung cấp AI. Chỉ bật với thư mục bạn chấp nhận chia sẻ.
@@ -305,7 +305,7 @@ Trợ lý AI hỗ trợ **MCP** (Claude Code, Claude Desktop…) có thể làm 
 Không. Ứng dụng chỉ đọc và ghi trong thư mục bạn chọn; bộ nhớ đệm, cài đặt và bản sao khôi phục nằm trong thư mục riêng của ứng dụng trên máy bạn.
 
 **Sửa file bằng ứng dụng khác / VS Code cùng lúc có sao không?**
-Được. Lumen Notes tự nhận thay đổi trong khoảng 1 giây. Nếu cả hai bên cùng sửa một ghi chú, xem mục *Khi file bị sửa ở nơi khác* ở phần 4.
+Được. Lanternote tự nhận thay đổi trong khoảng 1 giây. Nếu cả hai bên cùng sửa một ghi chú, xem mục *Khi file bị sửa ở nơi khác* ở phần 4.
 
 **Đồ thị chậm?**
 Dùng engine **Map**, và để Hub links ở mức "hide above 1,000" hoặc "hide above 200".

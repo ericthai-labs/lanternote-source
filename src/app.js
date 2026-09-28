@@ -1,5 +1,5 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-// Lumen Notes — renderer. Everything the reader shows is built here from the
+// Lanternote — renderer. Everything the reader shows is built here from the
 // vault snapshot the main process hands over (file list + note texts).
 'use strict';
 
@@ -258,7 +258,7 @@ async function openCanvas(p, push) {
   if (!(await CanvasView.open(p)) || my !== openSeq) { if (!CanvasView.active()) g('main').classList.remove('canvas-mode'); return; }
   current = p;
   if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
-  document.title = baseOf(p).replace(CANVAS_EXT, '') + ' — Lumen Notes';
+  document.title = baseOf(p).replace(CANVAS_EXT, '') + ' — Lanternote';
   g('outline').innerHTML = '<div class="muted small">Canvas</div>';
   renderSide();
   markTree(); updateNav();
@@ -271,7 +271,7 @@ async function openBoard(p, push) {
   if (!(await KanbanView.open(p))) { g('main').classList.remove('board-mode'); return; }
   current = p;
   if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
-  document.title = stem(p) + ' — Lumen Notes';
+  document.title = stem(p) + ' — Lanternote';
   g('outline').innerHTML = '<div class="muted small">Board</div>';
   renderSide(); markTree(); updateNav();
   window.api.setSetting('lastNote:' + V.name, p);
@@ -325,7 +325,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   postProcess(art);
   g('main').scrollTop = 0;
   if (sub) scrollToSub(sub);
-  document.title = stem(p) + ' — Lumen Notes';
+  document.title = stem(p) + ' — Lanternote';
   markTree();
   renderSide();
   updateNav();
@@ -429,13 +429,13 @@ async function openDoc(kind) {
   openSeq++; current = null;
   const art = g('note');
   stack.push({ from: null, depth: 1 }); // no note context: nothing resolves against the vault
-  try { art.innerHTML = sanitize(`<div class="crumbs"><span>Lumen Notes</span><span>Help</span></div>` + marked.parse(md)); }
+  try { art.innerHTML = sanitize(`<div class="crumbs"><span>Lanternote</span><span>Help</span></div>` + marked.parse(md)); }
   finally { stack.pop(); }
   art.hidden = false;
   g('welcome').hidden = true;
   postProcess(art);
   g('main').scrollTop = 0;
-  document.title = (kind === 'changelog' ? "What's new" : 'User guide') + ' — Lumen Notes';
+  document.title = (kind === 'changelog' ? "What's new" : 'User guide') + ' — Lanternote';
   const hs = [...art.querySelectorAll('h1[id],h2[id],h3[id]')];
   g('outline').innerHTML = hs.map((h) => `<a data-h="${esc(h.id)}" style="padding-left:${(+h.tagName[1] - 1) * 12 + 4}px">${esc(h.textContent)}</a>`).join('');
   g('backlinks').innerHTML = g('outlinks').innerHTML = '<div class="muted small">—</div>';

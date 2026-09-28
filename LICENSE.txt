@@ -1,9 +1,9 @@
-Lumen Notes
+Lanternote
 Copyright © 2026 Eric Thai - Thai Ba Hoa.
 
-Required Notice: Copyright © 2026 Eric Thai - Thai Ba Hoa (https://github.com/ericthai-labs/lumen-notes)
+Required Notice: Copyright © 2026 Eric Thai - Thai Ba Hoa (https://github.com/ericthai-labs/lanternote)
 
-Lumen Notes is licensed under the PolyForm Noncommercial License 1.0.0,
+Lanternote is licensed under the PolyForm Noncommercial License 1.0.0,
 reproduced in full below. The open-source components it includes keep their
 own licences, listed in THIRD-PARTY-NOTICES.txt.
 

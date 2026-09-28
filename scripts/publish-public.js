@@ -12,18 +12,18 @@
 //
 // Runs by itself after every `git push` to the repository in the vault (the
 // post-receive hook in scripts/hooks/), or by hand from a working clone.
-// --release also uploads dist-<version>/Lumen-Notes-<version>-portable.exe as
+// --release also uploads dist-<version>/Lanternote-<version>-portable.exe as
 // a GitHub release for tag v<version>.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const PUBLIC_URL = 'https://github.com/ericthai-labs/lumen-notes.git';
-const PUBLIC_REPO = 'ericthai-labs/lumen-notes';
+const PUBLIC_URL = 'https://github.com/ericthai-labs/lanternote.git';
+const PUBLIC_REPO = 'ericthai-labs/lanternote';
 const AUTHOR = ['Eric Thai', 'ericthai-labs@users.noreply.github.com'];
 const SRC = path.resolve(__dirname, '..');
-const PUB = process.env.LUMEN_PUBLIC_DIR || path.join(os.homedir(), '.lumen-public', 'lumen-notes');
+const PUB = process.env.LANTERNOTE_PUBLIC_DIR || path.join(os.homedir(), '.lanternote-public', 'lanternote');
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
@@ -63,7 +63,7 @@ function walk(dir, base = dir, out = []) {
 // ---------- 1. export ----------
 const sha = git(SRC, 'rev-parse', REF);
 const version = JSON.parse(git(SRC, 'show', `${sha}:package.json`)).version;
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-export-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lanternote-export-'));
 try {
   const tarFile = path.join(tmp, '..', path.basename(tmp) + '.tar');
   fs.writeFileSync(tarFile, run('git', ['archive', '--format=tar', sha], SRC, { binary: true }));
@@ -115,7 +115,7 @@ try {
     const subjects = git(SRC, 'log', '--no-merges', '--format=%s', '-n', known ? '30' : '1',
       known ? `${lastSrc}..${sha}` : sha).split('\n').filter(Boolean);
     const kept = subjects.filter((s) => !hits(s).length);
-    const msg = [`Lumen Notes ${version}`, '',
+    const msg = [`Lanternote ${version}`, '',
       ...kept.map((s) => '- ' + s),
       ...(kept.length < subjects.length ? [`- (${subjects.length - kept.length} internal change(s) not listed)`] : []),
       '', `Source-Commit: ${sha}`].join('\n');
@@ -138,16 +138,16 @@ try {
 
   // ---------- 6. release (by hand, from a working clone that has the build) ----------
   if (flag('--release')) {
-    const exe = path.join(SRC, `dist-${version}`, `Lumen-Notes-${version}-portable.exe`);
+    const exe = path.join(SRC, `dist-${version}`, `Lanternote-${version}-portable.exe`);
     if (!fs.existsSync(exe)) throw new Error(`no build at ${exe} — run npm run dist:win -- -c.directories.output=dist-${version}`);
     const cl = fs.readFileSync(path.join(PUB, 'CHANGELOG.md'), 'utf8');
     const m = cl.match(new RegExp(`^## ${version.replace(/\./g, '\\.')}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
-    const notes = (m ? m[1].trim() : `Lumen Notes ${version}`) +
+    const notes = (m ? m[1].trim() : `Lanternote ${version}`) +
       '\n\nLicence: PolyForm Noncommercial 1.0.0 — free for personal and noncommercial use. Commercial use needs permission.';
     if (hits(notes).length) throw new Error('release notes have internal text');
     const exists = spawnSync('gh', ['release', 'view', tag, '-R', PUBLIC_REPO], { env }).status === 0;
     if (exists) run('gh', ['release', 'upload', tag, exe, '--clobber', '-R', PUBLIC_REPO], SRC);
-    else run('gh', ['release', 'create', tag, exe, '-R', PUBLIC_REPO, '--title', `Lumen Notes ${version}`, '--notes-file', '-'], SRC, { input: notes });
+    else run('gh', ['release', 'create', tag, exe, '-R', PUBLIC_REPO, '--title', `Lanternote ${version}`, '--notes-file', '-'], SRC, { input: notes });
     log(`release ${tag} ${exists ? 'updated' : 'created'}`);
   }
 } finally {

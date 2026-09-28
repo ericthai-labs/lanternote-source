@@ -1,4 +1,4 @@
-// Lumen Notes — writes THIRD-PARTY-NOTICES.txt: the licence text of every
+// Lanternote — writes THIRD-PARTY-NOTICES.txt: the licence text of every
 // library shipped inside the app. MIT / Apache / MPL licences require these
 // notices to travel with any copy that is distributed.
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
@@ -28,8 +28,8 @@ for (const n of direct) {
   // the cosmos.gl UMD file bundles its own dependencies (luma.gl, d3, …)
   if (r && n === '@cosmos.gl/graph') for (const d of Object.keys(r.pkg.dependencies || {})) add(d, r.dir);
 }
-const out = ['Lumen Notes — third-party software notices', '',
-  'Lumen Notes includes the following open-source components. Each is used under',
+const out = ['Lanternote — third-party software notices', '',
+  'Lanternote includes the following open-source components. Each is used under',
   'its own licence, reproduced below. Electron and Chromium notices are shipped',
   'separately as LICENSE.electron.txt and LICENSES.chromium.html.', ''];
 for (const l of list) out.push('='.repeat(78), `${l.name} ${l.version} — ${l.license}`, '-'.repeat(78), l.text, '');

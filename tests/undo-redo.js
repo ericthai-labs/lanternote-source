@@ -1,6 +1,6 @@
 const ok = (name, cond, extra = '') => log((cond ? 'PASS ' : 'FAIL ') + name, extra);
 await until("typeof V !== 'undefined' && current === 'Home.md'", 30000);
-ok('window title shows the app name', /Lumen Notes/.test(await ev("document.title")));
+ok('window title shows the app name', /Lanternote/.test(await ev("document.title")));
 await ev("Ed.toggleTo('edit')"); await until("Ed.path === 'Home.md'", 5000);
 ok('undo button disabled before any edit', await ev("g('btnUndo').disabled"));
 await ev("(() => { const v = Ed._cm().view; v.dispatch({ changes: { from: v.state.doc.length, insert: 'ADDED' } }); })()");

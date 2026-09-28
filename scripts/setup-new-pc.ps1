@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
-# Lumen Notes - set up building on another PC, in one command.
+# Lanternote - set up building on another PC, in one command.
 # Run it straight from the synced vault (no need to copy anything first):
 #
 #   powershell -ExecutionPolicy Bypass -File "<vault>\03-Du-An\build app cho cong ty\Lumen Notes\source\scripts\setup-new-pc.ps1"
@@ -38,7 +38,7 @@ function Run($exe, [string[]]$argList) {
 }
 function RefreshPath { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
 
-Write-Host 'Lumen Notes - setup on this PC' -ForegroundColor Yellow
+Write-Host 'Lanternote - setup on this PC' -ForegroundColor Yellow
 Write-Host "Source (vault): $Source"
 Write-Host "Working copy  : $Target"
 
@@ -121,12 +121,12 @@ else {
 }
 
 Pop-Location
-$exe = Join-Path $Target "$out\win-unpacked\Lumen Notes.exe"
+$exe = Join-Path $Target "$out\win-unpacked\Lanternote.exe"
 Write-Host ''
 Write-Host 'Done.' -ForegroundColor Green
 if (-not $NoBuild) {
   Write-Host "App        : $exe"
-  Write-Host "Portable   : $(Join-Path $Target "$out\Lumen-Notes-$version-portable.exe")"
+  Write-Host "Portable   : $(Join-Path $Target "$out\Lanternote-$version-portable.exe")"
 }
 Write-Host "Run from source : cd `"$Target`"; npm start"
 Write-Host "After changes   : git commit, then  git push origin master --tags   (the vault copy is updated; the other PC does git pull)"

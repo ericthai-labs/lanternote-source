@@ -1,8 +1,8 @@
 {
-  "name": "lumen-notes",
-  "productName": "Lumen Notes",
-  "version": "1.16.1",
-  "description": "Lumen Notes — Markdown notes with links, graph and editing, for very large vaults",
+  "name": "lanternote",
+  "productName": "Lanternote",
+  "version": "1.17.0",
+  "description": "Lanternote — Markdown notes with links, graph and editing, for very large vaults",
   "main": "main.js",
   "author": "Eric Thai - Thai Ba Hoa",
   "license": "PolyForm-Noncommercial-1.0.0",
@@ -40,8 +40,8 @@
     "mermaid": "10.9.1"
   },
   "build": {
-    "appId": "com.lumen.notes",
-    "productName": "Lumen Notes",
+    "appId": "com.lanternote.app",
+    "productName": "Lanternote",
     "files": [
       "main.js",
       "preload.js",
@@ -57,7 +57,7 @@
       "signAndEditExecutable": true
     },
     "portable": {
-      "artifactName": "Lumen-Notes-${version}-portable.exe"
+      "artifactName": "Lanternote-${version}-portable.exe"
     },
     "fileAssociations": [
       {

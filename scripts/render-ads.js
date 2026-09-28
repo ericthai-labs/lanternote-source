@@ -1,13 +1,13 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Advert pictures and the illustrated guide PDF, from the screenshots of
 // scripts/shots.js. Normally run by scripts/make-media.js; by hand:
-//   LUMEN_SRC=. npx electron scripts/render-ads.js <shots dir> <ads out dir> [guide.md guide.pdf]
+//   LANTERNOTE_SRC=. npx electron scripts/render-ads.js <shots dir> <ads out dir> [guide.md guide.pdf]
 // Render to a local drive, then copy into OneDrive (OneDrive may lock files being overwritten).
-// Claims in the adverts must stay measurable: see docs/guide/User-Guide.md ("Why Lumen Notes").
+// Claims in the adverts must stay measurable: see docs/guide/User-Guide.md ("Why Lanternote").
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs'), path = require('path'), os = require('os');
 const [shots, outAds, guideMd, guidePdf] = process.argv.slice(2).filter((a) => !a.startsWith('--') && !/render-ads\.js$/.test(a) && a !== '.');
-const TMP = path.join(os.tmpdir(), 'lumen-render-tmp');
+const TMP = path.join(os.tmpdir(), 'lanternote-render-tmp');
 const url = (f) => 'file:///' + path.join(shots, f).replace(/\\/g, '/');
 
 const BASE = `*{box-sizing:border-box;margin:0}body{font-family:"Segoe UI",system-ui,sans-serif;color:#e8ecf7;background:#05070f;overflow:hidden}
@@ -34,7 +34,7 @@ table.cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:21px}
 .cmp thead .us{color:#f0c46a;font-size:22px;font-weight:800;border-radius:12px 12px 0 0}
 .y{color:#58d08c;font-weight:700}.n{color:#ff7a7a;font-weight:700}.v{color:#f3ad5e}`;
 const crop = (f, top = 40) => `<div class="shot"><img src="${url(f)}" style="margin-top:-${top}px"></div>`;
-const brand = '<div class="brand"><b></b>LUMEN NOTES</div>';
+const brand = '<div class="brand"><b></b>LANTERNOTE</div>';
 const bgImg = (f, pos, size) => `<div style="position:absolute;inset:0;background:url('${url(f)}') no-repeat;background-position:${pos};background-size:${size}"></div>`;
 
 const FEATURES = [
@@ -60,8 +60,8 @@ const COMPARE = [
   ['AI assistant reads and edits notes, with undo', 'y', 'v', 'v'],
 ];
 const mark = (k) => (k === 'y' ? '<span class="y">✔</span>' : k === 'n' ? '<span class="n">✘</span>' : '<span class="v">varies</span>');
-const table = (rows, fs = 21) => `<table class="cmp" style="font-size:${fs}px"><thead><tr><th></th><th class="us">Lumen Notes</th><th>Typical cloud<br>note apps</th><th>Typical local<br>Markdown apps</th></tr></thead><tbody>${rows.map(([f, a, b, c]) => `<tr><td>${f}</td><td class="us">${mark(a)}</td><td>${mark(b)}</td><td>${mark(c)}</td></tr>`).join('')}</tbody></table>`;
-const cmpNote = '<div class="foot" style="font-size:15px">General comparison — features of other products vary by product and version. Lumen Notes figures measured on a 203,000-note folder.</div>';
+const table = (rows, fs = 21) => `<table class="cmp" style="font-size:${fs}px"><thead><tr><th></th><th class="us">Lanternote</th><th>Typical cloud<br>note apps</th><th>Typical local<br>Markdown apps</th></tr></thead><tbody>${rows.map(([f, a, b, c]) => `<tr><td>${f}</td><td class="us">${mark(a)}</td><td>${mark(b)}</td><td>${mark(c)}</td></tr>`).join('')}</tbody></table>`;
+const cmpNote = '<div class="foot" style="font-size:15px">General comparison — features of other products vary by product and version. Lanternote figures measured on a 203,000-note folder.</div>';
 
 const ADS = [
   ['ad-01-galaxy-1920x1080', 1920, 1080, `
@@ -118,14 +118,14 @@ const ADS = [
     <div class="foot" style="position:absolute;left:0;right:0;bottom:60px;text-align:center">For Windows · Plain Markdown files · No account, no cloud</div>`],
   ['ad-08-comparison-1920x1080', 1920, 1080, `<div class="bg"></div>
     <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
-      <h1 style="font-size:58px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
+      <h1 style="font-size:58px;margin:18px 0 0">Why <em>Lanternote</em>?</h1>
     </div>
     <div style="position:absolute;left:200px;right:200px;top:210px;--pad:13px">${table(COMPARE, 23)}</div>
     <div style="position:absolute;left:230px;right:230px;bottom:48px;text-align:center">${cmpNote}</div>`],
   ['ad-09-ai-1920x1080', 1920, 1080, `<div class="bg"></div>
     <div style="position:absolute;left:100px;top:210px;width:700px">${brand}
       <h1 style="font-size:60px;margin:40px 0 28px">Your notes,<br><em>ready for your AI.</em></h1>
-      <p class="sub" style="font-size:26px">Claude and other MCP assistants can search, run queries, tick tasks and write notes through Lumen Notes — on your PC, in your folder. Every change keeps the old text.</p>
+      <p class="sub" style="font-size:26px">Claude and other MCP assistants can search, run queries, tick tasks and write notes through Lanternote — on your PC, in your folder. Every change keeps the old text.</p>
       <div style="margin-top:34px"><span class="chip">Read-only or read + write</span><span class="chip">Limit it to some folders</span><span class="chip">Every edit undoable</span></div>
     </div>
     <div class="shot" style="position:absolute;left:880px;top:140px;width:900px;height:760px"><img src="${url('g19-ai-connection.png')}" style="width:1500px;max-width:none;margin:-90px 0 0 -335px"></div>`],
@@ -154,7 +154,7 @@ const ADS = [
     <div style="position:absolute;left:70px;right:70px;top:280px">${crop('ad-raw-tasks-square.png')}</div>`],
   ['sq-04-comparison-1080x1080', 1080, 1080, `<div class="bg"></div>
     <div style="position:absolute;left:0;right:0;top:56px;text-align:center">${brand}
-      <h1 style="font-size:52px;margin:18px 0 0">Why <em>Lumen Notes</em>?</h1>
+      <h1 style="font-size:52px;margin:18px 0 0">Why <em>Lanternote</em>?</h1>
     </div>
     <div style="position:absolute;left:44px;right:44px;top:200px;--pad:14px">${table(COMPARE, 18)}</div>
     <div style="position:absolute;left:50px;right:50px;bottom:34px;text-align:center">${cmpNote}</div>`],
@@ -179,7 +179,7 @@ app.whenReady().then(async () => {
     await capture(`<!doctype html><meta charset="utf-8"><style>${BASE}html,body{width:${w}px;height:${h}px;position:relative}</style><body>${body}</body>`, w, h, path.join(outAds, name + '.png'));
   }
   if (guideMd && guidePdf) {
-    const { marked } = require(path.join(process.env.LUMEN_SRC || path.join(__dirname, '..'), 'node_modules', 'marked'));
+    const { marked } = require(path.join(process.env.LANTERNOTE_SRC || path.join(__dirname, '..'), 'node_modules', 'marked'));
     const md = fs.readFileSync(guideMd, 'utf8').replace(/^---[\s\S]*?---\r?\n/, '');
     const dir = path.dirname(path.resolve(guideMd));
     const html = `<!doctype html><meta charset="utf-8"><base href="file:///${dir.replace(/\\/g, '/')}/"><style>
@@ -195,7 +195,7 @@ app.whenReady().then(async () => {
     const win = new BrowserWindow({ show: false, width: 1000, height: 1400 });
     await win.loadFile(tmp);
     await new Promise((r) => setTimeout(r, 1500));
-    const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.5, bottom: 0.5, left: 0.4, right: 0.4 }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888">Lumen Notes — User Guide · page <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
+    const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.5, bottom: 0.5, left: 0.4, right: 0.4 }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888">Lanternote — User Guide · page <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
     fs.writeFileSync(guidePdf, pdf);
     console.log('wrote', guidePdf);
   }
