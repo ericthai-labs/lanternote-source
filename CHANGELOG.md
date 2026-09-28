@@ -2,6 +2,11 @@
 
 All notable changes to Lanternote, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.17.2
+
+### Fixed
+- Large folders were read again from scratch on every start. Closing the app while it was still checking notes saved an index cache holding only the notes checked so far; the next start then had to re-read the rest, and closing early again repeated the loop. The cache now keeps the notes not checked yet.
+
 ## 1.17.1
 
 ### Added

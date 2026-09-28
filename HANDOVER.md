@@ -66,6 +66,12 @@ Cập nhật: 2026-09-28 (laptop ERICTHAI)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+**1.17.2 — sửa lỗi "mỗi lần mở lại đọc lại dữ liệu"** (`indexer.js` saveCache): khi danh sách file đổi (OneDrive đồng bộ note mới/xoá)
+app đi đường chậm, kiểm từng note; nếu tắt app giữa chừng, `flush` ghi cache CHỈ gồm các note đã kiểm ⇒ lần sau đọc lại gần hết, lại tắt sớm ⇒ vòng lặp.
+Cache thật của Vault-CongViec lúc phát hiện: 49.644/203.243 note, không snapshot. Nay `S.prev` = cache cũ trong lúc mở, lưu sớm thì giữ các mục
+chưa kiểm (lần sau vẫn đối chiếu mtime/size). Kiểm thử `node tests/index-cache.js` (3 bước, bản cũ FAIL: còn 0 note) — đã thêm vào CI + setup-new-pc.
+Đo trên vault thật 203k note: mở khi cache đầy đủ 2,5 s; không có cache 7,6 phút.
+
 **1.16.0 — Kanban** (`src/kanban.js`): note có `kanban-plugin: board` mở thành bảng; `## ` = cột, `- [ ]` = thẻ (dòng thụt lề thuộc thẻ),
 `**Complete**` = cột xong. Giữ nguyên phần trước cột đầu và phần đuôi (`***` lưu trữ, `%% kanban:settings`); bảng không đổi ghi lại
 y hệt từng byte (có test). Kéo thả HTML5, sửa/thêm/xoá thẻ & cột, hoàn tác, lọc, tự lưu có chống ghi đè. `KanbanView.raw` = các note đang xem

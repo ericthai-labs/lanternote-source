@@ -32,6 +32,8 @@ jobs:
       - run: npm ci
       - name: AI connection (MCP)
         run: node tests/mcp.js
+      - name: Index cache
+        run: node tests/index-cache.js
       - name: UI scenarios (Linux, virtual display)
         if: runner.os == 'Linux'
         run: |
