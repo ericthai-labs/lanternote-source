@@ -94,6 +94,7 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
 - Claude: sau mỗi lần sửa code và push về vault → chạy `publish-public.js` (Eric yêu cầu 28/09: "tự đưa lên").
   Việc tự động bằng hook `post-receive` trong repo vault CHƯA gắn (cần Eric cho phép).
 - Không viết tên công ty / đường dẫn vault vào file sẽ công khai; ghi chú nội bộ để ở HANDOVER.md.
+- **README.md là trang giới thiệu công khai — TIẾNG ANH**, kiểu repo lớn (ảnh đầu trang, huy hiệu, lưới tính năng có hình, hiệu năng, tải về, build). Ảnh ở `docs/images/*.jpg` do `npm run media` tự làm lại (`scripts/readme-images.js`) — commit cùng bản mới. Mọi câu trong README phải khớp code (đã kiểm 28/09: không mạng, Node ≥ 22 vì drive.js dùng WebSocket).
 
 ### ✅ VIỆC BẮT BUỘC MỖI LẦN RA BẢN MỚI (theo thứ tự)
 1. `CHANGELOG.md` mục `## x.y.z` (tiếng Anh, không ngày) + `package.json` version; hướng dẫn F1 `src/guide/huong-dan.md` (tiếng Việt).
