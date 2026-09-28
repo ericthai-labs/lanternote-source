@@ -1,0 +1,18 @@
+# Text that must never reach the public repository (one regex per line, case-insensitive).
+# publish-public.js stops, and pushes nothing, if an exported file or the commit message matches.
+vietjet
+\bvjc\b
+\bmqa\b
+onedrive - bus+iness
+onedrive - vietjet
+vault-congviec
+build app cho cong ty
+thu-vien-ata
+thaibahoa2308
+134777215\+ThaiBaHoa
+HANDOVER\.md
+setup-new-pc
+MQA-Notes-source
+\bcoruson\b
+\bgalileo\b
+\bSSQA\b

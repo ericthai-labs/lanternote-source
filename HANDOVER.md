@@ -74,6 +74,17 @@ Một lệnh, chạy thẳng từ vault đã đồng bộ: `powershell -Executio
 Clone ra ổ máy (mặc định `C:\dev\Lumen-Notes`, remote `origin` = repo trong vault), `npm ci`, build `dist-<version>`, chạy `tests/mcp.js`.
 Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong: `git push origin master --tags`.
 
+### 🌐 Bản công khai: github.com/ericthai-labs/lumen-notes (từ 28/09/2026)
+- Org `ericthai-labs` riêng (thành viên ẩn) để không lộ các repo public của tài khoản cá nhân. Giấy phép: **PolyForm Noncommercial 1.0.0**
+  (cá nhân / phi lợi nhuận dùng miễn phí; thương mại — kể cả doanh nghiệp dùng nội bộ — phải xin phép).
+- Lịch sử công khai TÁCH RIÊNG: mỗi lần đưa lên = 1 commit, tác giả `Eric Thai <ericthai-labs@users.noreply.github.com>`.
+- Đưa lên: `node scripts/publish-public.js` (`--dry-run` xem trước, `--release` tải exe `dist-x.y.z` lên GitHub Releases).
+  Xuất bằng `git archive`: file `export-ignore` trong `.gitattributes` (HANDOVER, setup-new-pc, script này, danh sách chặn) không bao giờ ra ngoài.
+  Mọi file + lời commit được soát theo `scripts/public-guard.txt`; trúng một mẫu là DỪNG, không đẩy gì.
+- Claude: sau mỗi lần sửa code và push về vault → chạy `publish-public.js` (Eric yêu cầu 28/09: "tự đưa lên").
+  Việc tự động bằng hook `post-receive` trong repo vault CHƯA gắn (cần Eric cho phép).
+- Không viết tên công ty / đường dẫn vault vào file sẽ công khai; ghi chú nội bộ để ở HANDOVER.md.
+
 ### ✅ VIỆC BẮT BUỘC MỖI LẦN RA BẢN MỚI (theo thứ tự)
 1. `CHANGELOG.md` mục `## x.y.z` (tiếng Anh, không ngày) + `package.json` version; hướng dẫn F1 `src/guide/huong-dan.md` (tiếng Việt).
 2. Chạy mọi kịch bản trong `tests/` (bảng ở `tests/README.md`), cả **đường nâng cấp** (exe bản cũ rồi bản mới cùng hồ sơ).
@@ -84,6 +95,7 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
    `npm run media -- E:/lumen-media --fresh --to "<vault>/03-Du-An/build app cho cong ty/Lumen Notes"`. Xem lại từng ảnh.
    Chỉ chụp trên vault giả; so sánh chỉ ghi nhóm chung; con số phải đo được.
 6. Commit + tag `vx.y.z` + `git push vault master --tags`; cập nhật HANDOVER, DANG-LAM, om.
+7. `node scripts/publish-public.js --release` (bản công khai + exe lên GitHub Releases).
 
 **1.14.0 (mới nhất, `dist-1.14.0\win-unpacked\Lumen Notes.exe`)**: truy vấn **TASK** và **CALENDAR** (xong mục "Bước 2" của plugin trừ Kanban).
 Việc được lập chỉ mục trong indexer (`Core.parseTasks` → `meta.tasks` = [dòng, trạng thái, chữ, thụt lề]; CACHE_VERSION 5 ⇒ lần mở

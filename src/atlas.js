@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Lumen Notes — "Map" graph engine.
 // A graph of any size drawn like a web map, on plain Canvas 2D (no WebGL,
 // no GPU needed):

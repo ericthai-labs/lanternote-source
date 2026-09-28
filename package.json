@@ -1,11 +1,11 @@
 {
   "name": "lumen-notes",
   "productName": "Lumen Notes",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "description": "Lumen Notes — Markdown notes with links, graph and editing, for very large vaults",
   "main": "main.js",
   "author": "Eric Thai - Thai Ba Hoa",
-  "license": "UNLICENSED",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -69,7 +69,7 @@
         "role": "Viewer"
       }
     ],
-    "copyright": "Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved.",
+    "copyright": "Copyright © 2026 Eric Thai - Thai Ba Hoa. PolyForm Noncommercial 1.0.0.",
     "extraResources": [
       {
         "from": "LICENSE.txt",
@@ -85,5 +85,5 @@
       }
     ]
   },
-  "copyright": "Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved."
+  "copyright": "Copyright © 2026 Eric Thai - Thai Ba Hoa. PolyForm Noncommercial 1.0.0."
 }

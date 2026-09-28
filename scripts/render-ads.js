@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Advert pictures and the illustrated guide PDF, from the screenshots of
 // scripts/shots.js. Normally run by scripts/make-media.js; by hand:
 //   LUMEN_SRC=. npx electron scripts/render-ads.js <shots dir> <ads out dir> [guide.md guide.pdf]

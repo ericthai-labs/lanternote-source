@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Lumen Notes — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
@@ -11,23 +11,6 @@ const crypto = require('crypto');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules']); // folders starting with '.' are skipped anyway
-
-// The app was called "MQA Notes" before 1.5. Its settings, caches and
-// recovery copies are carried over once, so a renamed build starts where the
-// old one left off.
-(function migrateUserData() {
-  try {
-    const now = app.getPath('userData');
-    const old = path.join(path.dirname(now), 'MQA Notes');
-    if (fs.existsSync(old) && !fs.existsSync(path.join(now, 'settings.json'))) {
-      fs.mkdirSync(now, { recursive: true });
-      for (const name of ['settings.json', 'index-cache', 'layout-cache', 'recovery']) {
-        const from = path.join(old, name);
-        if (fs.existsSync(from)) fs.cpSync(from, path.join(now, name), { recursive: true });
-      }
-    }
-  } catch (e) { console.warn('Could not carry over the old settings:', e.message); }
-})();
 
 let win = null;
 let vaultRoot = null;
@@ -360,7 +343,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 // ---------- authorship ----------
-const COPYRIGHT = 'Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved.';
+const COPYRIGHT = 'Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0.';
 const licenceFile = (name) => path.join(app.isPackaged ? process.resourcesPath : __dirname, name);
 function openLicence(name) { shell.openPath(licenceFile(name)); }
 async function about() {

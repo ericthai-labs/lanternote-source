@@ -1,6 +1,14 @@
 # Changelog — Lumen Notes
 
-All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
+All notable changes to Lumen Notes, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
+
+## 1.16.1
+
+### Changed
+- **Licence: PolyForm Noncommercial 1.0.0.** Free for personal use and for noncommercial organisations; commercial use needs the author's permission. Shown in Help → Licence and the About page.
+
+### Removed
+- One-time carry-over of settings from the app's pre-1.5 name.
 
 ## 1.16.0
 
@@ -118,7 +126,7 @@ All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Version
 ## 1.5.0
 
 ### Changed
-- **Renamed MQA Notes → Lumen Notes** (the app is not specific to MQA). Exe: `Lumen-Notes-x.y.z-portable.exe`. Settings, caches and recovery copies of the old version are carried over on first start.
+- Exe name: `Lumen-Notes-x.y.z-portable.exe`.
 
 ### Added
 - **↶ Undo**, **↷ Redo** and **🕘 Versions** buttons on the editor toolbar.
@@ -166,4 +174,4 @@ All notable changes to Lumen Notes (formerly *MQA Notes*), newest first. Version
 
 ## 1.0.0
 
-- Original *MQA Notes*: a **reader** for a folder of Markdown notes (`[[links]]`, backlinks, tags, callouts, embedded notes and pictures, mermaid diagrams, search, quick open). Read-only, up to 50,000 files.
+- First version: a **reader** for a folder of Markdown notes (`[[links]]`, backlinks, tags, callouts, embedded notes and pictures, mermaid diagrams, search, quick open). Read-only, up to 50,000 files.

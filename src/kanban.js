@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Lumen Notes — Kanban boards. A board is an ordinary Markdown note:
 //   front matter `kanban-plugin: board` (the common board format, so boards
 //   made elsewhere open here and the other way round), every `## Heading` a

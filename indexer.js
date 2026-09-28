@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Lumen Notes — indexer (worker thread).
 // Owns everything that scales with the vault size so neither the main
 // process nor the window has to hold 200,000 notes:

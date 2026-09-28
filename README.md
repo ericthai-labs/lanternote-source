@@ -1,7 +1,7 @@
 # Lumen Notes — ghi chú Markdown cho thư mục rất lớn (desktop)
 
-© 2026 Eric Thai - Thai Ba Hoa. Mọi quyền được bảo lưu — xem `LICENSE.txt`. Không sao chép / phân phối khi chưa có
-sự đồng ý bằng văn bản của tác giả. Thư viện mã nguồn mở đi kèm: `THIRD-PARTY-NOTICES.txt`
+© 2026 Eric Thai - Thai Ba Hoa. Giấy phép **PolyForm Noncommercial 1.0.0** — xem `LICENSE.txt`: dùng miễn phí cho cá nhân
+và tổ chức phi lợi nhuận; dùng thương mại (kể cả doanh nghiệp dùng nội bộ) phải xin phép tác giả. Thư viện mã nguồn mở đi kèm: `THIRD-PARTY-NOTICES.txt`
 (tự sinh bởi `scripts/notices.js`, phải đi kèm mọi bản phân phối).
 
 App desktop độc lập, **không liên quan tới dashboard** (`index.html` / `classic.html`, `APP_REV`).
@@ -89,11 +89,10 @@ Cách làm (tham khảo cosmos.gl/Cosmograph, sigma.js):
 
 ## Phát triển
 
-Bản chính của mã nguồn nằm trong vault (`03-Du-Anuild app cho cong ty\Lumen Notes\source`); build và
-kiểm thử từ một bản clone trên ổ máy (không đưa `node_modules` / `dist*` vào OneDrive) — xem `HANDOVER.md`.
+Không build trong thư mục được OneDrive/Dropbox đồng bộ (`node_modules` / `dist*` rất nặng).
 
 ```
-cd md-reader
+cd lumen-notes
 npm install        # tự copy marked / DOMPurify / mermaid vào src/vendor
 npm start          # chạy thử
 npm run dist:win   # build dist/Lumen-Notes-x.y.z-portable.exe (chạy được cả trên Linux)

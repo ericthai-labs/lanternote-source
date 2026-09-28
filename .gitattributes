@@ -1,0 +1,6 @@
+# Internal files: kept in this repository, never exported to the public one (git archive).
+HANDOVER.md export-ignore
+scripts/setup-new-pc.ps1 export-ignore
+scripts/publish-public.js export-ignore
+scripts/public-guard.txt export-ignore
+.gitattributes export-ignore

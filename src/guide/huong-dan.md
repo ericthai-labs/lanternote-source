@@ -321,4 +321,4 @@ Mở Thùng rác của Windows và khôi phục. Lỡ sửa sai nội dung: dùn
 
 ---
 
-© 2026 Eric Thai - Thai Ba Hoa. Mọi quyền được bảo lưu. Xem **Help → Licence**.
+© 2026 Eric Thai - Thai Ba Hoa. Giấy phép PolyForm Noncommercial 1.0.0: dùng miễn phí cho cá nhân và tổ chức phi lợi nhuận; dùng thương mại (kể cả doanh nghiệp dùng nội bộ) phải xin phép tác giả. Xem **Help → Licence**.

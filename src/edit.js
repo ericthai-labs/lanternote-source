@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. All rights reserved. See LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // Lumen Notes — editing.
 //   • Ctrl+E switches the open note between reading and editing (CodeMirror 6);
 //     edits are saved on their own ~0.8 s after typing stops, and before
