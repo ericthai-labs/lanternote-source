@@ -1,6 +1,8 @@
 // Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
 // A short vertical video (1080×1920) with a spoken voice-over, for TikTok / Reels / Shorts.
 //   node scripts/make-tiktok.js <work folder> [--to "<folder to copy the .mp4 into>"] [--voice vi-VN-HoaiMyNeural]
+//     [--engine edge | elevenlabs] [--el-voice <voice id>] [--el-model eleven_v3] [--name <suffix of the .mp4>]
+// --engine elevenlabs reads the key from ELEVENLABS_API_KEY (scripts/tts-elevenlabs.js --list shows the voices).
 // Needs: ffmpeg on PATH, `pip install edge-tts` (the voice is made by an online text-to-speech
 // service: only the lines below are sent), and the made-up vault of scripts/make-media.js
 // (<work folder>/demo-vault — never a real one).
@@ -11,6 +13,8 @@ const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const to = flag('--to', null), voice = flag('--voice', 'vi-VN-HoaiMyNeural'), rate = flag('--rate', '+6%');
+const engine = flag('--engine', 'edge'), elVoice = flag('--el-voice', null), elModel = flag('--el-model', 'eleven_v3'), name = flag('--name', 'vi');
+if (engine === 'elevenlabs' && !elVoice) throw new Error('--engine elevenlabs needs --el-voice <voice id> (node scripts/tts-elevenlabs.js --list)');
 const work = path.resolve(args[0] || 'E:/lanternote-media');
 const src = path.join(__dirname, '..');
 const demo = path.join(work, 'demo-vault'), dir = path.join(work, 'tiktok');
@@ -52,8 +56,12 @@ const edge = process.platform === 'win32' ? 'edge-tts.exe' : 'edge-tts';
 for (const s of SCENES) {
   const mp3 = path.join(dir, `voice-${s.id}.mp3`), txt = path.join(dir, `voice-${s.id}.txt`);
   fs.writeFileSync(txt, s.say, 'utf8'); // a file, not an argument: Vietnamese survives the Windows command line
-  for (let i = 1; ; i++) { // the online service now and then answers with no audio
-    try { run(edge, ['--voice', voice, `--rate=${rate}`, '--file', txt, '--write-media', mp3]); break; } catch (e) { if (i >= 4) throw e; console.log(`voice ${s.id}: retry ${i}`); }
+  for (let i = 1; ; i++) { // the online services now and then answer with no audio
+    try {
+      if (engine === 'elevenlabs') run(process.execPath, ['scripts/tts-elevenlabs.js', txt, mp3, elVoice, elModel]);
+      else run(edge, ['--voice', voice, `--rate=${rate}`, '--file', txt, '--write-media', mp3]);
+      break;
+    } catch (e) { if (i >= 4) throw e; console.log(`voice ${s.id}: retry ${i}`); }
   }
   s.voice = seconds(mp3);
   s.len = +(s.voice + 0.55).toFixed(2); // a breath between scenes
@@ -85,7 +93,7 @@ for (const s of SCENES) {
 }
 const list = path.join(dir, 'parts.txt');
 fs.writeFileSync(list, parts.map((p) => `file '${p.replace(/\\/g, '/')}'`).join('\n') + '\n');
-const out = path.join(dir, `Lanternote-${version}-tiktok-vi.mp4`);
+const out = path.join(dir, `Lanternote-${version}-tiktok-${name}.mp4`);
 run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-movflags', '+faststart', out]);
 console.log(`video: ${out} (${seconds(out).toFixed(1)} s)`);
 // the voice-over text, for the TikTok caption / accessibility
