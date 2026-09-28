@@ -2,25 +2,25 @@
 # Lanternote - set up building on another PC, in one command.
 # Run it straight from the synced vault (no need to copy anything first):
 #
-#   powershell -ExecutionPolicy Bypass -File "<vault>\03-Du-An\build app cho cong ty\Lumen Notes\source\scripts\setup-new-pc.ps1"
+#   powershell -ExecutionPolicy Bypass -File "<vault>\03-Du-An\build app cho cong ty\Lanternote\source\scripts\setup-new-pc.ps1"
 #
 # What it does:
 #   1. checks Git and Node.js (with -InstallTools, installs them with winget)
-#   2. clones the source from the vault to a folder on this PC (default C:\dev\Lumen-Notes),
+#   2. clones the source from the vault to a folder on this PC (default C:\dev\Lanternote),
 #      or pulls the latest changes if that folder already exists
 #   3. installs the libraries (npm; needs internet the first time)
 #   4. builds the app into dist-<version>  (skip with -NoBuild)
 #   5. runs the quick self-test of the AI connection  (skip with -NoTest)
 #
 # Options:
-#   -Target D:\Lumen-Notes        where to put the working copy
+#   -Target D:\Lanternote        where to put the working copy
 #   -Proxy http://host:port       company proxy for npm / downloads
 #   -InstallTools                 install missing Git / Node.js with winget
 #   -NoBuild  -NoTest             skip those steps
 #
 # Never build inside the vault: node_modules (~650 MB) and the builds (GBs) would be synced by OneDrive.
 param(
-  [string]$Target = 'C:\dev\Lumen-Notes',
+  [string]$Target = 'C:\dev\Lanternote',
   [string]$Proxy = '',
   [switch]$InstallTools,
   [switch]$NoBuild,
@@ -43,9 +43,9 @@ Write-Host "Source (vault): $Source"
 Write-Host "Working copy  : $Target"
 
 if ($Target.TrimEnd('\').ToLower().StartsWith($Source.TrimEnd('\').ToLower()) -or $Target -match 'OneDrive') {
-  Fail 'The working copy must be outside OneDrive (for example C:\dev\Lumen-Notes). Use -Target.'
+  Fail 'The working copy must be outside OneDrive (for example C:\dev\Lanternote). Use -Target.'
 }
-if (-not (Test-Path (Join-Path $Source '.git'))) { Fail "No git repository at $Source. Run this script from the vault's Lumen Notes\source\scripts folder, and wait until OneDrive has finished syncing it." }
+if (-not (Test-Path (Join-Path $Source '.git'))) { Fail "No git repository at $Source. Run this script from the vault's Lanternote\source\scripts folder, and wait until OneDrive has finished syncing it." }
 
 if ($Proxy) {
   $env:HTTP_PROXY = $Proxy; $env:HTTPS_PROXY = $Proxy

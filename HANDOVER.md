@@ -10,16 +10,17 @@ Cập nhật: 2026-09-28 (laptop ERICTHAI)
 - Đã đổi: tên app, exe `Lanternote-x.y.z-portable.exe`, appId `com.lanternote.app`, thư mục AppData `%APPDATA%\Lanternote`
   (lần đầu mở tự chép settings/index-cache/layout-cache/recovery/mcp.log từ `%APPDATA%\Lumen Notes`), MCP `mcp/lanternote-mcp.js`,
   biến môi trường `LANTERNOTE_*`, khối ```` ```lantern ```` (khối ```` ```lumen ```` cũ vẫn chạy), repo `ericthai-labs/lanternote`.
-- **CHƯA đổi (cố ý):** tên thư mục trong vault `…\Lumen Notes\source` và bản clone `C:\dev\Lumen-Notes` / `E:\MQA-Notes-source`
-  — đổi sẽ gãy remote `vault` của các bản clone ở 2 máy. Muốn đổi thì đổi cùng lúc ở cả hai máy.
+- Thư mục cũng đã đổi (28/09): vault `…\build app cho cong ty\Lanternote\source`, ghi chú `Lanternote — VÀO ĐÂY.md`,
+  clone laptop công ty `C:\dev\Lanternote`. **Máy nhà phải chạy 1 lần:** `git -C E:\MQA-Notes-source remote set-url vault "<vault>\03-Du-An\build app cho cong ty\Lanternote\source"`
+  (tuỳ chọn: đổi tên thư mục `E:\MQA-Notes-source` → `E:\Lanternote-source`). `%APPDATA%\Lumen Notes` cũ xoá được sau khi mở 1.17 một lần.
 
 ## Mã nguồn nằm ở đâu (từ 27/09/2026)
-- **Bản chính:** trong vault — `Vault-CongViec-Du-Anuild app cho cong ty\Lumen Notes\source`
-  (git đầy đủ lịch sử + tag; OneDrive đồng bộ sang máy khác). Ghi chú dự án: `..\Lumen Notes — VÀO ĐÂY.md`.
+- **Bản chính:** trong vault — `Vault-CongViec\03-Du-An\build app cho cong ty\Lanternote\source`
+  (git đầy đủ lịch sử + tag; OneDrive đồng bộ sang máy khác). Ghi chú dự án: `..\Lanternote — VÀO ĐÂY.md`.
 - **Bản làm việc để build/test:** một bản clone trên ổ máy (máy nhà: `E:\MQA-Notes-source`, remote tên `vault`),
   nơi có `node_modules` và `dist-x.y.z\`. Hai thứ này **không** đưa vào vault (hàng chục nghìn file, vài GB).
 - Quy trình: sửa + commit ở bản làm việc → `git push` (bản trong vault tự cập nhật, cấu hình
-  `receive.denyCurrentBranch=updateInstead`). Máy khác: `git clone "<vault>\…\Lumen Notes\source" D:\Lumen-Notes`
+  `receive.denyCurrentBranch=updateInstead`). Máy khác: `git clone "<vault>\…\Lanternote\source" D:\Lanternote`
   → `npm install` → `npm start` / build. Trước khi làm ở máy khác: `git pull`.
 - Không sửa trực tiếp trong `source\` của vault khi bản làm việc còn thay đổi chưa push (push sẽ bị từ chối để khỏi ghi đè).
 
@@ -71,16 +72,16 @@ y hệt từng byte (có test). Kéo thả HTML5, sửa/thêm/xoá thẻ & cột
 dạng chữ (nút Markdown / Ctrl+E; nút "Board view" trong note để quay lại). Kiểm thử `tests/kanban.js` 25/25.
 Kanban xong ⇒ Bước 2 của plugin HOÀN TẤT.
 
-**1.15.0 — Kết nối AI (MCP)**: `mcp/lumen-mcp.js` (stdio JSON-RPC, không phụ thuộc gói ngoài) dùng chính `indexer.js` + bộ nhớ đệm
-chỉ mục của app (`%APPDATA%\Lumen Notes\index-cache`), theo dõi file, 13 công cụ (8 đọc + 5 ghi). Ghi: kiểm tra đường dẫn, bỏ qua thư mục ẩn,
+**1.15.0 — Kết nối AI (MCP)**: `mcp/lanternote-mcp.js` (stdio JSON-RPC, không phụ thuộc gói ngoài) dùng chính `indexer.js` + bộ nhớ đệm
+chỉ mục của app (`%APPDATA%\Lanternote\index-cache`), theo dõi file, 13 công cụ (8 đọc + 5 ghi). Ghi: kiểm tra đường dẫn, bỏ qua thư mục ẩn,
 luôn lưu bản cũ vào `recovery/` như app (nút Versions) + dòng trong `mcp.log`. Quyền ghi / thư mục: Settings → AI connection
-(`prefs.mcpWrite`, `prefs.mcpOnly`) hoặc `--read-only` / `--only`. Chạy từ bản exe bằng `ELECTRON_RUN_AS_NODE=1 "Lumen Notes.exe" <app.asar>\mcp\lumen-mcp.js`
+(`prefs.mcpWrite`, `prefs.mcpOnly`) hoặc `--read-only` / `--only`. Chạy từ bản exe bằng `ELECTRON_RUN_AS_NODE=1 "Lanternote.exe" <app.asar>\mcp\lanternote-mcp.js`
 (bản portable không dùng được vì giải nén ra thư mục tạm mỗi lần). Kiểm thử: `node tests/mcp.js` 33/33 (Node, Electron-as-node, exe).
 
 ### 💻 Làm ở máy khác (laptop công ty…)
-Một lệnh, chạy thẳng từ vault đã đồng bộ: `powershell -ExecutionPolicy Bypass -File "<vault>-Du-Anuild app cho cong ty\Lumen Notes\source\scripts\setup-new-pc.ps1"`
-(tuỳ chọn `-Target D:\Lumen-Notes`, `-Proxy http://host:port`, `-InstallTools` cài Git/Node bằng winget, `-NoBuild`, `-NoTest`).
-Clone ra ổ máy (mặc định `C:\dev\Lumen-Notes`, remote `origin` = repo trong vault), `npm ci`, build `dist-<version>`, chạy `tests/mcp.js`.
+Một lệnh, chạy thẳng từ vault đã đồng bộ: `powershell -ExecutionPolicy Bypass -File "<vault>\03-Du-An\build app cho cong ty\Lanternote\source\scripts\setup-new-pc.ps1"`
+(tuỳ chọn `-Target D:\Lanternote`, `-Proxy http://host:port`, `-InstallTools` cài Git/Node bằng winget, `-NoBuild`, `-NoTest`).
+Clone ra ổ máy (mặc định `C:\dev\Lanternote`, remote `origin` = repo trong vault), `npm ci`, build `dist-<version>`, chạy `tests/mcp.js`.
 Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong: `git push origin master --tags`.
 
 ### 🌐 Bản công khai: github.com/ericthai-labs/lanternote (từ 28/09/2026)
@@ -100,8 +101,8 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
 3. `grep -rniE "obs[i]dian"` (trừ node_modules/dist) và trong `app.asar` phải ra 0 — không nêu tên sản phẩm khác.
 4. Build: `npm run dist:win -- -c.directories.output=dist-x.y.z`; thử lại bằng `APP_EXE=…`.
 5. **Hướng dẫn có hình + quảng cáo (tiếng Anh)** — Eric yêu cầu tự làm, không cần nhắc: sửa `docs/guide/User-Guide.md`
-   (Highlights, "Why Lumen Notes", mục tính năng mới), thêm ảnh vào `scripts/shots.js`, quảng cáo vào `scripts/render-ads.js`, rồi
-   `npm run media -- E:/lumen-media --fresh --to "<vault>/03-Du-An/build app cho cong ty/Lumen Notes"`. Xem lại từng ảnh.
+   (Highlights, "Why Lanternote", mục tính năng mới), thêm ảnh vào `scripts/shots.js`, quảng cáo vào `scripts/render-ads.js`, rồi
+   `npm run media -- E:/lanternote-media --fresh --to "<vault>/03-Du-An/build app cho cong ty/Lanternote"`. Xem lại từng ảnh.
    Chỉ chụp trên vault giả; so sánh chỉ ghi nhóm chung; con số phải đo được.
 6. Commit + tag `vx.y.z` + `git push vault master --tags`; cập nhật HANDOVER, DANG-LAM, om.
 7. `node scripts/publish-public.js --release` (bản công khai + exe lên GitHub Releases).
@@ -119,16 +120,16 @@ KHÔNG còn chữ tên ứng dụng ghi chú khác ở đâu cả (mã, tài li�
 bảng màu riêng (dark: navy #0f1422 + hổ phách #f0b541; light: giấy ấm #fcfbf8 + hổ phách #c27a12), tab Files/Search/Tags dạng
 segmented, callout dạng thẻ viền + thanh nhãn. Tính tương thích chỉ nói bằng chuẩn chung (Markdown, wiki link, JSON Canvas,
 "ngôn ngữ truy vấn Dataview"). 105 bước kiểm thử đạt.
-**Ảnh hướng dẫn / quảng cáo**: chỉ chụp trên vault GIẢ — `node scripts/make-demo-vault.js E:/lumen-demo-vault` (~139k note bịa)
-rồi `THEME=dark node scripts/drive.js E:/lumen-demo-vault scripts/shots.js E:/lumen-shots`. Kết quả nằm trong vault:
-`Lumen Notes/Huong-dan-co-hinh/` (md + PDF + img) và `Lumen Notes/Quang-cao/` (5 ảnh 1920×1080, 3 ảnh 1080×1080).
+**Ảnh hướng dẫn / quảng cáo**: chỉ chụp trên vault GIẢ — `node scripts/make-demo-vault.js E:/lanternote-demo-vault` (~139k note bịa)
+rồi `THEME=dark node scripts/drive.js E:/lanternote-demo-vault scripts/shots.js E:/lanternote-shots`. Kết quả nằm trong vault:
+`Lanternote/Huong-dan-co-hinh/` (md + PDF + img) và `Lanternote/Quang-cao/` (5 ảnh 1920×1080, 3 ảnh 1080×1080).
 Trang quảng cáo dựng bằng một script Electron ngoài repo (ghép ảnh + chữ). drive.js giờ chạy với cờ không-dừng-vẽ-khi-bị-che
 (trước đó chụp ảnh bị treo khi cửa sổ bị che).
 
 1.12.0: nền Command Center = **thiên hà các note thật** (mỗi sao 1 note, nhánh = thư mục, thư mục chiếm >60% tự tách xuống thư mục con, hub gần lõi, sửa trong 7 ngày = sao trắng) + chế độ **Galaxy** (cuộn/kéo/rê/bấm mở note, tên hiện khi phóng to, chú giải tô sáng nhánh) — Eric yêu cầu 27/09 ("thiên hà phải tượng trưng cho các node"). Kiểm thử 38/38 (nguồn, WEAK). Vault thật 203k note: khung hình ~1 ms, vẽ lại khi phóng 15 ms.
 Bản mới nhất: **1.12.0**, exe ở `dist-1.12.0\win-unpacked\Lumen Notes.exe`. Trước đó 1.11.0 ở `dist-1.11.0\win-unpacked\Lumen Notes.exe` (portable: `dist-1.11.0\Lumen-Notes-1.11.0-portable.exe`).
 1.11.0 thêm **Command Center** (`src/command.js`): trang tổng quan dựng từ một note thường (`Command Center.md`,
-`# Left/# Center/# Right` = cột, `## …` = thẻ, khối ```` ```lumen ```` stats/recent/folders/tags); nền sao vẽ bằng Canvas 2D,
+`# Left/# Center/# Right` = cột, `## …` = thẻ, khối ```` ```lantern ```` stats/recent/folders/tags); nền sao vẽ bằng Canvas 2D,
 4 lựa chọn Automatic/Moving/Still/Plain. Eric chốt 27/09: **không** cần % tiến độ dự án, **không** tự mở khi khởi động,
 nền để tuỳ chọn cho máy nào cũng chạy được. Automatic tự về ảnh tĩnh khi Windows tắt hiệu ứng động (máy nhà đang tắt).
 Kiểm thử: `tests/command-center.js` 28/28 (nguồn, WEAK=1, exe, nâng cấp từ 1.10.1); thư viện ATA 202.828 note: vẽ trang 40 ms.
