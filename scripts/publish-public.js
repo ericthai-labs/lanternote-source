@@ -110,8 +110,9 @@ try {
   // ---------- 4. commit ----------
   if (changed) {
     const known = lastSrc && spawnSync('git', ['cat-file', '-e', lastSrc], { cwd: SRC, env }).status === 0;
-    const range = known ? `${lastSrc}..${sha}` : sha;
-    const subjects = git(SRC, 'log', '--no-merges', '--format=%s', '-n', '30', range).split('\n').filter(Boolean);
+    // Unknown starting point (first publish): list only the newest commit, not the whole history.
+    const subjects = git(SRC, 'log', '--no-merges', '--format=%s', '-n', known ? '30' : '1',
+      known ? `${lastSrc}..${sha}` : sha).split('\n').filter(Boolean);
     const kept = subjects.filter((s) => !hits(s).length);
     const msg = [`Lumen Notes ${version}`, '',
       ...kept.map((s) => '- ' + s),

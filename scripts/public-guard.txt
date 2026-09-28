@@ -16,3 +16,5 @@ MQA-Notes-source
 \bcoruson\b
 \bgalileo\b
 \bSSQA\b
+# no other note-taking product is named anywhere (brand rule since 1.13.0)
+obs[i]dian
