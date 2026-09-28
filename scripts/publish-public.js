@@ -67,7 +67,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lumen-export-'));
 try {
   const tarFile = path.join(tmp, '..', path.basename(tmp) + '.tar');
   fs.writeFileSync(tarFile, run('git', ['archive', '--format=tar', sha], SRC, { binary: true }));
-  run('tar', ['-xf', tarFile, '-C', tmp]);
+  // relative path, run inside the folder: GNU tar (Git Bash) reads "C:" as a remote host
+  run('tar', ['-xf', path.relative(tmp, tarFile)], tmp);
   fs.rmSync(tarFile, { force: true });
   const files = walk(tmp);
   log(`exported ${files.length} files of ${version} (${sha.slice(0, 7)})`);
