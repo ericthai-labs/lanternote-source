@@ -93,7 +93,7 @@ dạng chữ (nút Markdown / Ctrl+E; nút "Board view" trong note để quay l�
 Kanban xong ⇒ Bước 2 của plugin HOÀN TẤT.
 
 **1.15.0 — Kết nối AI (MCP)**: `mcp/lanternote-mcp.js` (stdio JSON-RPC, không phụ thuộc gói ngoài) dùng chính `indexer.js` + bộ nhớ đệm
-chỉ mục của app (`%APPDATA%\Lanternote\index-cache`), theo dõi file, 13 công cụ (8 đọc + 5 ghi). Ghi: kiểm tra đường dẫn, bỏ qua thư mục ẩn,
+chỉ mục của app (`%APPDATA%\Lanternote\index-cache`), theo dõi file, 14 công cụ (9 đọc + 5 ghi; `verify_quote` từ 1.19.0). Ghi: kiểm tra đường dẫn, bỏ qua thư mục ẩn,
 luôn lưu bản cũ vào `recovery/` như app (nút Versions) + dòng trong `mcp.log`. Quyền ghi / thư mục: Settings → AI connection
 (`prefs.mcpWrite`, `prefs.mcpOnly`) hoặc `--read-only` / `--only`. Chạy từ bản exe bằng `ELECTRON_RUN_AS_NODE=1 "Lanternote.exe" <app.asar>\mcp\lanternote-mcp.js`
 (bản portable không dùng được vì giải nén ra thư mục tạm mỗi lần). Kiểm thử: `node tests/mcp.js` 33/33 (Node, Electron-as-node, exe).
