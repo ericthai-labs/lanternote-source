@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Lanternote — editing.
 //   • Ctrl+E switches the open note between reading and editing (CodeMirror 6);
 //     edits are saved on their own ~0.8 s after typing stops, and before

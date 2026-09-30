@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // A short vertical video (1080×1920) with a spoken voice-over, for TikTok / Reels / Shorts.
 //   node scripts/make-tiktok.js <work folder> [--to "<folder to copy the .mp4 into>"] [--voice vi-VN-HoaiMyNeural]
 //     [--engine edge | elevenlabs] [--el-voice <voice id>] [--el-model eleven_v3] [--name <suffix of the .mp4>]

@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // ElevenLabs text-to-speech for scripts/make-tiktok.js. The key is read from the
 // ELEVENLABS_API_KEY environment variable, or else from the file ~/.elevenlabs-api-key
 // (in your home folder — keep it out of synced folders and repositories). It is never

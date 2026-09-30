@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Runs every UI scenario in tests/ on fresh throw-away folders and prints a summary.
 //   node tests/run-all.js                      # from source
 //   node tests/run-all.js "<path to app exe>"  # a packaged build

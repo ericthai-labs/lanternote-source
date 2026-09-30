@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Title + subtitle cards (1080×1920) for scripts/make-tiktok.js: one PNG per scene, with a
 // 1080×1080 space at y = 350 where the recorded app goes. Run with Electron:
 //   electron scripts/render-tiktok.js <folder with cards.json>

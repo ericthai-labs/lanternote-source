@@ -105,8 +105,11 @@ Clone ra ổ máy (mặc định `C:\dev\Lanternote`, remote `origin` = repo tro
 Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong: `git push origin master --tags`.
 
 ### 🌐 Bản công khai: github.com/ericthai-labs/lanternote (từ 28/09/2026)
-- Org `ericthai-labs` riêng (thành viên ẩn) để không lộ các repo public của tài khoản cá nhân. Giấy phép: **PolyForm Noncommercial 1.0.0**
-  (cá nhân / phi lợi nhuận dùng miễn phí; thương mại — kể cả doanh nghiệp dùng nội bộ — phải xin phép).
+- Org `ericthai-labs` riêng (thành viên ẩn) để không lộ các repo public của tài khoản cá nhân. Giấy phép: **Apache-2.0 từ 1.18.1** (30/09/2026, Eric chọn “mở như OpenOnyx”):
+  ai cũng dùng được, kể cả doanh nghiệp/thương mại; phải giữ LICENSE.txt + NOTICE. Bản ≤ 1.18.0 vẫn là PolyForm Noncommercial 1.0.0.
+  Chữ giấy phép nằm ở: dòng đầu mọi file, package.json (license/copyright + extraResources NOTICE), main.js About, settings.js About,
+  src/index.html, huong-dan.md cuối, README/CONTRIBUTING/docs/index.html, release-notes.js + publish-public.js, make-mcpb.js (kèm NOTICE).
+  ⚠️ Clip TikTok dùng giọng ElevenLabs gói Free — gói Free chỉ cho phi thương mại; đổi giấy phép app không đổi điều đó, nhưng nếu dùng clip để bán/dịch vụ thì phải lên gói trả phí.
 - Lịch sử công khai TÁCH RIÊNG: mỗi lần đưa lên = 1 commit, tác giả `Eric Thai <ericthai-labs@users.noreply.github.com>`.
 - Đưa lên: `node scripts/publish-public.js` (`--dry-run` xem trước, `--release` tải exe `dist-x.y.z` lên GitHub Releases).
   Xuất bằng `git archive`: file `export-ignore` trong `.gitattributes` (HANDOVER, setup-new-pc, script này, danh sách chặn) không bao giờ ra ngoài.

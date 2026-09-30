@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Lanternote — main process.
 // Owns the file system: picks the vault folder, reads it, watches it, and
 // serves attachments to the window through the vault:// protocol.
@@ -402,7 +402,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 // ---------- authorship ----------
-const COPYRIGHT = 'Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0.';
+const COPYRIGHT = 'Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0.';
 const licenceFile = (name) => path.join(app.isPackaged ? process.resourcesPath : __dirname, name);
 function openLicence(name) { shell.openPath(licenceFile(name)); }
 async function about() {
@@ -411,7 +411,7 @@ async function about() {
     detail: `${COPYRIGHT}
 Author: Eric Thai - Thai Ba Hoa
 
-Do not copy or redistribute without the author's written permission. See the licence.`,
+Open source under the Apache License 2.0. See the licence.`,
     buttons: ['OK', 'Licence', 'Third-party licences'], defaultId: 0, cancelId: 0,
   });
   if (r.response === 1) openLicence('LICENSE.txt');

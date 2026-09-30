@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Prints the release notes of one version: its CHANGELOG.md section plus the licence line.
 //   node scripts/release-notes.js [version]     (default: the version in package.json)
 // Exit code 1 if CHANGELOG.md has no section for that version. Used by CI to write the GitHub release.
@@ -12,4 +12,4 @@ process.stdout.write(m[1].trim() +
   '\n\n**Downloads:** Windows — `Lanternote-' + version + '-portable.exe` (no install) or `-win.zip` (needed for the AI connection);' +
   ' macOS (Apple silicon) — `.zip`; Linux — `.AppImage`; Claude Desktop extension — `lanternote-' + version + '.mcpb`.' +
   ' The macOS and Windows builds are not code-signed yet.' +
-  '\n\nLicence: PolyForm Noncommercial 1.0.0 — free for personal and noncommercial use. Commercial use needs permission.\n');
+  '\n\nLicence: Apache License 2.0 — free for any use, including commercial, provided the licence and NOTICE are kept.\n');

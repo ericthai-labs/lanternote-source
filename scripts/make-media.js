@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Rebuilds the user guide (Markdown + PDF, English, with pictures) and the
 // advert pictures for the current version. RUN THIS FOR EVERY RELEASE.
 //   node scripts/make-media.js [work folder] [--to "<project folder>"] [--fresh] [--no-shots]

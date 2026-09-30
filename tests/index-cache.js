@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Index cache test: closing the app while a slow open is still checking notes
 // must not throw away the cached notes it had not checked yet (otherwise every
 // later open reads the whole folder again). Runs indexer.js directly on a

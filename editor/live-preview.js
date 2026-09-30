@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Lanternote — live preview for the Markdown editor.
 // The text stays plain Markdown; only its look changes. Syntax marks (**, `,
 // #, >, [[ ]], link targets…) are hidden everywhere except where the cursor

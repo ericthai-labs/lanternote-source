@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Publishes a cleaned copy of this repository to the public GitHub repository.
 //
 //   node scripts/publish-public.js [--ref <rev>] [--release] [--dry-run]
@@ -146,7 +146,7 @@ try {
     const cl = fs.readFileSync(path.join(PUB, 'CHANGELOG.md'), 'utf8');
     const m = cl.match(new RegExp(`^## ${version.replace(/\./g, '\\.')}\\s*\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
     const notes = (m ? m[1].trim() : `Lanternote ${version}`) +
-      '\n\nLicence: PolyForm Noncommercial 1.0.0 — free for personal and noncommercial use. Commercial use needs permission.';
+      '\n\nLicence: Apache License 2.0 — free for any use, including commercial, provided the licence and NOTICE are kept.';
     if (hits(notes).length) throw new Error('release notes have internal text');
     const exists = spawnSync('gh', ['release', 'view', tag, '-R', PUBLIC_REPO], { env }).status === 0;
     if (exists) run('gh', ['release', 'upload', tag, ...assets, '--clobber', '-R', PUBLIC_REPO], SRC);

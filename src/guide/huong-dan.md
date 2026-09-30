@@ -352,4 +352,4 @@ Mở Thùng rác của Windows và khôi phục. Lỡ sửa sai nội dung: dùn
 
 ---
 
-© 2026 Eric Thai - Thai Ba Hoa. Giấy phép PolyForm Noncommercial 1.0.0: dùng miễn phí cho cá nhân và tổ chức phi lợi nhuận; dùng thương mại (kể cả doanh nghiệp dùng nội bộ) phải xin phép tác giả. Xem **Help → Licence**.
+© 2026 Eric Thai - Thai Ba Hoa. Mã nguồn mở theo giấy phép Apache 2.0: ai cũng được dùng miễn phí, kể cả doanh nghiệp và dùng thương mại; được sửa và phân phối lại, miễn là giữ giấy phép và file NOTICE. Xem **Help → Licence**.

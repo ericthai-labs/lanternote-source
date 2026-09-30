@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+# Copyright (c) 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 # Lanternote - set up building on another PC, in one command.
 # Run it straight from the synced vault (no need to copy anything first):
 #

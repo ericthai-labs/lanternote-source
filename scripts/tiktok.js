@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Records the app for the short vertical video (scripts/make-tiktok.js), on the made-up
 // vault only. Each scene lasts as long as its voice line (TIKTOK_PLAN: [{ id, len }]);
 // frames go to TIKTOK_OUT/frames-<id>/ with an ffconcat list.

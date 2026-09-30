@@ -2,6 +2,11 @@
 
 All notable changes to Lanternote, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.18.1
+
+### Changed
+- **Lanternote is now open source under the Apache License 2.0.** Anyone may use it for free, including companies and commercial use, and may change and redistribute it as long as the licence and the NOTICE file are kept. Versions up to 1.18.0 remain under the PolyForm Noncommercial License 1.0.0.
+
 ## 1.18.0
 
 ### Added

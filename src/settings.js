@@ -1,4 +1,4 @@
-// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE.txt.
+// Copyright © 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 // Lanternote — settings (Ctrl+, or the ⚙ button).
 // One schema drives the settings page, the defaults and where each value is
 // applied. Values live in userData/settings.json under "prefs"; the main
@@ -133,7 +133,7 @@ const Prefs = (() => {
       g('setBody').innerHTML = `<h3>Lanternote ${esc(info.version)}</h3>
         <p><b>${esc(info.copyright)}</b><br>Author: ${esc(info.author)}</p>
         <p class="muted">Reads and edits a folder of Markdown notes. Nothing leaves this PC.
-        Copying or redistributing requires the author's written permission.</p>
+        Open source under the Apache License 2.0.</p>
         <div class="set-row"><div class="set-label">Licence</div><div class="set-input"><button class="small-btn" data-lic="own">Licence</button><button class="small-btn" data-lic="third">Third-party licences</button></div></div>
         <div class="set-row"><div class="set-label">User guide</div><div class="set-input"><button class="small-btn" data-guide>Open (F1)</button></div></div>
         <div class="set-row"><div class="set-label">What's new in each version</div><div class="set-input"><button class="small-btn" data-changelog>Changelog</button></div></div>`;
