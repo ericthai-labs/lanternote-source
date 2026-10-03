@@ -77,7 +77,8 @@ Cập nhật: 2026-09-28 (laptop ERICTHAI)
   bằng `reg.exe`, mở `ms-settings:defaultapps?registeredAppUser=Lanternote`. Windows không cho tự đặt mặc định (UserChoice có hash) ⇒ Eric chọn 1 lần.
   `settings.mdApp` = đường dẫn exe; mở exe ở chỗ khác ⇒ tự đăng ký lại.
 - Test: `tests/index-cache.js` 8/8, `tests/open-file.js` 6/6 (hook `test:open-file`, cần LANTERNOTE_TEST). Bộ UI trên exe 1.20.0: 216 bước đạt
-  (image-viewer lỗi khởi động 1 lần, chạy lại đạt). Build `dist-1.20.0`. ⚠️ CHƯA chạy `publish-public.js` (chờ Eric duyệt), chưa đẩy tag lên GitHub.
+  (image-viewer lỗi khởi động 1 lần, chạy lại đạt). Build `dist-1.20.0`. Public: Eric chạy `publish-public.js` (commit abfcb0a; lần đó push bị treo, chưa lên) → Claude push main + tag `v1.20.0` (03/10, Eric yêu cầu) ⇒ CI release.
+  Lưu ý: tag `v1.20.0` của repo vault ở 8b249e1, còn HEAD là ca41b7a (commit HANDOVER) nên `publish-public.js` không tự gắn tag — gắn tay vào commit public.
 **1.18.0 — live preview + nhiều tab + chia khung + phát hành tự động bằng CI.**
 - Live preview: `editor/live-preview.js` (ViewPlugin CodeMirror, chỉ duyệt phần đang hiện trên màn hình). Ẩn ký hiệu ở mọi chỗ trừ phần tử có con trỏ
   (tiêu đề/quote/list/rule theo DÒNG; đậm/nghiêng/code/link/wiki/ảnh theo PHẦN TỬ). Widget: ô tick (bấm = sửa `[ ]`↔`[x]`), ảnh (`![[..]]`, `![](..)`),
