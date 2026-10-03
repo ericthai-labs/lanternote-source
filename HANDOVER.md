@@ -66,6 +66,18 @@ Cập nhật: 2026-09-28 (laptop ERICTHAI)
   truy vấn thật: Vault-CongViec 152 truy vấn, 0 lỗi; đối chiếu grep khớp.
 
 ## Còn dở — LÀM TIẾP TỪ ĐÂY (cập nhật 27/09/2026)
+**1.20.0 (03/10/2026) — mở tức thì từ cache + làm app mở .md.**
+- `indexer.js` `open(root, {instant, ensure})`: app (không phải MCP, không phải Ctrl+R) trả ngay snapshot đã lưu, KHÔNG walk trước;
+  `reconcile()` walk ở nền → file thêm/xoá đi qua `update()` → sự kiện `changed`, rồi `verify()` như cũ. Cache lưu thêm `exclude`;
+  đổi "thư mục bỏ qua" ⇒ mở đầy đủ. Mục cache thừa (lưu sớm 1.17.2) để ở `S.stray`, dùng lại khi reconcile.
+- `main.js` `vaultFor()`/`openPending()`: bấm đúp .md ⇒ vault sâu nhất đã biết (đang mở / lastVault / recent) chứa file, bỏ qua file
+  trong thư mục ẩn/bỏ qua. Trước đây mở `dirname(file)` làm vault mới ⇒ index lại từ đầu + ghi đè lastVault (nguyên nhân "lần nào cũng load lại").
+  File lẻ: mở thư mục chứa nó, KHÔNG ghi lastVault/recent.
+- Settings → Advanced → "Set as Markdown app": ghi HKCU (ProgID `Lanternote.md`, OpenWithProgids, Capabilities, RegisteredApplications)
+  bằng `reg.exe`, mở `ms-settings:defaultapps?registeredAppUser=Lanternote`. Windows không cho tự đặt mặc định (UserChoice có hash) ⇒ Eric chọn 1 lần.
+  `settings.mdApp` = đường dẫn exe; mở exe ở chỗ khác ⇒ tự đăng ký lại.
+- Test: `tests/index-cache.js` 8/8, `tests/open-file.js` 6/6 (hook `test:open-file`, cần LANTERNOTE_TEST). Bộ UI trên exe 1.20.0: 216 bước đạt
+  (image-viewer lỗi khởi động 1 lần, chạy lại đạt). Build `dist-1.20.0`. ⚠️ CHƯA chạy `publish-public.js` (chờ Eric duyệt), chưa đẩy tag lên GitHub.
 **1.18.0 — live preview + nhiều tab + chia khung + phát hành tự động bằng CI.**
 - Live preview: `editor/live-preview.js` (ViewPlugin CodeMirror, chỉ duyệt phần đang hiện trên màn hình). Ẩn ký hiệu ở mọi chỗ trừ phần tử có con trỏ
   (tiêu đề/quote/list/rule theo DÒNG; đậm/nghiêng/code/link/wiki/ảnh theo PHẦN TỬ). Widget: ô tick (bấm = sửa `[ ]`↔`[x]`), ảnh (`![[..]]`, `![](..)`),
