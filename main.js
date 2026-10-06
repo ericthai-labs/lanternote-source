@@ -5,7 +5,7 @@
 const { app, BrowserWindow, dialog, ipcMain, shell, protocol, net, Menu, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { pathToFileURL } = require('url');
+const { pathToFileURL, fileURLToPath } = require('url');
 const { Worker } = require('worker_threads');
 const crypto = require('crypto');
 
@@ -494,8 +494,17 @@ ipcMain.handle('vault:last', async () => {
 });
 ipcMain.handle('vault:recent', async () => (readSettings().recent || []).filter((r) => fs.existsSync(r)));
 ipcMain.handle('file:reveal', async (_e, rel) => { const abs = insideVault(rel); if (abs) shell.showItemInFolder(abs); });
+// A document a note links outside the folder (file:///…/datasheet.pdf) opens in its own app —
+// only documents and pictures, never anything that runs (.exe, .bat, .lnk, scripts, macros).
+const OPENABLE_EXT = /\.(pdf|png|jpe?g|gif|webp|svg|bmp|tiff?|txt|csv)$/i;
 ipcMain.handle('shell:external', async (_e, url) => {
   if (/^(https?|mailto):/i.test(url)) await shell.openExternal(url);
+  else if (/^file:/i.test(url) && prefs().localImages !== false) {
+    let p;
+    try { p = fileURLToPath(url); } catch { return false; }
+    if (OPENABLE_EXT.test(p) && fs.existsSync(p)) return (await shell.openPath(p)) === '';
+  }
+  return false;
 });
 ipcMain.handle('settings:get', async (_e, k) => readSettings()[k]);
 ipcMain.handle('settings:set', async (_e, k, v) => setSetting(k, v));

@@ -4,6 +4,12 @@
 
 Cập nhật: 2026-10-06 (laptop ERICTHAI)
 
+## 1.22.0 — mở tài liệu ngoài vault qua link `file:///` (06/10/2026)
+- Vì sao: note CML link TDS/SDS (PDF chép ở `F:\revmd-hinh\CML\PDF`); trước đây bấm link `file:` không làm gì.
+- Làm: `main.js` `shell:external` mở `file:` bằng `shell.openPath` CHỈ cho pdf/ảnh/txt/csv đang tồn tại và khi
+  `localImages !== false`; `src/app.js` link `file:` dựng thành `a[data-file-href]` (DOMPurify bỏ href `file:`).
+- Test: web-pictures.js 14/14 (file .bat bị từ chối, PDF không tồn tại bị từ chối; không mở PDF thật trong test).
+
 ## 1.21.0 — ảnh ngoài vault qua `file:///` (06/10/2026)
 - Vì sao: hình SRM (63k SVG, 3,9 GB) để ở `F:\revmd-hinh` ngoài OneDrive; note nhúng `![…](file:///F:/revmd-hinh/…)`.
   Trước đây Lanternote chỉ hiện ảnh trong vault → "[image not found]".

@@ -44,4 +44,15 @@ try {
   ok('setting off: shown as text, not read', (await ev("g('note').querySelectorAll('img[data-ext-src]').length")) === 0
     && !(await loads(fileUrl(outPic))), await ev("g('note').querySelector('.muted')?.textContent"));
   await ev("Prefs.set('localImages', true)"); await sleep(300);
+
+  // a document outside the folder: a link that opens it in its own app — never a program
+  const outBat = path.join(outDir, 'run.bat');
+  fs.writeFileSync(outBat, '@echo off');
+  fs.writeFileSync(path.join(dir, 'Docs.md'), `# Docs\n\n[datasheet](${fileUrl(path.join(outDir, 'ds.pdf'))}) · [program](${fileUrl(outBat)})\n`);
+  await until("V.idx.has('Docs.md')", 15000);
+  await ev("openNote('Docs.md')"); await sleep(800);
+  ok('a file:/// link shows as a link', (await ev("g('note').querySelectorAll('a[data-file-href]').length")) === 2,
+    await ev("g('note').querySelector('a[data-file-href]')?.dataset.fileHref"));
+  ok('a program outside the folder is never opened', (await ev(`window.api.openExternal('${fileUrl(outBat)}')`)) === false);
+  ok('a missing document is not opened', (await ev(`window.api.openExternal('${fileUrl(path.join(outDir, 'ds.pdf'))}')`)) === false);
 } finally { server.close(); }

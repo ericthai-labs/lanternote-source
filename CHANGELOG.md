@@ -2,6 +2,11 @@
 
 All notable changes to Lanternote, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.22.0
+
+### Added
+- **Documents outside the folder open from a note.** A link with a `file:///` address to a PDF, a picture, or a text/CSV file — `[datasheet](file:///F:/docs/primer.pdf)` — opens it in its own app. Programs, scripts and anything else that can run are never opened this way. The same setting as for pictures (Settings → Files & links → Show pictures from outside the folder) turns it off.
+
 ## 1.21.0
 
 ### Added
