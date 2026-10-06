@@ -500,6 +500,17 @@ ipcMain.handle('shell:external', async (_e, url) => {
 ipcMain.handle('settings:get', async (_e, k) => readSettings()[k]);
 ipcMain.handle('settings:set', async (_e, k, v) => setSetting(k, v));
 
+// A picture outside the folder that a note links as file:///… (drawings kept on another
+// drive, say): served as vault://ext/<path> only if it is a picture file and Settings →
+// Files & links allows it. Nothing else outside the folder is ever read this way.
+const PICTURE_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
+function outsidePicture(u) {
+  let p = decodeURIComponent(u.pathname);
+  if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);                 // '/F:/pics/a.svg' -> 'F:/pics/a.svg'
+  if (prefs().localImages === false || !PICTURE_EXT.test(p) || !path.isAbsolute(p)) return new Response('Not found', { status: 404 });
+  return net.fetch(pathToFileURL(p).toString());
+}
+
 // ---------- window ----------
 protocol.registerSchemesAsPrivileged([
   { scheme: 'vault', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
@@ -642,6 +653,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     protocol.handle('vault', (req) => {
       const u = new URL(req.url);
+      if (u.hostname === 'ext') return outsidePicture(u);
       const abs = insideVault(decodeURIComponent(u.pathname.replace(/^\//, '')));
       if (!abs) return new Response('Not found', { status: 404 });
       return net.fetch(pathToFileURL(abs).toString());

@@ -2,7 +2,15 @@
 
 © 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
-Cập nhật: 2026-09-28 (laptop ERICTHAI)
+Cập nhật: 2026-10-06 (laptop ERICTHAI)
+
+## 1.21.0 — ảnh ngoài vault qua `file:///` (06/10/2026)
+- Vì sao: hình SRM (63k SVG, 3,9 GB) để ở `F:\revmd-hinh` ngoài OneDrive; note nhúng `![…](file:///F:/revmd-hinh/…)`.
+  Trước đây Lanternote chỉ hiện ảnh trong vault → "[image not found]".
+- Làm: `main.js` `outsidePicture()` phục vụ `vault://ext/<đường dẫn>` CHỈ cho đuôi ảnh và khi `prefs().localImages !== false`;
+  `src/app.js` `extUrl()` / `outsidePicture()` (reading view `data-ext-src`, live preview `pictureUrl`); Settings → Files & links
+  → "Show pictures from outside the folder" (mặc định bật). File không phải ảnh ngoài vault vẫn không đọc được.
+- Test: `tests/web-pictures.js` thêm 5 bước (11/11 đạt) — ảnh ngoài vault hiện, file .txt không hiện, live preview, tắt công tắc thì không tải.
 
 ## Đổi tên thành Lanternote (1.17.0, 28/09/2026)
 - Lý do: "Lumen Notes" trùng app ghi chú Markdown mã nguồn mở `github.com/lumen-notes/lumen` (+ 2 app "Lumen Notes"
