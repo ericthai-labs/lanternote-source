@@ -5,6 +5,7 @@
 Cập nhật: 2026-10-06 (laptop ERICTHAI)
 
 ## 1.22.0 — mở tài liệu ngoài vault qua link `file:///` (06/10/2026)
+- **ĐÃ LÊN PUBLIC 06/10** (Eric yêu cầu): `publish-public.js` → public `c3318bb`, tag `v1.22.0` gắn tay lên commit public ⇒ CI test+build 3 OS đạt, Release v1.22.0 có 5 file (portable exe, win zip, mac arm64 zip, AppImage, mcpb). 1.21.0 không phát hành riêng (gộp vào 1.22.0). Lượt CI `main` cùng commit lỗi 1 lần `kanban.js` macOS (dispatchEvent undefined) → chạy lại đạt: chập chờn. Chưa làm ảnh hướng dẫn/quảng cáo/TikTok cho 1.21–1.22. Exe local `dist-1.22.0` chưa có đoạn hướng dẫn F1 mới (Eric đang mở app lúc build).
 - Vì sao: note CML link TDS/SDS (PDF chép ở `F:\revmd-hinh\CML\PDF`); trước đây bấm link `file:` không làm gì.
 - Làm: `main.js` `shell:external` mở `file:` bằng `shell.openPath` CHỈ cho pdf/ảnh/txt/csv đang tồn tại và khi
   `localImages !== false`; `src/app.js` link `file:` dựng thành `a[data-file-href]` (DOMPurify bỏ href `file:`).
