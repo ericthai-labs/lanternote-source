@@ -448,7 +448,8 @@ async function update(changed) {
 // fragments inside words) and the note list (path:, title:, tag:); phrases
 // are then checked in the text of each candidate. Snippets are read from the files.
 const TEXT_KINDS = new Set(['word', 'all', 'phrase', 'fragment']);
-const VERIFY_MAX = 20000; // candidate notes read to check phrases
+const VERIFY_MAX = 20000; // candidate notes read to check phrases…
+const VERIFY_MS = 3000;   // …and how long reading may take
 const COLLATE = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true }).compare;
 function snippetOf(text, marks) {
   const low = text.toLowerCase();
@@ -496,15 +497,20 @@ async function search(q, limit) {
   const marks = SQ.marks(P);
   const score = (p) => { if (!marks.length) return 1; const st = Core.stem(p).toLowerCase(); return marks.some((m) => SQ.has(st, m)) ? 0 : 1; };
   const order = (a, b) => a.score - b.score || COLLATE(a.st, b.st);
-  let found = [], more = false;
+  let found = [], more = false, checked = 0;
   const list = [];
   for (const p of cand) if (S.meta.has(p)) list.push({ p, score: score(p), st: Core.stem(p) }); // S.meta: not deleted since
   if (needText) {
-    // read the candidates (best first) and check the phrases in their text
-    more = list.length > VERIFY_MAX;
-    if (more) list.sort(order);
-    const todo = more ? list.slice(0, VERIFY_MAX) : list;
+    // everything that needs no text first (path:, tag:, -word…), then read the
+    // remaining candidates, best first, and check the phrases in their text —
+    // at most VERIFY_MAX notes or VERIFY_MS of reading
+    const pre = list.filter((h) => passes(h.p));
+    pre.sort(order);
+    const todo = pre.slice(0, VERIFY_MAX);
+    more = pre.length > todo.length;
+    const tr = now();
     await pool(todo, IO, async (h) => {
+      if (now() - tr > VERIFY_MS) { h.late = true; more = true; return; }
       let text;
       try { text = await fs.promises.readFile(path.join(S.root, h.p), 'utf8'); } catch { return; }
       const low = SQ.normText(text);
@@ -512,6 +518,7 @@ async function search(q, limit) {
       h.ok = true; h.s = snippetOf(text, marks);
     });
     found = todo.filter((h) => h.ok);
+    checked = todo.filter((h) => !h.late).length;
   } else found = list.filter((h) => passes(h.p));
   found.sort(order);
   const top = found.slice(0, limit);
@@ -520,7 +527,7 @@ async function search(q, limit) {
       try { h.s = marks.length ? snippetOf(await fs.promises.readFile(path.join(S.root, h.p), 'utf8'), marks) : ''; } catch { h.s = ''; }
     });
   }
-  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s: s || '' })), marks, capped, more, ms: now() - t0, partial: false, indexed: S.meta.size, notes: S.meta.size };
+  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s: s || '' })), marks, capped, more, checked, ms: now() - t0, partial: false, indexed: S.meta.size, notes: S.meta.size };
 }
 
 // ---------------- Dataview queries ----------------

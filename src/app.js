@@ -782,7 +782,7 @@ async function runSearch() {
     hits = r.hits; total = r.total; marks = r.marks || [];
     if (r.partial) note = ` — index not complete (${r.indexed.toLocaleString()} of ${r.notes.toLocaleString()} notes searched)`;
     else {
-      if (r.more) note += ' — phrases checked in the best 20,000 notes; add words to narrow it';
+      if (r.more) note += ` — phrases checked in the best ${(r.checked || 0).toLocaleString()} candidate notes only; add a word, path: or tag: to narrow it`;
       if (r.capped) note += ' — the *fragment matches too many words; type more of it';
       if (r.ms !== undefined) note += ` · ${r.ms.toLocaleString()} ms`;
     }

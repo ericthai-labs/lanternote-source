@@ -119,6 +119,7 @@ else {
   Step '5/5  Self-test of the AI connection (uses a temporary folder, no real notes)'
   Run 'node' @('tests/mcp.js')
   Run 'node' @('tests/index-cache.js')
+  Run 'node' @('tests/search.js')
 }
 
 Pop-Location

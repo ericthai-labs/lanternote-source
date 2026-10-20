@@ -51,14 +51,16 @@ const theme = EditorView.theme({
   '.cm-button': { background: 'var(--bg3)', color: 'var(--text)', backgroundImage: 'none', border: '1px solid var(--line)' },
 });
 
-// folding: a slim gutter placed just left of the text column (the text is
-// centred, so the gutter is pushed in by half the free width)
+// folding: a slim gutter placed just left of the text. The text column is
+// centred, so the gutter is pushed in by half the free width, and the
+// content's left padding shrinks by the gutter's width: the text stays where
+// it is without folding.
 const foldExt = [
   codeFolding({ placeholderText: '…' }),
   foldGutter({ markerDOM: (open) => { const s = document.createElement('span'); s.className = 'cm-fold-mark' + (open ? '' : ' closed'); s.textContent = open ? '▾' : '▸'; s.title = open ? 'Fold (Ctrl+Shift+[)' : 'Unfold (Ctrl+Shift+])'; return s; } }),
   EditorView.theme({
-    '& .cm-scroller .cm-gutters': { background: 'transparent', border: 'none', marginLeft: 'max(0px, calc((100% - var(--note-width, 780px)) / 2 - 18px))' },
-    '& .cm-scroller .cm-content': { marginLeft: '0' },
+    '& .cm-scroller .cm-gutters': { background: 'transparent', border: 'none', marginLeft: 'max(0px, calc((100% - var(--note-width, 780px)) / 2 + 8px))' },
+    '& .cm-scroller .cm-content': { marginLeft: '0 !important', paddingLeft: '6px !important' },
     '.cm-foldGutter .cm-gutterElement': { width: '18px', textAlign: 'center', cursor: 'pointer', color: 'var(--faint)', opacity: '0', transition: 'opacity .15s' },
     '.cm-gutters:hover .cm-foldGutter .cm-gutterElement, .cm-foldGutter .cm-gutterElement:has(.closed)': { opacity: '1' },
     '.cm-foldPlaceholder': { background: 'var(--bg3)', border: '1px solid var(--line)', color: 'var(--muted)', borderRadius: '4px', padding: '0 6px', margin: '0 4px' },

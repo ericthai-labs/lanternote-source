@@ -547,3 +547,8 @@ select.tool { padding: 2px 4px; }
 .note .fn-ref a, .note .fn-back { color: var(--link); cursor: pointer; text-decoration: none; }
 .note .fn-ref { font-size: .75em; line-height: 0; padding: 0 1px; }
 .note .fn-flash { background: var(--mark); border-radius: 3px; transition: background .4s; }
+
+/* the Files tab: filter and bookmarks stay put, the tree scrolls on its own */
+#pane-files.on { display: flex; flex-direction: column; overflow: hidden; }
+#pane-files .tree { flex: 1; min-height: 0; overflow: auto; }
+#pane-files .bm-box { flex: none; max-height: 34%; overflow: auto; }
