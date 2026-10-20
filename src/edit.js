@@ -35,6 +35,7 @@ const Ed = (() => {
       tagOptions,
       onPasteFiles: pasteFiles,
       livePreview: Prefs.get('livePreview'),
+      folding: Prefs.get('folding') !== false,
       imageUrl: (src, wiki) => pictureUrl(src, path, wiki),
       onOpenLink: (link, how) => followLink(link, path, { ...how, pane: 'main' }),
     });
@@ -449,6 +450,8 @@ const Ed = (() => {
     ['Open this note in the right pane', 'Ctrl+Alt+→', () => current && Split.open(current, '', { newTab: true })],
     ['Close the right pane', '', () => Split.hide()],
     ['Toggle live preview', '', () => Prefs.set('livePreview', !Prefs.get('livePreview'))],
+    ['Fold all headings', 'Ctrl+Alt+[', () => { if (cm && active()) cm.foldAll(); else toast('Folding works while editing (Ctrl+E)'); }],
+    ['Unfold all', 'Ctrl+Alt+]', () => { if (cm && active()) cm.unfoldAll(); }],
     ["Open today's daily note", '', () => dailyNote()],
     ['Bookmark / remove bookmark for this note', '', () => current && Bookmarks.toggle(current)],
     ['Rename current note…', '', () => current && renamePrompt(current)],
@@ -548,7 +551,7 @@ const Ed = (() => {
     get path() { return path; },
     active, show, hide, flush, initMode, externalChange, toggle, toggleTo, newNote, createFromLink, dailyNote, palette, toggleTaskAt, renameTo: rename,
     themeChanged() { if (cm) cm.setDark(document.documentElement.dataset.theme === 'dark'); Split.themeChanged(); },
-    settingsChanged() { if (cm) { cm.setLivePreview(Prefs.get('livePreview')); cm.view.dispatch({}); } Split.settingsChanged(); },
+    settingsChanged() { if (cm) { cm.setLivePreview(Prefs.get('livePreview')); cm.setFolding(Prefs.get('folding') !== false); cm.view.dispatch({}); } Split.settingsChanged(); },
     // insert text at the cursor of the note being edited (templates)
     // atEnd: append after the note's text (used when the user was reading, so the cursor means nothing)
     insertText(t, atEnd) {
