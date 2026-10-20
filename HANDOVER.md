@@ -15,7 +15,10 @@ Cập nhật: 2026-10-20 (máy nhà THAIBAHOA-HOME)
 - **Gập mục**: `editor/entry.js` `foldExt` (compartment, setting `folding`); lề trái tính để chữ **không dịch** (đo: 378 px cả khi bật/tắt). `npm run vendor` (hoặc `node scripts/vendor.js`) để dựng lại `src/vendor/editor.js`.
 - Test mới: `tests/search.js` (28, không cần cửa sổ, đã vào CI + setup-new-pc), `hover-preview` 12, `mentions` 10, `bookmarks` 12, `footnotes` 12, `folding` 9. Exe `E:\MQA-Notes-source\dist-1.23.0`: UI 279/279, MCP 41/41, cache 8/8, search 28/28; nâng cấp từ hồ sơ 1.22.0 đạt.
 - Media: shots mới g03b, g04d–g04g, `ad-raw-find-wide` → quảng cáo `ad-12-find`; bảng so sánh thêm dòng tìm kiếm; vault giả thêm 5 note (Rain garden, Field guide…).
-- **Chưa làm**: lên public (cần Eric đồng ý; nhớ sửa `server.json` sha sau khi CI làm .mcpb); TikTok; đo trên thư viện ATA thật ở laptop.
+- **ĐÃ LÊN PUBLIC 20/10** (Eric yêu cầu): public `e43fd22` + tag `v1.23.0` ⇒ CI test 3 OS + build + Release (5 file: portable exe, win zip, mac arm64 zip, AppImage, mcpb) + kho MCP 1.23.0 active. Sau đó `server.json` (sha `ed0893f3…`) → public `b4e9b88`.
+  - Lần đẩy đầu (`cc9a612`) CI macOS hỏng `folding.js`: trên Mac phím gập là **Cmd+Alt+[** (Ctrl+Shift+[ chỉ Windows/Linux) → sửa test theo `process.platform`, xoá tag public (chưa có Release), gắn lại.
+  - `public-guard.txt` chặn chữ `mqa` cả trong ví dụ (`#sop/mqa`) — dùng tên trung tính khi viết ví dụ.
+- **Chưa làm**: TikTok; đo trên thư viện ATA thật ở laptop (vault giả chỉ 5.588 từ khác nhau).
 
 ## 1.22.0 — mở tài liệu ngoài vault qua link `file:///` (06/10/2026)
 - **ĐÃ LÊN PUBLIC 06/10** (Eric yêu cầu): `publish-public.js` → public `c3318bb`, tag `v1.22.0` gắn tay lên commit public ⇒ CI test+build 3 OS đạt, Release v1.22.0 có 5 file (portable exe, win zip, mac arm64 zip, AppImage, mcpb). 1.21.0 không phát hành riêng (gộp vào 1.22.0). Lượt CI `main` cùng commit lỗi 1 lần `kanban.js` macOS (dispatchEvent undefined) → chạy lại đạt: chập chờn. Chưa làm ảnh hướng dẫn/quảng cáo/TikTok cho 1.21–1.22. Exe local `dist-1.22.0` chưa có đoạn hướng dẫn F1 mới (Eric đang mở app lúc build).
