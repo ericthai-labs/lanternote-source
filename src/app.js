@@ -1136,6 +1136,7 @@ window.api.onIndexEvent((m) => {
     applyChange(m.result); // edits made while the app was closed
   } else if (m.type === 'search-ready') {
     if (g('searchInput').value) runSearch();
+    if (g('mentionsBox').open) renderMentions(); // it said "available when the search index is ready"
     if (!m.full) toast('Search covers only part of this very large folder (memory limit).');
   }
 });

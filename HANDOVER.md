@@ -2,7 +2,20 @@
 
 © 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
-Cập nhật: 2026-10-06 (laptop ERICTHAI)
+Cập nhật: 2026-10-20 (máy nhà THAIBAHOA-HOME)
+
+## 1.23.0 — tìm và đọc (20/10/2026)
+- Vì sao: Eric yêu cầu "nghiên cứu, phát triển, học từ phần mềm tương tự". Nghiên cứu + lộ trình: `Lanternote/Nghien-cuu/Phần mềm tương tự — học gì cho Lanternote (2026-10-20).md` (vault).
+- **Cú pháp tìm** (`search-query.js` mới, thuần, không đọc file): `"cụm từ"`, `-từ`, `-"cụm"`, `a OR b`, `*mảnh` (≥3 ký tự, quét **từ điển** — `Index.pathsWithin`), `path:`, `title:`/`file:`, `tag:`; field lạ (`ATA:29`) tìm như chữ. `indexer.js search()`: ứng viên từ chỉ mục → lọc mọi điều kiện không cần chữ (`passes(p)` khi chưa có text) → đọc file kiểm cụm từ, tối đa `VERIFY_MAX` 20.000 note hoặc `VERIFY_MS` 3 s, trả `more/checked`. Kết quả trả thêm `marks` (để tô sáng), `ms`, `capped`. Sắp xếp `Intl.Collator` numeric. MCP `search` dùng cùng cú pháp (mô tả đã sửa).
+  - Bài học: bản đầu đọc 20.000 file **trước** khi lọc `path:` → 27 s; lọc trước thì 0,5 s.
+- **Xem trước khi rê chuột** `src/hover.js` (sau app.js): `a.internal` và `.cm-lp-link` (editor: giữ Ctrl). Card bỏ id, checkbox chỉ đọc. Setting `hoverPreview`.
+- **Unlinked mentions**: `Core.findMentions()` (src/core.js, dùng chung); indexer `mentions({names, exclude})`; IPC `index:mentions`; UI `renderMentions()/linkMention()` trong app.js — chỉ tra khi mở mục; Link kiểm lại dòng/cột/chữ rồi `saveNote(…, mtime)`.
+- **Bookmarks** `src/bookmarks.js` (trước app.js): settings key `bookmarks:<V.root>`; nút trong crumbs (`data-bm`), menu file, palette; `Bookmarks.renamed` gọi từ `Ed.rename`. Tab Files: cây thư mục cuộn riêng (`#pane-files.on` flex).
+- **Footnote**: extension marked `footnoteDef` / `footnoteRef` + `fnStack` trong `renderMarkdown`.
+- **Gập mục**: `editor/entry.js` `foldExt` (compartment, setting `folding`); lề trái tính để chữ **không dịch** (đo: 378 px cả khi bật/tắt). `npm run vendor` (hoặc `node scripts/vendor.js`) để dựng lại `src/vendor/editor.js`.
+- Test mới: `tests/search.js` (28, không cần cửa sổ, đã vào CI + setup-new-pc), `hover-preview` 12, `mentions` 10, `bookmarks` 12, `footnotes` 12, `folding` 9. Exe `E:\MQA-Notes-source\dist-1.23.0`: UI 279/279, MCP 41/41, cache 8/8, search 28/28; nâng cấp từ hồ sơ 1.22.0 đạt.
+- Media: shots mới g03b, g04d–g04g, `ad-raw-find-wide` → quảng cáo `ad-12-find`; bảng so sánh thêm dòng tìm kiếm; vault giả thêm 5 note (Rain garden, Field guide…).
+- **Chưa làm**: lên public (cần Eric đồng ý; nhớ sửa `server.json` sha sau khi CI làm .mcpb); TikTok; đo trên thư viện ATA thật ở laptop.
 
 ## 1.22.0 — mở tài liệu ngoài vault qua link `file:///` (06/10/2026)
 - **ĐÃ LÊN PUBLIC 06/10** (Eric yêu cầu): `publish-public.js` → public `c3318bb`, tag `v1.22.0` gắn tay lên commit public ⇒ CI test+build 3 OS đạt, Release v1.22.0 có 5 file (portable exe, win zip, mac arm64 zip, AppImage, mcpb). 1.21.0 không phát hành riêng (gộp vào 1.22.0). Lượt CI `main` cùng commit lỗi 1 lần `kanban.js` macOS (dispatchEvent undefined) → chạy lại đạt: chập chờn. Chưa làm ảnh hướng dẫn/quảng cáo/TikTok cho 1.21–1.22. Exe local `dist-1.22.0` chưa có đoạn hướng dẫn F1 mới (Eric đang mở app lúc build).

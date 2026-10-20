@@ -66,7 +66,7 @@ await shot('g04d-hover-preview');
 await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 600 }); await until('!Hover.visible', 5000);
 await openAndWait(rainNote);
 await ev("g('mentionsBox').open = true");
-await until("g('mentions').querySelectorAll('.um').length >= 3", 30000); await sleep(400);
+await until("g('mentions').querySelectorAll('.um').length >= 3", 60000).catch(async (e) => { log('mentions:', await ev("g('mentions').textContent")); throw e; }); await sleep(400);
 await shot('g04f-mentions');
 await ev("g('mentionsBox').open = false");
 await openAndWait(guideNote);
