@@ -2,7 +2,7 @@
 
 © 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
-Cập nhật: 2026-10-20 (máy nhà THAIBAHOA-HOME)
+Cập nhật: 2026-10-21 (máy nhà THAIBAHOA-HOME) — mã nguồn chuyển ra khỏi OneDrive công ty, xem "Mã nguồn nằm ở đâu"
 
 ## 1.23.0 — tìm và đọc (20/10/2026)
 - Vì sao: Eric yêu cầu "nghiên cứu, phát triển, học từ phần mềm tương tự". Nghiên cứu + lộ trình: `Lanternote/Nghien-cuu/Phần mềm tương tự — học gì cho Lanternote (2026-10-20).md` (vault).
@@ -45,15 +45,16 @@ Cập nhật: 2026-10-20 (máy nhà THAIBAHOA-HOME)
   clone laptop công ty `C:\dev\Lanternote`. **Máy nhà phải chạy 1 lần:** `git -C E:\MQA-Notes-source remote set-url vault "<vault>\03-Du-An\build app cho cong ty\Lanternote\source"`
   (tuỳ chọn: đổi tên thư mục `E:\MQA-Notes-source` → `E:\Lanternote-source`). `%APPDATA%\Lumen Notes` cũ xoá được sau khi mở 1.17 một lần.
 
-## Mã nguồn nằm ở đâu (từ 27/09/2026)
-- **Bản chính:** trong vault — `Vault-CongViec\03-Du-An\build app cho cong ty\Lanternote\source`
-  (git đầy đủ lịch sử + tag; OneDrive đồng bộ sang máy khác). Ghi chú dự án: `..\Lanternote — VÀO ĐÂY.md`.
-- **Bản làm việc để build/test:** một bản clone trên ổ máy (máy nhà: `E:\MQA-Notes-source`, remote tên `vault`),
-  nơi có `node_modules` và `dist-x.y.z\`. Hai thứ này **không** đưa vào vault (hàng chục nghìn file, vài GB).
-- Quy trình: sửa + commit ở bản làm việc → `git push` (bản trong vault tự cập nhật, cấu hình
-  `receive.denyCurrentBranch=updateInstead`). Máy khác: `git clone "<vault>\…\Lanternote\source" D:\Lanternote`
-  → `npm install` → `npm start` / build. Trước khi làm ở máy khác: `git pull`.
-- Không sửa trực tiếp trong `source\` của vault khi bản làm việc còn thay đổi chưa push (push sẽ bị từ chối để khỏi ghi đè).
+## Mã nguồn nằm ở đâu (từ 21/10/2026)
+Lanternote là **dự án cá nhân của Eric** (tự làm ngoài giờ, khởi đầu ở máy nhà). Từ 21/10/2026 không còn gì của Lanternote trong OneDrive công ty.
+- **Bản chính:** repo GitHub **riêng tư** `ericthai-labs/lanternote-source` (đủ lịch sử + 29 tag; Actions **tắt** để khỏi phát hành trùng).
+- **Repo public** `ericthai-labs/lanternote` không đổi: `publish-public.js` đẩy bản đã lọc từ bản làm việc; CI của repo public làm Release + kho MCP.
+- **Máy nhà:** `E:\Lanternote\` — `source\` (bản làm việc, remote `origin` = GitHub riêng tư, có `node_modules`, `dist-x.y.z\`),
+  `Huong-dan-co-hinh\`, `Quang-cao\` (gồm `Video\`), `Nghien-cuu\`, `Quang-ba\`, `Lanternote — VÀO ĐÂY.md`. Media làm tạm ở `E:\lanternote-media`.
+- **Laptop / máy khác:** `scripts/setup-new-pc.ps1` (clone hoặc pull từ GitHub; bản clone cũ trỏ vào vault được tự đổi sang GitHub).
+  Làm tay: `git -C C:\dev\Lanternote remote set-url origin https://github.com/ericthai-labs/lanternote-source.git` → `git pull`.
+- Quy trình: sửa + commit → `git push origin master --tags` → máy kia `git pull`.
+- Trước 21/10/2026 bản chính là repo git trong `Vault-CongViec\03-Du-An\build app cho cong ty\Lanternote\source` (đã bỏ).
 
 ## Đã xong (1.1.0)
 - Chịu vault ~200k note: `indexer.js` (worker) đọc/phân tích/cache/tìm kiếm; cửa sổ chỉ giữ chỉ mục gọn.
@@ -143,9 +144,9 @@ luôn lưu bản cũ vào `recovery/` như app (nút Versions) + dòng trong `mc
 (bản portable không dùng được vì giải nén ra thư mục tạm mỗi lần). Kiểm thử: `node tests/mcp.js` 33/33 (Node, Electron-as-node, exe).
 
 ### 💻 Làm ở máy khác (laptop công ty…)
-Một lệnh, chạy thẳng từ vault đã đồng bộ: `powershell -ExecutionPolicy Bypass -File "<vault>\03-Du-An\build app cho cong ty\Lanternote\source\scripts\setup-new-pc.ps1"`
-(tuỳ chọn `-Target D:\Lanternote`, `-Proxy http://host:port`, `-InstallTools` cài Git/Node bằng winget, `-NoBuild`, `-NoTest`).
-Clone ra ổ máy (mặc định `C:\dev\Lanternote`, remote `origin` = repo trong vault), `npm ci`, build `dist-<version>`, chạy `tests/mcp.js`.
+Một lệnh: `powershell -ExecutionPolicy Bypass -File setup-new-pc.ps1` (tải file từ repo riêng tư, hoặc chạy từ bản làm việc có sẵn)
+(tuỳ chọn `-Target D:\Lanternote`, `-Repo <url>`, `-Proxy http://host:port`, `-InstallTools` cài Git/Node bằng winget, `-NoBuild`, `-NoTest`).
+Clone từ GitHub riêng tư ra ổ máy (mặc định `C:\dev\Lanternote`), hoặc pull nếu đã có — bản clone cũ trỏ vào vault được tự đổi sang GitHub; `npm ci`, build `dist-<version>`, chạy test.
 Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong: `git push origin master --tags`.
 
 ### 🌐 Bản công khai: github.com/ericthai-labs/lanternote (từ 28/09/2026)
@@ -158,8 +159,7 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
 - Đưa lên: `node scripts/publish-public.js` (`--dry-run` xem trước, `--release` tải exe `dist-x.y.z` lên GitHub Releases).
   Xuất bằng `git archive`: file `export-ignore` trong `.gitattributes` (HANDOVER, setup-new-pc, script này, danh sách chặn) không bao giờ ra ngoài.
   Mọi file + lời commit được soát theo `scripts/public-guard.txt`; trúng một mẫu là DỪNG, không đẩy gì.
-- Claude: sau mỗi lần sửa code và push về vault → chạy `publish-public.js` (Eric yêu cầu 28/09: "tự đưa lên").
-  Việc tự động bằng hook `post-receive` trong repo vault CHƯA gắn (cần Eric cho phép).
+- Claude: sau mỗi lần sửa code và push lên repo riêng tư → chạy `publish-public.js` (Eric yêu cầu 28/09: "tự đưa lên").
 - Không viết tên công ty / đường dẫn vault vào file sẽ công khai; ghi chú nội bộ để ở HANDOVER.md.
 - **README.md là trang giới thiệu công khai — TIẾNG ANH**, kiểu repo lớn (ảnh đầu trang, huy hiệu, lưới tính năng có hình, hiệu năng, tải về, build). Ảnh ở `docs/images/*.jpg` do `npm run media` tự làm lại (`scripts/readme-images.js`) — commit cùng bản mới. Mọi câu trong README phải khớp code (đã kiểm 28/09: không mạng, Node ≥ 22 vì drive.js dùng WebSocket).
 
@@ -170,10 +170,10 @@ Chạy lại lần sau = `git pull` + cài lại thư viện + build. Sửa xong
 4. Build: `npm run dist:win -- -c.directories.output=dist-x.y.z`; thử lại bằng `APP_EXE=…`.
 5. **Hướng dẫn có hình + quảng cáo (tiếng Anh)** — Eric yêu cầu tự làm, không cần nhắc: sửa `docs/guide/User-Guide.md`
    (Highlights, "Why Lanternote", mục tính năng mới), thêm ảnh vào `scripts/shots.js`, quảng cáo vào `scripts/render-ads.js`, rồi
-   `npm run media -- E:/lanternote-media --fresh --to "<vault>/03-Du-An/build app cho cong ty/Lanternote"`. Xem lại từng ảnh.
+   `APP_EXE=<exe mới> npm run media -- E:/lanternote-media --fresh --to E:/Lanternote` (máy nhà). Xem lại từng ảnh.
    Chỉ chụp trên vault giả; so sánh chỉ ghi nhóm chung; con số phải đo được.
-6. Commit + tag `vx.y.z` + `git push vault master --tags`; cập nhật HANDOVER, DANG-LAM, om.
-5b. **Clip TikTok dọc có giọng đọc tiếng Việt** (từ 1.18.0): `node scripts/make-tiktok.js E:/lanternote-media --to "<vault>/03-Du-An/build app cho cong ty/Lanternote/Quang-cao/Video"` (cần `pip install edge-tts` + ffmpeg + vault giả của make-media). Lời thoại/tiêu đề trong `SCENES` ở đầu script — cảnh mới thì thêm vào đó và vào `scripts/tiktok.js`. Xem bảng hình từng cảnh trước khi báo xong. Caption gợi ý: `Quang-cao/Video/caption-tiktok.txt`. **Giọng Eric chốt (28/09): ElevenLabs Jessica** — thêm `--engine elevenlabs --el-voice cgSgspJ2msm6clMCkdW9 --el-model eleven_v4 --name vi-jessica`; khoá ở `~/.elevenlabs-api-key` (ngoài OneDrive). Gói Free KHÔNG dùng được giọng Voice Library qua API (402) — chỉ giọng premade; Eleven v4 đọc tiếng Việt chuẩn (kiểm bằng Scribe: 0–13% lệch, chỉ do chính tả). Lanternote phi thương mại (Eric xác nhận).
+6. Commit + tag `vx.y.z` + `git push origin master --tags` (GitHub riêng tư); cập nhật HANDOVER, DANG-LAM, om.
+5b. **Clip TikTok dọc có giọng đọc tiếng Việt** (từ 1.18.0): `node scripts/make-tiktok.js E:/lanternote-media --to E:/Lanternote/Quang-cao/Video` (cần `pip install edge-tts` + ffmpeg + vault giả của make-media). Lời thoại/tiêu đề trong `SCENES` ở đầu script — cảnh mới thì thêm vào đó và vào `scripts/tiktok.js`. Xem bảng hình từng cảnh trước khi báo xong. Caption gợi ý: `Quang-cao/Video/caption-tiktok.txt`. **Giọng Eric chốt (28/09): ElevenLabs Jessica** — thêm `--engine elevenlabs --el-voice cgSgspJ2msm6clMCkdW9 --el-model eleven_v4 --name vi-jessica`; khoá ở `~/.elevenlabs-api-key` (ngoài OneDrive). Gói Free KHÔNG dùng được giọng Voice Library qua API (402) — chỉ giọng premade; Eleven v4 đọc tiếng Việt chuẩn (kiểm bằng Scribe: 0–13% lệch, chỉ do chính tả). Lanternote phi thương mại (Eric xác nhận).
 7. `node scripts/publish-public.js` (Eric chạy — auto mode chặn Claude): đẩy code + tag lên repo public ⇒ CI tự làm Release 3 OS + đăng kho MCP.
 7. `node scripts/make-mcpb.js` (gói Claude Desktop `lanternote-x.y.z.mcpb` + cập nhật `server.json` có SHA-256) → commit `server.json`.
 8. `node scripts/publish-public.js --release` (code công khai + exe, zip, mcpb lên GitHub Releases). CI (`.github/workflows/ci.yml`): test BẮT BUỘC trên Windows/macOS/Linux (172 bước + MCP) rồi build cả 3; khi có tag, bản macOS (.zip) + Linux (.AppImage) tự gắn vào release. Eric không có Mac — CI macOS là nơi test Mac duy nhất. Linux dùng `watchTree` (mỗi thư mục một inotify watcher) vì fs.watch recursive của Node 20 trong Electron 33 không báo thay đổi (sửa 1.17.1). `mcp-registry.yml` tự đăng server.json lên kho MCP khi release published (OIDC).

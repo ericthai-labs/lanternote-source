@@ -1,33 +1,37 @@
 # Copyright (c) 2026 Eric Thai - Thai Ba Hoa. Licensed under the Apache License 2.0 — see LICENSE.txt.
 # Lanternote - set up building on another PC, in one command.
-# Run it straight from the synced vault (no need to copy anything first):
+# The source lives in the private GitHub repository ericthai-labs/lanternote-source
+# (since 21/10/2026; before that it was a git repository inside a synced folder).
+# Download this one file from there, or run it from an existing working copy:
 #
-#   powershell -ExecutionPolicy Bypass -File "<vault>\03-Du-An\build app cho cong ty\Lanternote\source\scripts\setup-new-pc.ps1"
+#   powershell -ExecutionPolicy Bypass -File setup-new-pc.ps1
 #
 # What it does:
 #   1. checks Git and Node.js (with -InstallTools, installs them with winget)
-#   2. clones the source from the vault to a folder on this PC (default C:\dev\Lanternote),
-#      or pulls the latest changes if that folder already exists
+#   2. clones the source from GitHub to a folder on this PC (default C:\dev\Lanternote),
+#      or pulls the latest changes if that folder already exists (a working copy that
+#      still pulls from the old synced folder is switched to GitHub)
 #   3. installs the libraries (npm; needs internet the first time)
 #   4. builds the app into dist-<version>  (skip with -NoBuild)
 #   5. runs the quick self-test of the AI connection  (skip with -NoTest)
 #
 # Options:
 #   -Target D:\Lanternote        where to put the working copy
+#   -Repo <git url>               where to get the source (default: the private GitHub repository)
 #   -Proxy http://host:port       company proxy for npm / downloads
 #   -InstallTools                 install missing Git / Node.js with winget
 #   -NoBuild  -NoTest             skip those steps
 #
-# Never build inside the vault: node_modules (~650 MB) and the builds (GBs) would be synced by OneDrive.
+# Never build inside a synced folder: node_modules (~650 MB) and the builds (GBs) would be synced by OneDrive.
 param(
   [string]$Target = 'C:\dev\Lanternote',
+  [string]$Repo = 'https://github.com/ericthai-labs/lanternote-source.git',
   [string]$Proxy = '',
   [switch]$InstallTools,
   [switch]$NoBuild,
   [switch]$NoTest
 )
 $ErrorActionPreference = 'Stop'
-$Source = Split-Path -Parent $PSScriptRoot   # the "source" folder in the vault (this script lives in source\scripts)
 
 function Step($text) { Write-Host ''; Write-Host "==> $text" -ForegroundColor Cyan }
 function Fail($text) { Write-Host ''; Write-Host "STOPPED: $text" -ForegroundColor Red; exit 1 }
@@ -39,13 +43,12 @@ function Run($exe, [string[]]$argList) {
 function RefreshPath { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
 
 Write-Host 'Lanternote - setup on this PC' -ForegroundColor Yellow
-Write-Host "Source (vault): $Source"
+Write-Host "Source        : $Repo"
 Write-Host "Working copy  : $Target"
 
-if ($Target.TrimEnd('\').ToLower().StartsWith($Source.TrimEnd('\').ToLower()) -or $Target -match 'OneDrive') {
+if ($Target -match 'OneDrive') {
   Fail 'The working copy must be outside OneDrive (for example C:\dev\Lanternote). Use -Target.'
 }
-if (-not (Test-Path (Join-Path $Source '.git'))) { Fail "No git repository at $Source. Run this script from the vault's Lanternote\source\scripts folder, and wait until OneDrive has finished syncing it." }
 
 if ($Proxy) {
   $env:HTTP_PROXY = $Proxy; $env:HTTPS_PROXY = $Proxy
@@ -85,16 +88,23 @@ if (Test-Path (Join-Path $Target '.git')) {
     & git -c core.safecrlf=false diff --ignore-cr-at-eol --quiet -- $f 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { & git -c core.safecrlf=false checkout -- $f 2>&1 | Out-Null }
   }
+  $origin = & git remote get-url origin 2>$null
   $ErrorActionPreference = 'Stop'
   $dirty = & git status --porcelain
   if ($dirty) { Pop-Location; Fail "The working copy has changes that are not committed. Commit (or stash) them first, then run again." }
+  # a working copy made before 21/10/2026 pulls from the old synced folder: switch it to GitHub
+  if ($origin -and $origin -ne $Repo) {
+    Write-Host "origin was $origin -> $Repo"
+    Run 'git' @('remote', 'set-url', 'origin', $Repo)
+  }
+  Run 'git' @('fetch', 'origin', '--tags')
+  Run 'git' @('branch', '-u', 'origin/master', 'master')
   Run 'git' @('pull', '--ff-only')
-  Run 'git' @('fetch', '--tags')
 } else {
   Step "2/5  Cloning the source to $Target"
   $parent = Split-Path -Parent $Target
   if ($parent -and -not (Test-Path $parent)) { New-Item -ItemType Directory -Force $parent | Out-Null }
-  Run 'git' @('clone', $Source, $Target)
+  Run 'git' @('clone', $Repo, $Target)
   Push-Location $Target
 }
 $version = (Get-Content 'package.json' -Raw | ConvertFrom-Json).version
@@ -131,5 +141,5 @@ if (-not $NoBuild) {
   Write-Host "Portable   : $(Join-Path $Target "$out\Lanternote-$version-portable.exe")"
 }
 Write-Host "Run from source : cd `"$Target`"; npm start"
-Write-Host "After changes   : git commit, then  git push origin master --tags   (the vault copy is updated; the other PC does git pull)"
+Write-Host "After changes   : git commit, then  git push origin master --tags   (to GitHub; the other PC does git pull)"
 Write-Host "AI connection   : open the app > Settings > AI connection > Copy command, and run it once on this PC."
