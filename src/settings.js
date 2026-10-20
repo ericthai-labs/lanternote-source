@@ -21,6 +21,7 @@ const Prefs = (() => {
       { key: 'defaultMode', label: 'Notes open in', type: 'select', def: 'remember', options: [['remember', 'The mode used last'], ['read', 'Reading view'], ['edit', 'Editing view']] },
       { key: 'autosaveDelay', label: 'Save after typing stops', type: 'number', def: 0.8, min: 0.3, max: 10, step: 0.1, unit: 's' },
       { key: 'spellcheck', label: 'Spell check', type: 'toggle', def: false },
+      { key: 'hoverPreview', label: 'Preview links on hover', type: 'toggle', def: true, help: 'Rest the pointer on a link to see the note it points to. While editing, hold Ctrl.' },
       { key: 'activeLine', label: 'Highlight the line being edited', type: 'toggle', def: true },
       { key: 'livePreview', label: 'Live preview', type: 'toggle', def: true, help: 'While editing, Markdown marks (**, #, [[ ]]…) are hidden except on the line with the cursor; pictures, checkboxes and links show as in reading view. Click a link to open it, Ctrl+click for a new tab, Alt+click for the other pane.' },
     ]],
