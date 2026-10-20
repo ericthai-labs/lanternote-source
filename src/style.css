@@ -540,3 +540,10 @@ select.tool { padding: 2px 4px; }
 .bm-ico { color: var(--accent); font-size: 11px; }
 .bm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bm-btn.on { color: var(--accent); }
+
+/* footnotes */
+.note .footnotes { margin-top: 2.2em; padding-top: .6em; border-top: 1px solid var(--line); font-size: .88em; color: var(--muted); }
+.note .footnotes ol { padding-left: 1.6em; }
+.note .fn-ref a, .note .fn-back { color: var(--link); cursor: pointer; text-decoration: none; }
+.note .fn-ref { font-size: .75em; line-height: 0; padding: 0 1px; }
+.note .fn-flash { background: var(--mark); border-radius: 3px; transition: background .4s; }

@@ -44,6 +44,7 @@ const RUNS = [ // [scenario, folder, needs TV=<folder>, extra env]
   ['hover-preview.js', () => basicVault('hp'), true],
   ['mentions.js', () => basicVault('um'), true],
   ['bookmarks.js', () => basicVault('bm'), true],
+  ['footnotes.js', () => basicVault('fn'), true],
   ['canvas.js', () => made('cv', 'make-canvas-vault.js'), true],
   ['dataview.js', () => made('dv', 'make-dv-vault.js'), true],
   ['kanban.js', () => made('kb', 'make-kanban-vault.js'), true],

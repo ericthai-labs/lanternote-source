@@ -139,10 +139,52 @@ function renderWiki(tok) {
   return `<a class="internal" data-path="${esc(p)}" data-sub="${esc(sub)}" title="${esc(p)}">${esc(label || stem(p))}</a>`;
 }
 
+// footnotes: [^id] … [^id]: text (indented lines continue it) and ^[inline text].
+// Each renderMarkdown() call (embeds too) collects its own; the list is added at its end.
+const fnStack = [];
+const fnNow = () => fnStack[fnStack.length - 1];
+function footnotesHtml(st) {
+  const ids = [...st.order, ...[...st.defs.keys()].filter((id) => !st.order.includes(id))];
+  if (!ids.length) return '';
+  return '<section class="footnotes"><ol>' + ids.map((id) => {
+    const d = st.defs.get(id);
+    return `<li data-fn-def="${esc(id)}">${d != null ? marked.parseInline(d) : '<span class="muted">(no text for this footnote)</span>'}${st.order.includes(id) ? ` <a class="fn-back" data-fn-back="${esc(id)}" title="Back to the text">↩</a>` : ''}</li>`;
+  }).join('') + '</ol></section>';
+}
+
 marked.use({
   gfm: true,
   breaks: true,
   extensions: [
+    {
+      name: 'footnoteDef', level: 'block',
+      start(src) { const m = /^\[\^[^\]\s]+\]:/m.exec(src); return m ? m.index : undefined; },
+      tokenizer(src) {
+        const m = /^\[\^([^\]\s]+)\]:[ \t]*([^\n]*(?:\n(?:[ ]{2,}|\t)[^\n]*)*)(?:\n|$)/.exec(src);
+        if (!m) return;
+        const st = fnNow();
+        if (st && !st.defs.has(m[1])) st.defs.set(m[1], m[2].replace(/\n[ \t]+/g, ' ').trim());
+        return { type: 'footnoteDef', raw: m[0] };
+      },
+      renderer() { return ''; },
+    },
+    {
+      name: 'footnoteRef', level: 'inline',
+      start(src) { const i = src.search(/\[\^|\^\[/); return i < 0 ? undefined : i; },
+      tokenizer(src) {
+        let m = /^\[\^([^\]\s]+)\](?!:)/.exec(src);
+        if (m) return { type: 'footnoteRef', raw: m[0], id: m[1] };
+        m = /^\^\[([^\]\n]+)\]/.exec(src);
+        if (m) { const st = fnNow(); const id = 'inline-' + (st ? ++st.inline : 0); if (st) st.defs.set(id, m[1]); return { type: 'footnoteRef', raw: m[0], id }; }
+      },
+      renderer(t) {
+        const st = fnNow();
+        if (!st) return esc(t.raw);
+        if (!st.order.includes(t.id)) st.order.push(t.id);
+        const n = st.order.indexOf(t.id) + 1, d = st.defs.get(t.id);
+        return `<sup class="fn-ref"><a data-fn="${esc(t.id)}" title="${esc(d != null ? d.replace(/[*_`[\]]/g, '') : 'No text for this footnote')}">${n}</a></sup>`;
+      },
+    },
     {
       name: 'wikilink', level: 'inline',
       start(src) { const i = src.indexOf('[['); if (i < 0) return; return i > 0 && src[i - 1] === '!' ? i - 1 : i; },
@@ -232,11 +274,17 @@ function sectionOf(body, heading) {
 function renderMarkdown(p, depth = 0, sub = '') {
   const { fm, body } = splitFm(V.text.get(p) || '');
   stack.push({ from: p, depth });
+  // footnote texts from the whole note, so an embedded section still has them
+  const fn = { defs: new Map(), order: [], inline: 0 };
+  if (body.includes('[^')) for (const m of body.matchAll(/^\[\^([^\]\s]+)\]:[ \t]*([^\n]*(?:\n(?:[ ]{2,}|\t)[^\n]*)*)/gm)) if (!fn.defs.has(m[1])) fn.defs.set(m[1], m[2].replace(/\n[ \t]+/g, ' ').trim());
+  fnStack.push(fn);
   try {
     const src = sub ? sectionOf(body, sub) : body;
     const clean = src.replace(/\s\^[\w-]+[ \t]*$/gm, ''); // hide ^block-ids
-    return (depth === 0 && fm ? renderProps(fm) : '') + marked.parse(clean);
+    const html = marked.parse(clean);
+    return (depth === 0 && fm ? renderProps(fm) : '') + html + footnotesHtml(fn);
   } finally {
+    fnStack.pop();
     stack.pop();
   }
 }
@@ -583,6 +631,24 @@ async function linkMention(btn) {
   btn.closest('.um').remove();
 }
 g('mentionsBox').addEventListener('toggle', () => { if (g('mentionsBox').open) renderMentions(); });
+
+// footnote numbers jump to their text at the end of the note, ↩ jumps back
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-fn], a[data-fn-back]');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  // the same rendered note: an embed has its own footnotes, so does the hover card
+  const scope = (x) => x.closest('.embed, .hover-body, .note');
+  const here = scope(a);
+  if (!here) return;
+  const id = a.dataset.fn != null ? a.dataset.fn : a.dataset.fnBack;
+  const sel = a.dataset.fn != null ? `[data-fn-def="${CSS.escape(id)}"]` : `a[data-fn="${CSS.escape(id)}"]`;
+  const to = [...here.querySelectorAll(sel)].find((x) => scope(x) === here);
+  if (!to) return;
+  to.scrollIntoView({ block: 'center' });
+  const li = to.closest('li, sup') || to;
+  li.classList.add('fn-flash'); setTimeout(() => li.classList.remove('fn-flash'), 1200);
+}, true);
 g('mentions').addEventListener('click', (e) => {
   const b = e.target.closest('.um-link');
   if (!b) return;
