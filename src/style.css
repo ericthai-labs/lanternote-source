@@ -68,6 +68,11 @@ kbd { font: 11px/1 ui-monospace, Consolas, monospace; padding: 2px 5px; border: 
 .tree .row .nm { overflow: hidden; text-overflow: ellipsis; }
 
 /* search & tags */
+.search-help { margin: 2px 0 6px; font-size: 12px; }
+.search-help summary { cursor: pointer; color: var(--faint); font-size: 11px; }
+.search-help table { border-collapse: collapse; margin: 4px 0; width: 100%; }
+.search-help td { padding: 2px 4px; vertical-align: top; color: var(--muted); }
+.search-help code { font-size: 11px; white-space: nowrap; }
 .result { padding: 6px 6px; border-radius: 6px; cursor: pointer; }
 .result:hover { background: var(--bg3); }
 .result .t { font-weight: 600; font-size: 13px; }

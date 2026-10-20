@@ -16,6 +16,7 @@ const v8 = require('v8');
 const crypto = require('crypto');
 const Core = require('./src/core.js');
 const SI = require('./search-index.js');
+const SQ = require('./search-query.js');
 const DQL = require('./src/dataview.js');
 
 const MD_EXT = new Set(['.md', '.markdown']);
@@ -443,31 +444,83 @@ async function update(changed) {
 }
 
 // ---------------- search ----------------
-// Candidates come from the word index; snippets are read from the files.
+// Syntax in search-query.js. Candidates come from the word index (words,
+// fragments inside words) and the note list (path:, title:, tag:); phrases
+// are then checked in the text of each candidate. Snippets are read from the files.
+const TEXT_KINDS = new Set(['word', 'all', 'phrase', 'fragment']);
+const VERIFY_MAX = 20000; // candidate notes read to check phrases
+const COLLATE = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true }).compare;
+function snippetOf(text, marks) {
+  const low = text.toLowerCase();
+  let i = -1;
+  for (const m of marks) { i = low.indexOf(m); if (i >= 0) break; }
+  if (i < 0) { const fl = SI.fold(low); for (const m of marks) { i = fl.indexOf(SI.fold(m)); if (i >= 0) break; } } // typed without diacritics
+  return i < 0 ? '' : text.slice(Math.max(0, i - 50), i + 110).replace(/\s+/g, ' ');
+}
 async function search(q, limit) {
   if (!S) return { total: 0, hits: [] };
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return { total: 0, hits: [] };
-  if (!S.sidx) return { total: 0, hits: [], partial: true, indexed: S.added ? S.added.size : 0, notes: S.meta.size };
-  const found = [];
-  for (const p of S.sidx.query(q)) {
-    if (!S.meta.has(p)) continue; // deleted since
-    const st = Core.stem(p).toLowerCase();
-    found.push({ p, score: terms.some((t) => st.includes(t) || SI.fold(st).includes(t)) ? 0 : 1 });
+  const P = SQ.parse(q);
+  if (P.empty) return { total: 0, hits: [] };
+  const all = [...P.clauses.flat(), ...P.not];
+  if (all.some((t) => TEXT_KINDS.has(t.kind)) && !S.sidx) return { total: 0, hits: [], partial: true, indexed: S.added ? S.added.size : 0, notes: S.meta.size };
+  const t0 = now();
+  let capped = false;
+  // candidate set of each text term (phrases: notes with all its words)
+  const sets = new Map();
+  const inter = (list) => { let acc = null; for (const s of list) { if (!acc) acc = new Set(s); else for (const x of acc) if (!s.has(x)) acc.delete(x); if (!acc.size) break; } return acc || new Set(); };
+  for (const t of all) {
+    if (!TEXT_KINDS.has(t.kind) || sets.has(t)) continue;
+    if (t.kind === 'word') sets.set(t, S.sidx.pathsFor(t.value));
+    else if (t.kind === 'fragment') { const r = S.sidx.pathsWithin(t.value); if (r.capped) capped = true; sets.set(t, r.paths); }
+    else sets.set(t, inter(t.words.map((w) => S.sidx.pathsFor(w))));
   }
-  found.sort((a, b) => a.score - b.score || Core.stem(a.p).localeCompare(Core.stem(b.p)));
+  const tagsOf = (p) => (S.meta.get(p) || {}).tags;
+  // a clause of text terms only narrows by set union; others are checked per note
+  let cand = null;
+  for (const c of P.clauses) {
+    if (!c.every((t) => TEXT_KINDS.has(t.kind))) continue;
+    const u = new Set(); for (const t of c) for (const p of sets.get(t)) u.add(p);
+    if (!cand) cand = u; else for (const p of cand) if (!u.has(p)) cand.delete(p);
+  }
+  if (!cand) cand = new Set([...S.meta.keys()].filter(isMd));
+  const needText = all.some((t) => t.kind === 'phrase');
+  const passes = (p, low, folded) => {
+    const alt = (t) => (TEXT_KINDS.has(t.kind) ? sets.get(t).has(p) && (t.kind !== 'phrase' || low === undefined || SQ.phraseIn(t, low, folded)) : SQ.fieldMatch(t, p, tagsOf(p)));
+    for (const c of P.clauses) if (!c.some(alt)) return false;
+    for (const t of P.not) {
+      if (t.kind === 'phrase') { if (sets.get(t).has(p) && low !== undefined && SQ.phraseIn(t, low, folded)) return false; }
+      else if (alt(t)) return false;
+    }
+    return true;
+  };
+  const marks = SQ.marks(P);
+  const score = (p) => { if (!marks.length) return 1; const st = Core.stem(p).toLowerCase(); return marks.some((m) => SQ.has(st, m)) ? 0 : 1; };
+  const order = (a, b) => a.score - b.score || COLLATE(a.st, b.st);
+  let found = [], more = false;
+  const list = [];
+  for (const p of cand) if (S.meta.has(p)) list.push({ p, score: score(p), st: Core.stem(p) }); // S.meta: not deleted since
+  if (needText) {
+    // read the candidates (best first) and check the phrases in their text
+    more = list.length > VERIFY_MAX;
+    if (more) list.sort(order);
+    const todo = more ? list.slice(0, VERIFY_MAX) : list;
+    await pool(todo, IO, async (h) => {
+      let text;
+      try { text = await fs.promises.readFile(path.join(S.root, h.p), 'utf8'); } catch { return; }
+      const low = SQ.normText(text);
+      if (!passes(h.p, low, /[^\x00-\x7f]/.test(low) ? SI.fold(low) : low)) return;
+      h.ok = true; h.s = snippetOf(text, marks);
+    });
+    found = todo.filter((h) => h.ok);
+  } else found = list.filter((h) => passes(h.p));
+  found.sort(order);
   const top = found.slice(0, limit);
-  const ft = SI.fold(terms[0]);
-  await pool(top, IO, async (h) => {
-    try {
-      const text = await fs.promises.readFile(path.join(S.root, h.p), 'utf8');
-      const low = text.toLowerCase();
-      let i = low.indexOf(terms[0]);
-      if (i < 0) i = SI.fold(low).indexOf(ft); // typed without diacritics
-      h.s = i < 0 ? '' : text.slice(Math.max(0, i - 50), i + 110).replace(/\s+/g, ' ');
-    } catch { h.s = ''; }
-  });
-  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s })), partial: false, indexed: S.meta.size, notes: S.meta.size };
+  if (!needText) {
+    await pool(top, IO, async (h) => {
+      try { h.s = marks.length ? snippetOf(await fs.promises.readFile(path.join(S.root, h.p), 'utf8'), marks) : ''; } catch { h.s = ''; }
+    });
+  }
+  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s: s || '' })), marks, capped, more, ms: now() - t0, partial: false, indexed: S.meta.size, notes: S.meta.size };
 }
 
 // ---------------- Dataview queries ----------------

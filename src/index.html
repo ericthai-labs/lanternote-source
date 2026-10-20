@@ -43,7 +43,20 @@
       <div id="tree" class="tree"></div>
     </section>
     <section class="pane" id="pane-search">
-      <input id="searchInput" class="field" placeholder="Search text — tag:#audit also works">
+      <input id="searchInput" class="field" placeholder='Search — "exact phrase", -word, OR, *1133, path:, title:, tag:'>
+      <details id="searchHelp" class="search-help"><summary>Search syntax</summary>
+        <table>
+          <tr><td><code>pump motor</code></td><td>both words (word starts)</td></tr>
+          <tr><td><code>"hydraulic pump"</code></td><td>the exact phrase</td></tr>
+          <tr><td><code>-draft</code> <code>-"old rev"</code></td><td>leave notes out</td></tr>
+          <tr><td><code>valve OR actuator</code></td><td>either one</td></tr>
+          <tr><td><code>*1133</code></td><td>inside a word or code (3+ characters)</td></tr>
+          <tr><td><code>path:AMM/29</code></td><td>in a folder</td></tr>
+          <tr><td><code>title:pump</code></td><td>in the note name</td></tr>
+          <tr><td><code>tag:#sop</code></td><td>with a tag or sub-tag</td></tr>
+        </table>
+        <div class="muted small">Accents are optional; terms can be combined.</div>
+      </details>
       <div id="searchInfo" class="muted small"></div>
       <div id="searchResults"></div>
     </section>

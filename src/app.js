@@ -644,7 +644,7 @@ async function runSearch() {
   const my = ++searchSeq;
   if (!q) { box.innerHTML = ''; g('searchInfo').textContent = ''; return; }
   const tagM = /^tag:#?(\S+)$/i.exec(q);
-  let hits = [], total = 0, note = '';
+  let hits = [], total = 0, note = '', marks = [];
   if (tagM) {
     const want = tagM[1].toLowerCase();
     const set = new Set();
@@ -656,12 +656,24 @@ async function runSearch() {
     let r;
     try { r = await window.api.search(q, 300); } catch (e) { if (my === searchSeq) g('searchInfo').textContent = 'Search failed: ' + e.message; return; }
     if (my !== searchSeq) return;
-    hits = r.hits; total = r.total;
+    hits = r.hits; total = r.total; marks = r.marks || [];
     if (r.partial) note = ` — index not complete (${r.indexed.toLocaleString()} of ${r.notes.toLocaleString()} notes searched)`;
+    else {
+      if (r.more) note += ' — phrases checked in the best 20,000 notes; add words to narrow it';
+      if (r.capped) note += ' — the *fragment matches too many words; type more of it';
+      if (r.ms !== undefined) note += ` · ${r.ms.toLocaleString()} ms`;
+    }
   }
   g('searchInfo').textContent = total.toLocaleString() + (total === 1 ? ' note' : ' notes') + (total > 300 ? ' (first 300 shown)' : '') + note;
-  const terms = tagM ? [] : q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hl = (s) => { let h = esc(s); for (const t of terms) h = h.replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`); return h; };
+  const terms = marks.filter((t) => t.length > 1);
+  // one pass over the plain text, longest terms first, so a mark never lands inside another
+  const markRe = terms.length ? new RegExp([...terms].sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')).join('|'), 'gi') : null;
+  const hl = (s) => {
+    if (!markRe) return esc(s);
+    let h = '', i = 0;
+    for (const m of s.matchAll(markRe)) { if (!m[0]) continue; h += esc(s.slice(i, m.index)) + `<mark>${esc(m[0])}</mark>`; i = m.index + m[0].length; }
+    return h + esc(s.slice(i));
+  };
   box.innerHTML = hits.map(({ p, s }) =>
     `<div class="result" data-path="${esc(p)}"><div class="t">${hl(stem(p))}</div><div class="p">${esc(dirOf(p))}</div>${s ? `<div class="s">…${hl(s)}…</div>` : ''}</div>`).join('');
 }

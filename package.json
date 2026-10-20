@@ -48,6 +48,7 @@
       "indexer.js",
       "layout-worker.js",
       "search-index.js",
+      "search-query.js",
       "mcp/**",
       "src/**",
       "package.json",
