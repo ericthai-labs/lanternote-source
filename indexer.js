@@ -691,6 +691,33 @@ function dvQuery(src, origin) {
 }
 
 // First line in each source note that mentions the target (for backlinks).
+// Notes that name a note (or one of its aliases) without linking to it.
+// Candidates: notes with every word of a name; then whole-word matches outside links.
+async function mentions({ names, exclude = [], limit = 200 }) {
+  if (!S || !S.sidx) return { list: [], partial: true };
+  const t0 = now();
+  const skip = new Set(exclude);
+  const cand = new Set();
+  for (const n of names) {
+    const ws = [...String(n).toLowerCase().matchAll(/[\p{L}\p{N}]+(?:[-._/][\p{L}\p{N}]+)*/gu)].map((m) => m[0]);
+    if (!ws.length || String(n).trim().length < 3) continue;
+    let acc = null;
+    for (const w of ws) { const s = S.sidx.pathsFor(w); if (!acc) acc = s; else for (const p of acc) if (!s.has(p)) acc.delete(p); if (!acc.size) break; }
+    for (const p of acc || []) if (!skip.has(p) && S.meta.has(p) && isMd(p)) cand.add(p);
+  }
+  const list = [];
+  await pool([...cand].slice(0, VERIFY_MAX), IO, async (p) => {
+    let text;
+    try { text = await fs.promises.readFile(path.join(S.root, p), 'utf8'); } catch { return; }
+    const found = Core.findMentions(text, names, 20);
+    if (!found.length) return;
+    const f = found[0], line = text.split('\n')[f.line];
+    list.push({ p, count: found.length, line: f.line, col: f.col, text: f.text, s: line.trim().slice(0, 200) });
+  });
+  list.sort((a, b) => b.count - a.count || COLLATE(Core.stem(a.p), Core.stem(b.p)));
+  return { list: list.slice(0, limit), total: list.length, ms: now() - t0 };
+}
+
 async function snippets(target, sources) {
   const names = [Core.stem(target).toLowerCase(), target.toLowerCase()];
   const out = {};
@@ -710,6 +737,7 @@ const handlers = {
   update: ({ changed }) => update(changed),
   search: ({ q, limit }) => (S ? search(q, limit || 300) : { total: 0, hits: [], partial: true, indexed: 0, notes: 0 }),
   snippets: ({ target, sources }) => (S ? snippets(target, sources) : {}),
+  mentions: (a) => mentions(a),
   dv: ({ q, origin }) => {
     if (!S || !S.snap) return { error: 'The folder is still loading — the query runs as soon as it is ready.', loading: true };
     try { return dvQuery(q, origin); } catch (e) { return { error: e.message }; }

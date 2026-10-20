@@ -531,8 +531,65 @@ function renderSide() {
     if (current !== target) return;
     g('backlinks').querySelectorAll('[data-snip]').forEach((el) => { const v = snips[el.dataset.snip]; if (v) el.textContent = v; });
   }).catch(() => {});
+  if (g('mentionsBox').open) renderMentions(); else { g('mentions').innerHTML = ''; g('umCount').textContent = ''; }
   if (view === 'graph' && Graph.mode === 'local') Graph.show('local', current);
 }
+
+// ---------------- unlinked mentions ----------------
+// Notes that write this note's name (or an alias from its front matter) without
+// linking it. Looked up only while the section is open; "Link" turns the first
+// mention in that note into [[Name]] (or [[Name|text as written]]).
+let mentionSeq = 0;
+function mentionNames(p) {
+  const { fm } = splitFm(V.text.get(p) || '');
+  const al = fm && (fm.aliases || fm.alias);
+  return [stem(p), ...(Array.isArray(al) ? al : al ? [al] : [])].map(String).filter((n) => n.trim().length >= 3);
+}
+async function renderMentions() {
+  const p = current, my = ++mentionSeq, box = g('mentions');
+  if (!p || !isNote(p)) { box.innerHTML = ''; g('umCount').textContent = ''; return; }
+  const names = mentionNames(p);
+  if (!names.length) { box.innerHTML = '<div class="muted small">The name is too short to look for</div>'; return; }
+  box.innerHTML = '<div class="muted small">Looking…</div>';
+  let r;
+  try { r = await window.api.mentions({ names, exclude: [p, ...backLinks(p)], limit: SIDE_MAX }); } catch (e) { if (my === mentionSeq) box.innerHTML = `<div class="muted small">${esc(e.message)}</div>`; return; }
+  if (my !== mentionSeq || current !== p) return;
+  if (r.partial) { box.innerHTML = '<div class="muted small">Available when the search index is ready</div>'; return; }
+  g('umCount').textContent = r.total ? r.total.toLocaleString() : '';
+  box.innerHTML = r.list.length
+    ? r.list.map((m) => `<div class="bl um" data-path="${esc(m.p)}"><div class="um-row"><span>${esc(stem(m.p))}</span>${m.count > 1 ? `<span class="count">${m.count}</span>` : ''}<button class="small-btn um-link" data-um="${esc(m.p)}" data-line="${m.line}" data-col="${m.col}" data-text="${esc(m.text)}" title="Link the first mention in that note">Link</button></div><div class="s">${esc(m.s)}</div></div>`).join('')
+      + (r.total > r.list.length ? `<div class="muted small">… and ${(r.total - r.list.length).toLocaleString()} more</div>` : '')
+    : '<div class="muted small">No unlinked mentions</div>';
+}
+async function linkMention(btn) {
+  const p = btn.dataset.um, target = current;
+  const line = +btn.dataset.line, col = +btn.dataset.col, was = btn.dataset.text;
+  let cur;
+  try { cur = await window.api.loadNote(p); } catch (e) { toast('Could not read the note: ' + e.message); return; }
+  // the mention must still be where it was found
+  const found = Core.findMentions(cur.text, mentionNames(target), 200).find((m) => m.line === line && m.col === col && m.text === was);
+  if (!found) { toast('That note has changed — the list is refreshed'); renderMentions(); return; }
+  const lines = cur.text.split('\n');
+  const name = stem(target);
+  // the shortest link that still finds this note from there
+  const ref = resolve(name, p) === target ? name : target.replace(/\.(md|markdown)$/i, '');
+  const link = was === ref ? `[[${ref}]]` : `[[${ref}|${was}]]`;
+  lines[line] = lines[line].slice(0, col) + link + lines[line].slice(col + was.length);
+  const text = lines.join('\n');
+  const res = await window.api.saveNote(p, text, cur.mtime);
+  if (res.conflict) { toast('The note changed on disk — try again'); return; }
+  cacheText(p, text);
+  toast(`Linked in ${stem(p)}`);
+  btn.closest('.um').remove();
+}
+g('mentionsBox').addEventListener('toggle', () => { if (g('mentionsBox').open) renderMentions(); });
+g('mentions').addEventListener('click', (e) => {
+  const b = e.target.closest('.um-link');
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  b.disabled = true;
+  linkMention(b).catch((err) => toast('Could not link: ' + err.message)).finally(() => { b.disabled = false; });
+});
 
 // ---------------- file tree ----------------
 // Folders are drawn only when opened, and long folders in pages, so the
