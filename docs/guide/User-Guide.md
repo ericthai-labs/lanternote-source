@@ -97,7 +97,7 @@ All the words must appear (as the start of a word: `pump` finds *pumps*), with o
 | `*1133` | a fragment anywhere inside a word or code: *PW1133G*, *1133-AB* (3 characters or more) |
 | `path:AMM/29` | only notes in that folder (or whose path contains the text) |
 | `title:pump` | the note name contains the text |
-| `tag:#sop` | notes with the tag or a sub-tag (`#sop/mqa`) |
+| `tag:#sop` | notes with the tag or a sub-tag (`#sop/qa`) |
 
 Combine them freely: `"hydraulic pump" path:AMM -title:index`. **Search syntax** under the box shows the table; the line above the results says how many notes matched and how long it took. An AI assistant connected over MCP uses the same syntax.
 

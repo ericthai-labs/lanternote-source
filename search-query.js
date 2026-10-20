@@ -8,7 +8,7 @@
 //   *1133                 a fragment anywhere inside a word ("PW1133G", "A1133")
 //   path:AMM/29           notes under a folder (or whose path contains the text)
 //   title:pump            the note name contains the text
-//   tag:#sop              notes with a tag (or a sub-tag: #sop/mqa)
+//   tag:#sop              notes with a tag (or a sub-tag: #sop/qa)
 //
 // parse() turns a query into clauses: a note must satisfy every clause, a
 // clause is satisfied by any of its alternatives, and a negated term must not

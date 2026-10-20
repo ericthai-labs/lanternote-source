@@ -74,7 +74,7 @@ Cú pháp tìm nâng cao (kết hợp tuỳ ý; bấm **Search syntax** dưới 
 | `*1133` | đoạn chữ nằm **giữa từ hoặc mã** — ra "PW1133G", "1133-AB" (gõ ít nhất 3 ký tự) |
 | `path:AMM/29` | chỉ trong **thư mục** đó (hoặc đường dẫn chứa chữ đó) |
 | `title:pump` | **tên ghi chú** có chữ đó |
-| `tag:#sop` | ghi chú có tag (kể cả tag con `#sop/mqa`) |
+| `tag:#sop` | ghi chú có tag (kể cả tag con `#sop/qa`) |
 
 Ví dụ: `"hydraulic pump" path:AMM -title:index` · `*1133 OR *1135 tag:#ata/29`. Dòng kết quả cho biết số ghi chú và thời gian tìm. Kết nối AI (MCP) dùng cùng cú pháp.
 
