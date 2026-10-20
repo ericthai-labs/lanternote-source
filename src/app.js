@@ -345,7 +345,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   const mt = V.mtimes[V.idx.get(p)];
   const mod = mt ? new Date(mt).toLocaleString() : '';
   art.innerHTML = sanitize(
-    `<div class="crumbs"><span>${esc(dir ? dir.split('/').join(' / ') : V.name)}</span><span>${words.toLocaleString()} words</span>${mod ? `<span>Modified ${esc(mod)}</span>` : ''}<button class="link" data-reveal>Show in folder</button>${KanbanView.raw.has(p) ? '<button class="link" data-board>Board view</button>' : ''}</div>` +
+    `<div class="crumbs"><span>${esc(dir ? dir.split('/').join(' / ') : V.name)}</span><span>${words.toLocaleString()} words</span>${mod ? `<span>Modified ${esc(mod)}</span>` : ''}<button class="link" data-reveal>Show in folder</button>${Bookmarks.button(p)}${KanbanView.raw.has(p) ? '<button class="link" data-board>Board view</button>' : ''}</div>` +
     `<div class="inline-title">${esc(stem(p))}</div>` + renderMarkdown(p)
   );
   art.hidden = false;
@@ -354,7 +354,7 @@ async function openNote(p, sub = '', { push = true } = {}) {
   g('main').scrollTop = 0;
   if (sub) scrollToSub(sub);
   document.title = stem(p) + ' — Lanternote';
-  markTree();
+  markTree(); Bookmarks.syncButton();
   renderSide();
   updateNav(); Tabs.sync();
   window.api.setSetting('lastNote:' + V.name, p);
@@ -837,6 +837,7 @@ function afterIndex() {
   g('vaultName').textContent = V.name;
   g('vaultName').title = V.root;
   renderTree(); renderTags();
+  Bookmarks.load();
   if (g('searchInput').value) runSearch();
   setStatus(`${V.notes.length.toLocaleString()} notes · ${(V.edges.length / 2).toLocaleString()} links`);
   Graph.invalidate();
