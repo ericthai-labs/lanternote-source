@@ -173,6 +173,7 @@ async function open(root, { instant = false, ensure = null } = {}) {
     for (const p of S.stray.keys()) S.meta.delete(p);
     resolveAll();
     S.snap = saved;
+    if (!saved.status || saved.statusDay !== new Date().toDateString()) addStatus(saved);
     S.timing = { cached: true, instant: true, files: S.files.length, notes: S.meta.size };
     saved.timing = S.timing;
     let snap = saved;
@@ -192,6 +193,7 @@ async function open(root, { instant = false, ensure = null } = {}) {
     S.meta = cache.meta;
     resolveAll();
     S.snap = cs;
+    if (!cs.status || cs.statusDay !== new Date().toDateString()) addStatus(cs);
     S.timing = { walk: t1 - t0, cached: true, files: S.files.length, notes: md.length };
     cs.timing = S.timing;
     verify(gen, md).then(() => fillSearch(gen)).catch(logError);
@@ -386,7 +388,24 @@ function snapshot() {
     root: S.root, name: S.name, files, mtimes, edges: Uint32Array.from(edges),
     tagNames, tagOff, tagFiles, truncated: files.length >= MAX_FILES, timing: S.timing,
   };
+  addStatus(S.snap);
   return S.snap;
+}
+// document status (current / superseded / draft / review due) and revision per note, for the window;
+// recomputed on every snapshot, and added to a snapshot read from an older cache
+function addStatus(snap) {
+  const files = snap.files, n = files.length, today = Date.now();
+  const status = new Uint8Array(n), revIdx = [], revStr = [];
+  for (let i = 0; i < n; i++) {
+    const m = S.meta.get(files[i]);
+    if (!m || !m.fields) continue;
+    const d = Core.docStatus(m.fields, today);
+    if (!d) continue;
+    status[i] = Core.statusByte(d);
+    if (d.rev != null) { revIdx.push(i); revStr.push(d.rev.slice(0, 40)); }
+  }
+  snap.status = status; snap.revIdx = Uint32Array.from(revIdx); snap.revStr = revStr; snap.statusDay = new Date(today).toDateString();
+  return snap;
 }
 
 // ---------------- incremental updates ----------------
@@ -521,14 +540,19 @@ async function search(q, limit) {
     found = todo.filter((h) => h.ok);
     checked = todo.filter((h) => !h.late).length;
   } else found = list.filter((h) => passes(h.p));
-  found.sort(order);
+  // documents marked superseded go after the others (their order among themselves is kept)
+  const today = Date.now(), stCache = new Map();
+  const docSt = (p) => { if (!stCache.has(p)) stCache.set(p, Core.docStatus((S.meta.get(p) || {}).fields, today)); return stCache.get(p); };
+  const old = (h) => { const d = docSt(h.p); return d && d.state === 2 ? 1 : 0; };
+  found.sort((a, b) => old(a) - old(b) || order(a, b));
   const top = found.slice(0, limit);
   if (!needText) {
     await pool(top, IO, async (h) => {
       try { h.s = marks.length ? snippetOf(await fs.promises.readFile(path.join(S.root, h.p), 'utf8'), marks) : ''; } catch { h.s = ''; }
     });
   }
-  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s: s || '' })), marks, capped, more, checked, ms: now() - t0, partial: false, indexed: S.meta.size, notes: S.meta.size };
+  const stOf = (p) => { const d = docSt(p); return d ? { state: d.state, due: d.due, rev: d.rev } : null; };
+  return { total: found.length, hits: top.map(({ p, s }) => ({ p, s: s || '', st: stOf(p) })), marks, capped, more, checked, ms: now() - t0, partial: false, indexed: S.meta.size, notes: S.meta.size };
 }
 
 // ---------------- Dataview queries ----------------

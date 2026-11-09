@@ -2,6 +2,13 @@
 
 All notable changes to Lanternote, newest first. Versions follow `MAJOR.MINOR.PATCH`: the minor number goes up for new features, the patch number for fixes only.
 
+## 1.25.0
+
+### Added
+- **Document status.** Read from a note's front matter: `status` / `state` (current, superseded, obsolete, withdrawn, archived, draft…), `superseded_by` / `replaced_by`, a review or expiry date (`review_due`, `next_review`, `expires`…) and `revision`. A superseded document shows a warning at the top with a link to its replacement, is dimmed and struck through in the file list, and comes last in search and quick open; labels (⚠ superseded, ✎ draft, ⏰ review due, ✓ revision) show in the note's top line, search results and quick open. Settings → Files & links → Show document status.
+- **Copy selection as citation** (Ctrl+Shift+C, also in the command palette and the File menu), in reading and editing view: the selected text as a quote, followed by a link to the note and the heading it is under, the document id, revision and effective date from the front matter, a warning if the document is superseded, and the date it was copied.
+- The AI connection's `search` tool returns the document status (current / superseded / draft, review overdue, revision) and lists superseded documents last.
+
 ## 1.24.0
 
 ### Added

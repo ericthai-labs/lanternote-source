@@ -48,6 +48,8 @@ const RUNS = [ // [scenario, folder, needs TV=<folder>, extra env]
   ['folding.js', () => basicVault('fo'), true],
   ['bases-ui.js', () => basicVault('bs'), true],
   ['selection.js', () => basicVault('se'), true],
+  ['doc-status-ui.js', () => basicVault('ds'), true],
+  ['citation.js', () => basicVault('ci'), true],
   ['canvas.js', () => made('cv', 'make-canvas-vault.js'), true],
   ['dataview.js', () => made('dv', 'make-dv-vault.js'), true],
   ['kanban.js', () => made('kb', 'make-kanban-vault.js'), true],

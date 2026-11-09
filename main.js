@@ -569,6 +569,7 @@ function buildMenu() {
       { label: 'New note from template…', click: send('new-from-template') },
       { label: 'Insert template', accelerator: 'Alt+E', click: send('insert-template') },
       { label: 'Toggle reading / editing', accelerator: 'CmdOrCtrl+E', click: send('toggle-edit') },
+      { label: 'Copy selection as citation', accelerator: 'CmdOrCtrl+Shift+C', click: send('cite') },
       { label: 'Command palette…', accelerator: 'CmdOrCtrl+P', click: send('palette') },
       { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: send('settings') },
       { type: 'separator' },

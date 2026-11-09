@@ -263,6 +263,27 @@ Cách viết:
 - View: `order` (thứ tự cột), `sort` (một hoặc nhiều cột, `ASC`/`DESC`; ô trống luôn ở cuối), `groupBy`, `limit`, `summaries` (`Sum`, `Average`, `Min`, `Max`, `Median`, `Stddev`, `Range`, `Earliest`, `Latest`, `Checked`, `Unchecked`, `Empty`, `Filled`, `Unique`, hoặc tên một công thức trong `summaries:` chung dùng biến `values`).
 - Kiểu view khác `table` (list, cards…) tạm hiện thành bảng. Lỗi cú pháp YAML hoặc biểu thức hiện ngay trong khung bảng.
 
+## 7c. Trạng thái hiệu lực tài liệu và trích dẫn
+
+**Trạng thái** — Lanternote đọc frontmatter của ghi chú:
+
+- `status` / `state` / `trangthai` / `trang_thai`: `current`, `active`, `dang-ap-dung` → còn hiệu lực; `superseded`, `obsolete`, `withdrawn`, `archived`, `ngung-ap-dung` → **hết hiệu lực**; `draft`, `nhap`, `cho-duyet` → bản nháp.
+- `superseded_by: "[[Tên bản mới]]"` (hoặc `replaced_by`, `thay_the_boi`) → hết hiệu lực, có link tới bản mới.
+- `review_due` / `next_review` / `expires` / `han_xem_lai` / `ngay_het_han` (YYYY-MM-DD) → quá ngày là **⏰ review due**.
+- `revision` / `rev` / `phien_ban` → nhãn revision (✓ xanh nếu còn hiệu lực).
+
+Bản hết hiệu lực có **băng cảnh báo đỏ** ở đầu ghi chú, bị làm mờ và gạch ngang trong cây thư mục, và **xếp cuối** khi tìm kiếm và Quick open. Tắt trong Cài đặt → Files & links → *Show document status*.
+
+**Chép làm trích dẫn** — bôi đen một đoạn (chế độ đọc hoặc sửa) rồi bấm **Ctrl+Shift+C**. Clipboard nhận:
+
+~~~
+> Đoạn văn được chọn
+>
+> — [[Tên ghi chú#Mục|Tên ghi chú › Mục]] · doc_id · revision · effective 2026-10-01 · copied 2026-11-09
+~~~
+
+Có `⚠ SUPERSEDED` nếu tài liệu đã hết hiệu lực. Dán vào báo cáo là có ngay nguồn, bấm link mở đúng mục.
+
 ## 8. Khôi phục phiên bản cũ
 
 Mỗi khi một ghi chú bị ghi đè, bản trước đó được giữ lại (tối đa một bản mỗi 5 phút, giữ 14 ngày). Các bản này nằm trên máy của bạn, **ngoài** thư mục ghi chú, nên không bị OneDrive đồng bộ.

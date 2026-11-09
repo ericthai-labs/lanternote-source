@@ -2,7 +2,22 @@
 
 © 2026 Eric Thai - Thai Ba Hoa — xem LICENSE.txt.
 
-Cập nhật: 2026-11-09 (máy nhà THAIBAHOA-HOME) — 1.24.0: bảng xem `.base` + sửa vùng chọn khi soạn thảo
+Cập nhật: 2026-11-09 (máy nhà THAIBAHOA-HOME) — 1.25.0: trạng thái hiệu lực + trích dẫn; 1.24.0: bảng xem `.base` + vùng chọn
+
+## 1.25.0 — trạng thái hiệu lực tài liệu + trích dẫn (09/11/2026)
+- Vì sao: mục #1 và #3 trong lộ trình nghiên cứu 20/10 (`E:\Lanternote\Nghien-cuu\…2026-10-20.md`); Eric giao "phát triển, tối ưu như nhà nghiên cứu".
+- **Trạng thái**: `Core.docStatus(fields, today)` (src/core.js, dùng chung worker + cửa sổ + test) → `{state 0..3, due, dueDate, rev, by, raw}`; khoá `status/state/doc_status/trangthai/trang_thai`, `superseded_by/replaced_by/thay_the_boi`, `review_due/next_review/review_by/expires/expiry/valid_until/han_xem_lai/ngay_het_han`, `revision/rev/version/phien_ban`; giá trị so sau khi bỏ dấu tiếng Việt. `trang_thai: dang-lam/xong` (tiến độ dự án) cố ý KHÔNG gắn nhãn.
+  - indexer `addStatus(snap)`: `status` Uint8Array (bit 0–1 state, bit 2 quá hạn), `revIdx/revStr`, `statusDay`; snapshot cũ trong cache (không có status) hoặc khác ngày → tính lại khi mở. `search()` xếp superseded cuối + `st` trên từng hit; MCP `search` trả `status/review_overdue/revision`.
+  - Cửa sổ: `statusChips/chipsFor/isOld` (app.js), nhãn ở crumbs + kết quả tìm + Quick open, băng `.ds-banner` (đọc từ chính text của note đang mở nên luôn mới), cây file `.st-old`. Cài đặt `docStatus`.
+- **Trích dẫn**: `copyCitation()` (app.js), Ctrl+Shift+C (menu File + palette). Đọc: `getSelection()` + `headingBefore()`; sửa: `cm.selection()` mới trong editor/entry.js (bỏ qua `##` trong khối code). Revision ngắn (`3`, `B`) → "Rev 3", dài (`Iss02Rev03`) giữ nguyên.
+- Test mới: `tests/doc-status.js` 33 (không cửa sổ; CI + setup-new-pc), `tests/doc-status-ui.js` 9, `tests/citation.js` 7.
+- **Đo trên Vault-CongViec thật 09/11** (241.865 file, 240.280 note, 3,16 triệu link; chỉ đọc):
+  - Mở có cache 1,9–2,2 s; tìm kiếm 50–154 ms; chỉ mục tìm dựng nền 40 s; RAM đỉnh 3,8–4,1 GB, ổn định 2,2–2,3 GB; cache 265 + 107 MB.
+  - Mở KHÔNG cache: 158 s lần đầu (đĩa/OneDrive lạnh) nhưng **25 s** khi đĩa ấm — đọc thô 7,6 s + phân tích 1 luồng 7,9 s ⇒ mã gần mức sàn; 158 s là do OneDrive/ổ đĩa, không phải mã.
+  - **Điểm nghẽn thật (CHƯA SỬA)**: mỗi lần một note đổi mtime (tự lưu khi gõ) `update()` gọi `snapshot()` toàn bộ: giải lại 3,1 triệu link (~4,3 s trên vault thật) + gửi ~40 MB snapshot + cửa sổ `buildIndex` lại. Vault giả 139k (459k link) chỉ 0,22 s/lần nên không lộ. Hướng sửa: nhớ mảng đích đã giải theo từng note, chỉ giải lại note vừa đổi khi tập file không đổi; về sau gửi delta thay vì cả snapshot. Vault tổng hợp cùng quy mô để đo: `E:\lanternote-big-vault` (240k note, 13 link/note).
+- Sửa test: `tests/make-dv-vault.js`, `tests/make-cc-vault.js` tạo ngày bằng `toISOString()` (UTC) ⇒ chạy từ 0h–7h giờ VN thì lệch 1 ngày, `dataview.js` trượt bước "date(today) + dur(7 days)" (bản 1.23.0 cũng trượt — lỗi test, không phải app; CI chạy UTC nên chưa lộ). Nay dùng ngày địa phương. `web-pictures.js` thỉnh thoảng trượt 2 bước khi chạy cả bộ (chạy riêng 3/3 đạt) — chập chờn, chưa tìm gốc.
+- Kết quả 1.25.0: nguồn — MCP, cache, search, bases 65, doc-status 33, UI 24 kịch bản; exe `dist-1.25.0` — UI 319/319 (sau khi sửa test ngày), MCP 41/41, `app.asar` 0 chữ cấm.
+- Chưa làm: #2 so sánh hai revision (diff).
 
 ## 1.24.0 — bảng xem `.base` + vùng chọn khi soạn thảo (09/11/2026)
 - Vì sao: Eric muốn áp dụng cách tổ chức vault kiểu "thuộc tính + bảng xem lưu thành file" (khảo sát vault mẫu công khai của kepano, báo cáo RS-2026-11-09 trong `Vault-CongViec/02-Bao-Cao/`). Vault-CongViec (~240k file) chỉ mở được bằng Lanternote, nên tính năng phải có trong Lanternote. Đây cũng là mục 11 trong lộ trình nghiên cứu 20/10.

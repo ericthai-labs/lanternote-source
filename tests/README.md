@@ -36,6 +36,8 @@ On Linux without a display, use `xvfb-run -a node tests/run-all.js`. CI runs bot
 | `folding.js` (9 steps) | as `editing.js`; adds its own note | `TV=<folder> node scripts/drive.js <folder> tests/folding.js` |
 | `bases-ui.js` (17 steps) | as `editing.js`; adds its own notes and view files | `TV=<folder> node scripts/drive.js <folder> tests/bases-ui.js` |
 | `selection.js` (7 steps) | as `editing.js`; adds its own note | `TV=<folder> node scripts/drive.js <folder> tests/selection.js` |
+| `doc-status-ui.js` (9 steps) | as `editing.js`; adds its own notes | `TV=<folder> node scripts/drive.js <folder> tests/doc-status-ui.js` |
+| `citation.js` (7 steps) | as `editing.js`; adds its own notes | `TV=<folder> node scripts/drive.js <folder> tests/citation.js` |
 | `canvas.js` (17 steps) | made by `node tests/make-canvas-vault.js <empty folder>` | `TV=<folder> node scripts/drive.js <folder> tests/canvas.js` |
 | `dataview.js` (15 steps) | made by `node tests/make-dv-vault.js <empty folder>` | `TV=<folder> node scripts/drive.js <folder> tests/dataview.js` |
 | `kanban.js` (25 steps) | made by `node tests/make-kanban-vault.js <empty folder>` | `TV=<folder> node scripts/drive.js <folder> tests/kanban.js` |
@@ -46,6 +48,7 @@ On Linux without a display, use `xvfb-run -a node tests/run-all.js`. CI runs bot
 | `mcp.js` (41 steps, no `drive.js`) | makes its own temporary folder and settings | `node tests/mcp.js` · packaged: `MCP_CMD='["<win-unpacked>/Lanternote.exe","<win-unpacked>/resources/app.asar/mcp/lanternote-mcp.js"]' MCP_ENV='{"ELECTRON_RUN_AS_NODE":"1"}' node tests/mcp.js` |
 | `search.js` (28 steps, no `drive.js`) | makes its own temporary folder and cache | `node tests/search.js` |
 | `bases.js` (65 steps, no `drive.js`) | makes its own temporary folder (20,000 notes) and cache | `node tests/bases.js` |
+| `doc-status.js` (33 steps, no `drive.js`) | makes its own temporary folder and cache | `node tests/doc-status.js` |
 | `index-cache.js` (8 steps, no `drive.js`) | makes its own temporary folder (20,000 notes) and cache | `node tests/index-cache.js` |
 | `map-weak-pc.js` | a large folder (read only) | `WEAK=1 node scripts/drive.js <folder> tests/map-weak-pc.js` |
 

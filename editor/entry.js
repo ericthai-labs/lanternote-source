@@ -252,6 +252,23 @@ export function create(parent, opts) {
       view.dispatch({ effects: eff });
       for (const [k, st] of states) states.set(k, st.update({ effects: eff }).state);
     },
+    // the selected text and the nearest heading above it (outside code blocks), for citations
+    selection() {
+      const { from, to } = view.state.selection.main;
+      const doc = view.state.doc;
+      const startLine = doc.lineAt(from).number;
+      let heading = '', fence = null;
+      const lines = [];
+      for (let n = 1; n <= startLine; n++) lines.push(doc.line(n).text);
+      for (const ln of lines) {
+        const f = /^\s*(`{3,}|~{3,})/.exec(ln);
+        if (fence) { if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null; continue; }
+        if (f) { fence = f[1]; continue; }
+        const h = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(ln);
+        if (h) heading = h[1];
+      }
+      return { text: doc.sliceString(from, to), heading, line: startLine };
+    },
     scrollToLine(n) {
       const line = view.state.doc.line(Math.max(1, Math.min(n, view.state.doc.lines)));
       view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'start' }) });

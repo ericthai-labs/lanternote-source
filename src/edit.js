@@ -446,6 +446,7 @@ const Ed = (() => {
     ['Insert template', 'Alt+E', () => Templates.insert()],
     ['New note from template…', '', () => Templates.newFromTemplate()],
     ['Toggle reading / editing', 'Ctrl+E', () => toggle()],
+    ['Copy selection as citation', 'Ctrl+Shift+C', () => copyCitation()],
     ['New tab', 'Ctrl+T', () => Tabs.newTab()],
     ['Close tab', 'Ctrl+W', () => closeTab()],
     ['Next tab', 'Ctrl+Tab', () => cycleTab(1)],
@@ -553,6 +554,8 @@ const Ed = (() => {
     get renaming() { return renaming; },
     get path() { return path; },
     active, show, hide, flush, initMode, externalChange, toggle, toggleTo, newNote, createFromLink, dailyNote, palette, toggleTaskAt, renameTo: rename,
+    selection: () => (cm && active() ? cm.selection() : null),
+    text: () => (cm && active() ? cm.getValue() : null),
     themeChanged() { if (cm) cm.setDark(document.documentElement.dataset.theme === 'dark'); Split.themeChanged(); },
     settingsChanged() { if (cm) { cm.setLivePreview(Prefs.get('livePreview')); cm.setFolding(Prefs.get('folding') !== false); cm.view.dispatch({}); } Split.settingsChanged(); },
     // insert text at the cursor of the note being edited (templates)

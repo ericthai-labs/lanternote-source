@@ -131,6 +131,7 @@ else {
   Run 'node' @('tests/index-cache.js')
   Run 'node' @('tests/search.js')
   Run 'node' @('tests/bases.js')
+  Run 'node' @('tests/doc-status.js')
 }
 
 Pop-Location
