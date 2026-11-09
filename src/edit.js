@@ -55,7 +55,10 @@ const Ed = (() => {
     if (titleBusy) return titleBusy; // a rename from this title is already running
     if (!path || renaming) return Promise.resolve();
     const v = clean(g('editTitle').value);
-    if (v && v !== stem(path)) { const from = path; g('editTitle').value = v; titleBusy = rename(from, (dirOf(from) ? dirOf(from) + '/' : '') + v + '.md').finally(() => { titleBusy = null; }); return titleBusy; }
+    // a note's title has no extension; other files (view files) show and keep theirs
+    const ext = MD_EXT.test(path) ? '.md' : (/\.[^./]+$/.exec(path) || [''])[0];
+    const name = !MD_EXT.test(path) && v.toLowerCase().endsWith(ext.toLowerCase()) ? v : v + ext;
+    if (v && v !== stem(path)) { const from = path; g('editTitle').value = v; titleBusy = rename(from, (dirOf(from) ? dirOf(from) + '/' : '') + name).finally(() => { titleBusy = null; }); return titleBusy; }
     g('editTitle').value = stem(path);
     return titleBusy || Promise.resolve();
   }

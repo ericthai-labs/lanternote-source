@@ -18,6 +18,7 @@ const Core = require('./src/core.js');
 const SI = require('./search-index.js');
 const SQ = require('./search-query.js');
 const DQL = require('./src/dataview.js');
+const Bases = require('./src/bases.js');
 
 const MD_EXT = new Set(['.md', '.markdown']);
 const SKIP_DIRS = new Set(['node_modules']); // folders starting with '.' are skipped anyway
@@ -697,6 +698,58 @@ function dvQuery(src, origin) {
   return res;
 }
 
+// A view file (`.base`, or the text of a ```base block): its rows over every file in the folder.
+// `this` is the note the view is embedded in, or the view file itself when opened on its own.
+function baseQuery({ src, file, view, origin }) {
+  const t0 = now();
+  let text = src;
+  if (text == null) {
+    if (!file || !S.index.has(file)) throw new Error('view file not found: ' + (file || ''));
+    text = fs.readFileSync(path.join(S.root, file), 'utf8');
+  }
+  let def;
+  try { def = Bases.parseYaml(text); } catch (e) { throw new Error('the view file is not valid YAML — ' + e.message); }
+  const adj = dvAdjacency();
+  const env = {
+    files: S.files,
+    info: (p) => { const m = S.meta.get(p) || {}; return { size: m.size, ctime: m.ctime, mtime: m.mtime, tags: m.tags, fields: m.fields }; },
+    out: (p) => { const i = S.index.get(p); return i === undefined ? [] : adj.out[i].map((j) => S.files[j]); },
+    inn: (p) => { const i = S.index.get(p); return i === undefined ? [] : adj.inn[i].map((j) => S.files[j]); },
+    resolve: (t, from) => { const j = S.resolveIdx ? S.resolveIdx(t, from || '') : -1; return j >= 0 ? S.files[j] : null; },
+    has: (p) => S.index.has(p),
+    now: Date.now(),
+  };
+  const thisPath = origin && S.index.has(origin) ? origin : file || null;
+  const r = Bases.run(def, view, env, thisPath, DV_MAX_ROWS);
+  // only plain values cross to the window
+  const DAY = 864e5;
+  const stem = (p) => { const b = p.split('/').pop(); const i = b.lastIndexOf('.'); return i > 0 ? b.slice(0, i) : b; };
+  const plain = (v) => {
+    if (v == null) return null;
+    if (Array.isArray(v)) return v.map(plain);
+    if (v instanceof RegExp) return String(v);
+    if (typeof v === 'object') {
+      if (v.t === 'link') return { t: 'link', path: v.path, display: v.display };
+      if (v.t === 'file' || v.t === 'ctx') return { t: 'link', path: v.path, display: stem(v.path) };
+      if (v.t === 'date') return { t: 'date', ms: v.ms, time: v.time };
+      if (v.t === 'dur') return { t: 'dur', ms: v.ms + (v.mo || 0) * 30 * DAY };
+      if (v.t) return null;
+      const o = {};
+      for (const k of Object.keys(v)) o[k] = plain(v[k]);
+      return o;
+    }
+    return v;
+  };
+  const nameCol = r.columns.map((c) => c.id === 'file.name');
+  const row = (x) => ({ p: x.p, cells: x.cells.map((v, k) => (nameCol[k] ? { t: 'link', path: x.p, display: stem(x.p) } : plain(v))) });
+  r.rows = r.rows.map(row);
+  if (r.groups) r.groups = r.groups.map((gr) => ({ key: plain(gr.key), rows: gr.rows.map(row) }));
+  if (r.summaries) r.summaries = r.summaries.map((x) => (x ? { name: x.name, value: plain(x.value), error: x.error } : null));
+  r.file = file || null;
+  r.ms = now() - t0;
+  return r;
+}
+
 // First line in each source note that mentions the target (for backlinks).
 // Notes that name a note (or one of its aliases) without linking to it.
 // Candidates: notes with every word of a name; then whole-word matches outside links.
@@ -748,6 +801,10 @@ const handlers = {
   dv: ({ q, origin }) => {
     if (!S || !S.snap) return { error: 'The folder is still loading — the query runs as soon as it is ready.', loading: true };
     try { return dvQuery(q, origin); } catch (e) { return { error: e.message }; }
+  },
+  base: (a) => {
+    if (!S || !S.snap) return { error: 'The folder is still loading — the view shows as soon as it is ready.', loading: true };
+    try { return baseQuery(a); } catch (e) { return { error: e.message }; }
   },
   flush: () => { saveCache(); saveSearch(); return true; },
   mem: () => { if (global.gc) global.gc(); const h = v8.getHeapStatistics(); return `${(h.used_heap_size / 2 ** 20).toFixed(0)} MB used`; },

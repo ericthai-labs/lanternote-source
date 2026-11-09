@@ -8,6 +8,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const IMG_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico)$/i;
 const MD_EXT = /\.(md|markdown)$/i;
 const CANVAS_EXT = /\.canvas$/i;
+const BASE_EXT = /\.base$/i;
 const vaultUrl = (p) => 'vault://v/' + p.split('/').map(encodeURIComponent).join('/');
 
 // ---------------- state ----------------
@@ -36,6 +37,7 @@ let hist = []; let hIdx = -1; // the active tab's history (panes.js)
 const stack = [];          // render context stack (for embeds)
 const ctx = () => stack[stack.length - 1] || { from: current, depth: 0 };
 const isNote = (p) => p != null && V.idx.has(p) && MD_EXT.test(p);
+const isBase = (p) => p != null && V.idx.has(p) && BASE_EXT.test(p); // a table view file
 const resolve = (raw, from) => V.resolve(raw, from);
 const outLinks = (p) => { const i = V.idx.get(p); return i === undefined ? [] : [...V.outTo.subarray(V.outOff[i], V.outOff[i + 1])].map((j) => V.files[j]); };
 const backLinks = (p) => { const i = V.idx.get(p); return i === undefined ? [] : [...V.backTo.subarray(V.backOff[i], V.backOff[i + 1])].map((j) => V.files[j]); };
@@ -82,6 +84,7 @@ function buildIndex(d) {
   V.stemLc = V.notes.map((p) => stem(p).toLowerCase());
   V.images = V.files.filter((p) => IMG_EXT.test(p));
   V.canvases = V.files.filter((p) => CANVAS_EXT.test(p));
+  V.bases = V.files.filter((p) => BASE_EXT.test(p));
   V.imgLc = V.images.map((p) => baseOf(p).toLowerCase());
   V.byBase = Core.buildByBase(V.files);
   V.resolve = Core.makeResolver((p) => V.idx.has(p), V.byBase);
@@ -128,6 +131,7 @@ function renderWiki(tok) {
       const size = w ? ` width="${w[1]}"${w[2] ? ` height="${w[2]}"` : ''}` : '';
       return `<img data-vault-src="${esc(p)}" alt="${esc(w ? baseOf(p) : alias || baseOf(p))}"${size}>`;
     }
+    if (BASE_EXT.test(p)) return `<div class="base-embed" data-base="${esc(p)}" data-view="${esc(sub)}" data-origin="${esc(c.from || '')}"></div>`;
     if (/\.(mp3|wav|ogg|m4a)$/i.test(p)) return `<audio controls data-vault-src="${esc(p)}"></audio>`;
     if (/\.(mp4|webm|mov)$/i.test(p)) return `<video controls data-vault-src="${esc(p)}"></video>`;
     if (MD_EXT.test(p) && V.text.has(p) && c.depth < 3 && !stack.some((s) => s.from === p)) {
@@ -352,6 +356,37 @@ async function openBoard(p, push) {
   renderSide(); markTree(); updateNav(); Tabs.sync();
   window.api.setSetting('lastNote:' + V.name, p);
 }
+// A view file on its own page: the table, its views as tabs; `this` is the view file.
+async function openBase(p, sub, push) {
+  showView('note');
+  if (p === current && push && !Ed.active()) return;
+  const my = ++openSeq;
+  await Ed.flush();
+  await leaveCanvas();
+  await leaveBoard();
+  if (my !== openSeq) return;
+  current = p;
+  if (push) { hist.splice(hIdx + 1); hist.push(p); hIdx = hist.length - 1; }
+  const art = g('note');
+  const dir = dirOf(p);
+  const mt = V.mtimes[V.idx.get(p)];
+  art.innerHTML = sanitize(
+    `<div class="crumbs"><span>${esc(dir ? dir.split('/').join(' / ') : V.name)}</span><span>Table view file</span>${mt ? `<span>Modified ${esc(new Date(mt).toLocaleString())}</span>` : ''}<button class="link" data-reveal>Show in folder</button>${Bookmarks.button(p)}</div>` +
+    `<div class="inline-title">${esc(label(p))}</div><div class="base-embed base-page" data-base="${esc(p)}" data-view="${esc(sub || '')}" data-origin="${esc(p)}"></div>`
+  );
+  art.hidden = false;
+  g('welcome').hidden = true;
+  postProcess(art, p);
+  g('main').scrollTop = 0;
+  document.title = label(p) + ' — Lanternote';
+  markTree(); Bookmarks.syncButton();
+  renderSide();
+  g('outline').innerHTML = '<div class="muted small">Table view file — Ctrl+E edits its YAML</div>';
+  updateNav(); Tabs.sync();
+  window.api.setSetting('lastNote:' + V.name, p);
+  if (Ed.mode === 'edit') { try { await Ed.show(p); } catch (e) { toast('Could not open for editing: ' + e.message); } }
+  else Ed.hide();
+}
 function leaveBoard() {
   if (!KanbanView.active()) return Promise.resolve();
   const f = KanbanView.flush();
@@ -369,6 +404,7 @@ function leaveCanvas() {
 
 async function openNote(p, sub = '', { push = true } = {}) {
   if (p && CANVAS_EXT.test(p) && V.idx.has(p)) { await openCanvas(p, push); return; }
+  if (isBase(p)) { await openBase(p, sub, push); return; }
   if (!isNote(p)) {
     if (p && V.idx.has(p) && IMG_EXT.test(p)) { Viewer.openFile(p); return; } // a picture → the image viewer
     if (p && V.idx.has(p)) { window.api.reveal(p); return; } // other files → show in Explorer
@@ -666,9 +702,9 @@ const treeMore = new Map(); // folder → rows shown
 let T = null;              // folder tree built from the note list
 const cmpName = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 // what the file list shows: notes, and pictures unless turned off
-const listed = () => V.notes.concat(V.canvases, Prefs.get('showImages') ? V.images : []);
-const label = (p) => (MD_EXT.test(p) ? stem(p) : CANVAS_EXT.test(p) ? baseOf(p).replace(CANVAS_EXT, '') : baseOf(p));
-const kindClass = (p) => (IMG_EXT.test(p) ? ' img' : CANVAS_EXT.test(p) ? ' canvas' : '');
+const listed = () => V.notes.concat(V.canvases, V.bases, Prefs.get('showImages') ? V.images : []);
+const label = (p) => (MD_EXT.test(p) ? stem(p) : CANVAS_EXT.test(p) ? baseOf(p).replace(CANVAS_EXT, '') : BASE_EXT.test(p) ? baseOf(p).replace(BASE_EXT, '') : baseOf(p));
+const kindClass = (p) => (IMG_EXT.test(p) ? ' img' : CANVAS_EXT.test(p) ? ' canvas' : BASE_EXT.test(p) ? ' base' : '');
 function buildTree() {
   const root = { dirs: new Map(), files: [], path: '' };
   for (const p of listed()) {
@@ -872,7 +908,7 @@ function swFilter() {
     }
     // pictures by file name, after notes of equal score
     if (Prefs.get('showImages') || Picker.active) for (let i = 0; i < V.images.length; i++) { const r = fuzzy(q, V.imgLc[i]); if (r) found.push({ p: V.images[i], score: r.score + 9, pos: r.pos }); }
-    for (const c of V.canvases) { const r = fuzzy(q, label(c).toLowerCase()); if (r) found.push({ p: c, score: r.score + 9, pos: r.pos }); }
+    for (const c of V.canvases.concat(V.bases)) { const r = fuzzy(q, label(c).toLowerCase()); if (r) found.push({ p: c, score: r.score + 9, pos: r.pos }); }
     swItems = found.sort((a, b) => b.score - a.score).slice(0, 60);
   }
   swSel = 0;
@@ -882,7 +918,7 @@ function drawSw() {
   g('swList').innerHTML = swItems.length ? swItems.map(({ p, pos }, i) => {
     const n = label(p); const set = new Set(pos);
     const name = [...n].map((ch, j) => (set.has(j) ? `<b>${esc(ch)}</b>` : esc(ch))).join('');
-    return `<div class="switem${i === swSel ? ' sel' : ''}" data-i="${i}"><div>${IMG_EXT.test(p) ? '🖼 ' : CANVAS_EXT.test(p) ? '🧩 ' : ''}${name}</div><div class="p">${esc(dirOf(p))}</div></div>`;
+    return `<div class="switem${i === swSel ? ' sel' : ''}" data-i="${i}"><div>${IMG_EXT.test(p) ? '🖼 ' : CANVAS_EXT.test(p) ? '🧩 ' : BASE_EXT.test(p) ? '▦ ' : ''}${name}</div><div class="p">${esc(dirOf(p))}</div></div>`;
   }).join('') : '<div class="muted small" style="padding:8px">No matching notes</div>';
   const sel = g('swList').querySelector('.sel');
   if (sel) sel.scrollIntoView({ block: 'nearest' });
@@ -917,10 +953,10 @@ function loadVault(data, keepNote) {
   afterIndex();
   console.log('window index built in', Math.round(performance.now() - t0), 'ms; indexer timing', data.timing);
   if (data.truncated) toast('Very large folder — only the first 1,000,000 files were read.');
-  const target = data.open || (keepNote && (isNote(keepNote) || (CANVAS_EXT.test(keepNote) && V.idx.has(keepNote))) ? keepNote : null);
+  const target = data.open || (keepNote && (isNote(keepNote) || isBase(keepNote) || (CANVAS_EXT.test(keepNote) && V.idx.has(keepNote))) ? keepNote : null);
   if (target) { current = null; openNote(target, '', { push: !keepNote }); return; }
   window.api.getSetting('lastNote:' + V.name).then((last) => {
-    const first = [last, 'README.md', 'Home.md', 'index.md'].find((p) => p && (isNote(p) || (CANVAS_EXT.test(p) && V.idx.has(p))))
+    const first = [last, 'README.md', 'Home.md', 'index.md'].find((p) => p && (isNote(p) || isBase(p) || (CANVAS_EXT.test(p) && V.idx.has(p))))
       || V.notes.reduce((a, b) => (a == null || b < a ? b : a), null);
     Tabs.restore(first).then(() => Split.restore());
     if (!first) toast('No Markdown files in this folder.');
@@ -932,8 +968,9 @@ function applyChange({ snapshot, changed }) {
   for (const p of changed) V.text.delete(p);
   Split.refresh(changed);
   if (!snapshot) {
-    // only canvases / pictures were rewritten; the index did not change
+    // only canvases / pictures / view files were rewritten; the index did not change
     if (CanvasView.active() && changed.includes(CanvasView.path)) CanvasView.externalChange();
+    if (changed.some((p) => BASE_EXT.test(p))) { if (Ed.active() && changed.includes(Ed.path)) Ed.externalChange(); else DvView.refresh(); }
     return;
   }
   const keep = current;
@@ -941,7 +978,7 @@ function applyChange({ snapshot, changed }) {
   afterIndex();
   CC.refresh(changed);
   if (!keep) return;
-  if (!isNote(keep) && !(CANVAS_EXT.test(keep) && V.idx.has(keep))) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
+  if (!isNote(keep) && !isBase(keep) && !(CANVAS_EXT.test(keep) && V.idx.has(keep))) { if (Ed.renaming !== keep) toast('The open note was removed or renamed'); return; }
   if (Ed.active() && changed.includes(Ed.path)) { Ed.externalChange(); renderSide(); return; }
   if (CanvasView.active()) { if (changed.includes(CanvasView.path)) CanvasView.externalChange(); return; }
   if (KanbanView.active()) { if (changed.includes(KanbanView.path)) KanbanView.externalChange(); else renderSide(); return; }
