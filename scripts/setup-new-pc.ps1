@@ -132,6 +132,7 @@ else {
   Run 'node' @('tests/search.js')
   Run 'node' @('tests/bases.js')
   Run 'node' @('tests/doc-status.js')
+  Run 'node' @('tests/update-delta.js')
 }
 
 Pop-Location
